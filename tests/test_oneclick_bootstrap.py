@@ -59,6 +59,25 @@ def test_fresh_identity_transaction(tmp_path, monkeypatch):
         try:
             async with engine.begin() as conn:
                 await conn.run_sync(Base.metadata.create_all)
+            async with sessions() as db:
+                db.add(User(id="existing", role="admin", created_at=1))
+                await db.commit()
+            with pytest.raises(ValueError, match="empty user database"):
+                await bootstrap.fresh_user("a" * 64)
+            async with sessions() as db:
+                assert (await db.get(User, "existing")).role == "admin"
+                await db.delete(await db.get(User, "existing"))
+                await db.commit()
+            with monkeypatch.context() as patch:
+                def fail_hash(*args, **kwargs):
+                    raise RuntimeError("injected failure after user flush")
+                patch.setattr(bootstrap.bcrypt, "hashpw", fail_hash)
+                with pytest.raises(RuntimeError, match="injected failure"):
+                    await bootstrap.fresh_user("a" * 64)
+            async with sessions() as db:
+                assert not (await db.scalars(select(User))).all()
+                assert not (await db.scalars(select(Auth))).all()
+                assert not (await db.scalars(select(ControlApiKey))).all()
             token = "a" * 64
             user_id = await bootstrap.fresh_user(token)
             assert await bootstrap.fresh_user(token) == user_id
