@@ -6,6 +6,8 @@ import asyncio
 import hashlib
 import os
 import secrets
+import stat
+import re
 import time
 import uuid
 
@@ -45,15 +47,31 @@ async def run(user_id: str, output: str) -> None:
     if os.geteuid() == 0:
         raise ValueError("Run as the backend service account, not root")
     await init_db()
-    # Exclusive creation prevents replacing any existing credential.
-    fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    token = load_or_create_token(output)
+    await provision(user_id, token)
+
+
+def load_or_create_token(output: str) -> str:
+    """Recover a previously staged credential without rotating it."""
+    try:
+        fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    except FileExistsError:
+        fd = os.open(output, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "r") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+                raise ValueError("Unsafe credential file")
+            value = stream.read(256)
+        match = re.fullmatch(r"CPTR_API_TOKEN=([A-Za-z0-9_-]{64})\n", value)
+        if match is None:
+            raise ValueError("Invalid staged credential; manual recovery required")
+        return match.group(1)
     token = secrets.token_urlsafe(48)
     with os.fdopen(fd, "w") as stream:
         stream.write("CPTR_API_TOKEN=" + token + "\n")
         stream.flush()
         os.fsync(stream.fileno())
-    # Retain the private credential on failure for explicit operator recovery.
-    await provision(user_id, token)
+    return token
 
 
 def main() -> None:
