@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, feat/oneclick-v1]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
