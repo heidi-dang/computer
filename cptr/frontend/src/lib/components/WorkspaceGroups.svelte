@@ -402,7 +402,7 @@
 
 						<div class="member-list">
 							{#each [...group.members].sort((a, b) => a.sort_order - b.sort_order) as member, index (member.id)}
-								<div class="member-row" class:disabled={!member.enabled}>
+								<div class={['member-row', { disabled: !member.enabled }]}>
 									<div class="member-identity">
 										<div class="flex flex-wrap items-center gap-2">
 											<strong>{member.workspace?.name ?? member.workspace_id}</strong>
