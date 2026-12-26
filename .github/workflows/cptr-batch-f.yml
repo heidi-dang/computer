@@ -46,3 +46,19 @@ jobs:
       - name: Application checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --test scripts/precache.test.mjs && npm run check && npx --no-install tsc --noEmit -p src/service-worker/tsconfig.json && npm run build:clean && test -s build/index.html
+      - name: Capture bundle mapping evidence
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const p=".svelte-kit/output/client/.vite/manifest.json"; if(fs.existsSync(p)) { const m=JSON.parse(fs.readFileSync(p,"utf8")); console.log(JSON.stringify(Object.entries(m).filter(([k,v])=>k.includes("nodes/")||k.includes("routes/")||v.isEntry),null,2)); }'
+          find .svelte-kit/generated -type f | head -100
+          npm audit --json > audit-report.json || test "$?" = 1
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        with:
+          name: batch-f-bundle-evidence
+          path: |
+            cptr/frontend/.svelte-kit/output/client/.vite/manifest.json
+            cptr/frontend/.svelte-kit/generated
+            cptr/frontend/audit-report.json
+          include-hidden-files: true
+          if-no-files-found: error
