@@ -40,4 +40,4 @@ jobs:
         run: npm audit --audit-level=high
       - name: Application checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: npm run check && npm run build
+        run: npm run check && npm run build:clean && test -s build/index.html
