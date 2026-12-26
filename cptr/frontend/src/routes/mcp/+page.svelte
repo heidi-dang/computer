@@ -1,14 +1,14 @@
 <script lang="ts">
-	import McpTopology from '$lib/components/mcp/McpTopology.svelte';
+	import McpTopology from '#lib/components/mcp/McpTopology.svelte';
 
 	type McpView = 'topology' | 'capability' | 'console' | 'factory' | 'memory' | 'guards' | 'services';
 	type McpCapabilityOsComponent =
-		typeof import('$lib/components/mcp/McpCapabilityOs.svelte').default;
-	type McpConsoleComponent = typeof import('$lib/components/mcp/McpConsole.svelte').default;
-	type McpDarkFactoryComponent = typeof import('$lib/components/mcp/McpDarkFactory.svelte').default;
-	type McpMemoryComponent = typeof import('$lib/components/mcp/McpMemory.svelte').default;
-	type McpGuardControlsComponent = typeof import('$lib/components/mcp/McpGuardControls.svelte').default;
-	type McpServicesComponent = typeof import('$lib/components/mcp/McpServices.svelte').default;
+		typeof import('#lib/components/mcp/McpCapabilityOs.svelte').default;
+	type McpConsoleComponent = typeof import('#lib/components/mcp/McpConsole.svelte').default;
+	type McpDarkFactoryComponent = typeof import('#lib/components/mcp/McpDarkFactory.svelte').default;
+	type McpMemoryComponent = typeof import('#lib/components/mcp/McpMemory.svelte').default;
+	type McpGuardControlsComponent = typeof import('#lib/components/mcp/McpGuardControls.svelte').default;
+	type McpServicesComponent = typeof import('#lib/components/mcp/McpServices.svelte').default;
 	let view = $state<McpView>('topology');
 	let focusRequestId = $state<string | null>(null);
 	let focusCorrelationId = $state<string | null>(null);
@@ -26,7 +26,7 @@
 	let servicesLoad: Promise<McpServicesComponent> | null = null;
 
 	function ensureCapability(): Promise<McpCapabilityOsComponent> {
-		capabilityLoad ??= import('$lib/components/mcp/McpCapabilityOs.svelte').then(
+		capabilityLoad ??= import('#lib/components/mcp/McpCapabilityOs.svelte').then(
 			({ default: component }) => {
 				LazyMcpCapabilityOs = component;
 				return component;
@@ -36,7 +36,7 @@
 	}
 
 	function ensureConsole(): Promise<McpConsoleComponent> {
-		consoleLoad ??= import('$lib/components/mcp/McpConsole.svelte').then(
+		consoleLoad ??= import('#lib/components/mcp/McpConsole.svelte').then(
 			({ default: component }) => {
 				LazyMcpConsole = component;
 				return component;
@@ -46,7 +46,7 @@
 	}
 
 	function ensureFactory(): Promise<McpDarkFactoryComponent> {
-		factoryLoad ??= import('$lib/components/mcp/McpDarkFactory.svelte').then(
+		factoryLoad ??= import('#lib/components/mcp/McpDarkFactory.svelte').then(
 			({ default: component }) => {
 				LazyMcpDarkFactory = component;
 				return component;
@@ -56,7 +56,7 @@
 	}
 
 	function ensureMemory(): Promise<McpMemoryComponent> {
-		memoryLoad ??= import('$lib/components/mcp/McpMemory.svelte').then(({ default: component }) => {
+		memoryLoad ??= import('#lib/components/mcp/McpMemory.svelte').then(({ default: component }) => {
 			LazyMcpMemory = component;
 			return component;
 		});
@@ -64,7 +64,7 @@
 	}
 
 	function ensureGuardControls(): Promise<McpGuardControlsComponent> {
-		guardControlsLoad ??= import('$lib/components/mcp/McpGuardControls.svelte').then(
+		guardControlsLoad ??= import('#lib/components/mcp/McpGuardControls.svelte').then(
 			({ default: component }) => {
 				LazyMcpGuardControls = component;
 				return component;
@@ -74,7 +74,7 @@
 	}
 
 	function ensureServices(): Promise<McpServicesComponent> {
-		servicesLoad ??= import('$lib/components/mcp/McpServices.svelte').then(
+		servicesLoad ??= import('#lib/components/mcp/McpServices.svelte').then(
 			({ default: component }) => {
 				LazyMcpServices = component;
 				return component;

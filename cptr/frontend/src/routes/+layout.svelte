@@ -4,16 +4,16 @@
 
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import Sidebar from '$lib/components/Sidebar.svelte';
-	import ShortcutBar from '$lib/components/ShortcutBar.svelte';
-	import GitBar from '$lib/components/GitBar.svelte';
-	import SearchModal from '$lib/components/SearchModal.svelte';
-	import SettingsModal from '$lib/components/SettingsModal.svelte';
-	import AuthScreen from '$lib/components/AuthScreen.svelte';
-	import ChangelogModal from '$lib/components/ChangelogModal.svelte';
-	import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
-	import UpdateToast from '$lib/components/UpdateToast.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import Sidebar from '#lib/components/Sidebar.svelte';
+	import ShortcutBar from '#lib/components/ShortcutBar.svelte';
+	import GitBar from '#lib/components/GitBar.svelte';
+	import SearchModal from '#lib/components/SearchModal.svelte';
+	import SettingsModal from '#lib/components/SettingsModal.svelte';
+	import AuthScreen from '#lib/components/AuthScreen.svelte';
+	import ChangelogModal from '#lib/components/ChangelogModal.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import UpdateToast from '#lib/components/UpdateToast.svelte';
 	import { Toaster, toast } from 'svelte-sonner';
 	import {
 		activeTab,
@@ -33,24 +33,24 @@
 		showChangelog,
 		showSearch,
 		showUpdateToastPref
-	} from '$lib/stores';
-	import { matchKeybinding, executeAction } from '$lib/stores/keybindings';
-	import { systemEvents } from '$lib/stores/systemEvents.svelte';
-	import { socketStore } from '$lib/stores/socket.svelte';
-	import { setSession, clearSession, session } from '$lib/session';
-	import { getSession, getConfig } from '$lib/apis/auth';
-	import { fetchJSON } from '$lib/apis';
-	import { getGitConfig } from '$lib/apis/git';
-	import { gitStatusStore } from '$lib/stores/gitStatus.svelte';
-	import { t } from '$lib/i18n';
+	} from '#lib/stores.js';
+	import { matchKeybinding, executeAction } from '#lib/stores/keybindings.js';
+	import { systemEvents } from '#lib/stores/systemEvents.sveltejs';
+	import { socketStore } from '#lib/stores/socket.sveltejs';
+	import { setSession, clearSession, session } from '#lib/session.js';
+	import { getSession, getConfig } from '#lib/apis/auth.js';
+	import { fetchJSON } from '#lib/apis/index.js';
+	import { getGitConfig } from '#lib/apis/git.js';
+	import { gitStatusStore } from '#lib/stores/gitStatus.sveltejs';
+	import { t } from '#lib/i18n/index.js';
 	import {
 		refreshChatState,
 		bindGlobalChatListener,
 		approveActiveToolCallShortcut,
 		rejectActiveToolCallShortcut
-	} from '$lib/stores/chat';
-	import { refreshAudioState } from '$lib/stores/audio';
-	import SetupWizard from '$lib/components/SetupWizard.svelte';
+	} from '#lib/stores/chat.js';
+	import { refreshAudioState } from '#lib/stores/audio.js';
+	import SetupWizard from '#lib/components/SetupWizard.svelte';
 
 	let { children } = $props();
 	let showSettings = $state(false);
@@ -380,7 +380,7 @@
 				showSearch.update((v) => !v);
 			},
 			toggleVoiceMemo: () => {
-				import('$lib/stores/audio').then(({ voiceMemosEnabled, showVoiceMemo }) => {
+				import('#lib/stores/audio.js').then(({ voiceMemosEnabled, showVoiceMemo }) => {
 					import('svelte/store').then(({ get }) => {
 						if (get(voiceMemosEnabled)) showVoiceMemo.update((v) => !v);
 					});

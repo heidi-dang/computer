@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import DOMPurify from 'dompurify';
-	import { fetchHandler } from '$lib/apis';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { fetchHandler } from '#lib/apis/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		src: string;

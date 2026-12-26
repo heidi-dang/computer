@@ -1,6 +1,6 @@
 <script lang="ts">
-	import AutomationsPanel from '$lib/components/automations/AutomationsPanel.svelte';
-	import { t } from '$lib/i18n';
+	import AutomationsPanel from '#lib/components/automations/AutomationsPanel.svelte';
+	import { t } from '#lib/i18n/index.js';
 </script>
 
 <svelte:head>

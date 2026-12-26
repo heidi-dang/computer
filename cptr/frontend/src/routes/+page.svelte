@@ -27,39 +27,39 @@
 		moveHomeTabToNewSplit,
 		moveHomeTabToGroup,
 		setHomeSplitRatio
-	} from '$lib/stores';
-	import type { Tab, EditorGroup, EditorLayout, SplitDirection, WorkspaceState } from '$lib/stores';
-	import { chatEnabled } from '$lib/stores/chat';
-	import { t } from '$lib/i18n';
-	import { session } from '$lib/session';
+	} from '#lib/stores.js';
+	import type { Tab, EditorGroup, EditorLayout, SplitDirection, WorkspaceState } from '#lib/stores.js';
+	import { chatEnabled } from '#lib/stores/chat.js';
+	import { t } from '#lib/i18n/index.js';
+	import { session } from '#lib/session.js';
 	import { get } from 'svelte/store';
 	import { toast } from 'svelte-sonner';
-	import { getWelcome, getWorkspaceState } from '$lib/apis/state';
-	import { createSession, deleteSession } from '$lib/apis/terminal';
-	import { createBrowserSession, deleteBrowserSession } from '$lib/apis/browser';
-	import { createEntry, writeFile, uploadFiles as uploadFilesApi } from '$lib/apis/files';
-	import { getChat, getChats, type ChatInfo } from '$lib/apis/chat';
-	import { deleteSharePayload, getSharePayload } from '$lib/intents/payloadStore';
-	import type { LaunchIntent, ShareBehavior, SharePayload } from '$lib/intents/types';
-	import DirectoryPicker from '$lib/components/DirectoryPicker.svelte';
-	import GroupTabBar from '$lib/components/GroupTabBar.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import WorkspacePicker from '$lib/components/WorkspacePicker.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { TAB_DRAG_MIME } from '$lib/constants';
-	import { isSupportedWorkspacePath } from '$lib/utils/paths';
+	import { getWelcome, getWorkspaceState } from '#lib/apis/state.js';
+	import { createSession, deleteSession } from '#lib/apis/terminal.js';
+	import { createBrowserSession, deleteBrowserSession } from '#lib/apis/browser.js';
+	import { createEntry, writeFile, uploadFiles as uploadFilesApi } from '#lib/apis/files.js';
+	import { getChat, getChats, type ChatInfo } from '#lib/apis/chat.js';
+	import { deleteSharePayload, getSharePayload } from '#lib/intents/payloadStore.js';
+	import type { LaunchIntent, ShareBehavior, SharePayload } from '#lib/intents/types.js';
+	import DirectoryPicker from '#lib/components/DirectoryPicker.svelte';
+	import GroupTabBar from '#lib/components/GroupTabBar.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import WorkspacePicker from '#lib/components/WorkspacePicker.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { TAB_DRAG_MIME } from '#lib/constants.js';
+	import { isSupportedWorkspacePath } from '#lib/utils/paths.js';
 	import {
 		clearWorkspaceRoute,
 		resolveWorkspaceRoute,
 		setWorkspaceRouteForPath
-	} from '$lib/utils/workspaceRoute';
+	} from '#lib/utils/workspaceRoute.js';
 
-	type FileBrowserComponent = typeof import('$lib/components/FileBrowser.svelte').default;
-	type GitViewComponent = typeof import('$lib/components/GitView.svelte').default;
-	type BrowserPreviewComponent = typeof import('$lib/components/BrowserPreview.svelte').default;
-	type ChatPanelComponent = typeof import('$lib/components/chat/ChatPanel.svelte').default;
-	type FileEditorComponent = typeof import('$lib/components/FileEditor.svelte').default;
-	type TerminalComponent = typeof import('$lib/components/Terminal.svelte').default;
+	type FileBrowserComponent = typeof import('#lib/components/FileBrowser.svelte').default;
+	type GitViewComponent = typeof import('#lib/components/GitView.svelte').default;
+	type BrowserPreviewComponent = typeof import('#lib/components/BrowserPreview.svelte').default;
+	type ChatPanelComponent = typeof import('#lib/components/chat/ChatPanel.svelte').default;
+	type FileEditorComponent = typeof import('#lib/components/FileEditor.svelte').default;
+	type TerminalComponent = typeof import('#lib/components/Terminal.svelte').default;
 
 	let showPicker = $state(false);
 	let pendingIntent = $state<LaunchIntent | null>(null);
@@ -79,7 +79,7 @@
 	let terminalLoad: Promise<TerminalComponent> | null = null;
 
 	function ensureFileBrowser(): Promise<FileBrowserComponent> {
-		fileBrowserLoad ??= import('$lib/components/FileBrowser.svelte').then(
+		fileBrowserLoad ??= import('#lib/components/FileBrowser.svelte').then(
 			({ default: component }) => {
 				LazyFileBrowser = component;
 				return component;
@@ -89,7 +89,7 @@
 	}
 
 	function ensureGitView(): Promise<GitViewComponent> {
-		gitViewLoad ??= import('$lib/components/GitView.svelte').then(({ default: component }) => {
+		gitViewLoad ??= import('#lib/components/GitView.svelte').then(({ default: component }) => {
 			LazyGitView = component;
 			return component;
 		});
@@ -97,7 +97,7 @@
 	}
 
 	function ensureBrowserPreview(): Promise<BrowserPreviewComponent> {
-		browserPreviewLoad ??= import('$lib/components/BrowserPreview.svelte').then(
+		browserPreviewLoad ??= import('#lib/components/BrowserPreview.svelte').then(
 			({ default: component }) => {
 				LazyBrowserPreview = component;
 				return component;
@@ -107,7 +107,7 @@
 	}
 
 	function ensureChatPanel(): Promise<ChatPanelComponent> {
-		chatPanelLoad ??= import('$lib/components/chat/ChatPanel.svelte').then(
+		chatPanelLoad ??= import('#lib/components/chat/ChatPanel.svelte').then(
 			({ default: component }) => {
 				LazyChatPanel = component;
 				return component;
@@ -117,7 +117,7 @@
 	}
 
 	function ensureFileEditor(): Promise<FileEditorComponent> {
-		fileEditorLoad ??= import('$lib/components/FileEditor.svelte').then(
+		fileEditorLoad ??= import('#lib/components/FileEditor.svelte').then(
 			({ default: component }) => {
 				LazyFileEditor = component;
 				return component;
@@ -127,7 +127,7 @@
 	}
 
 	function ensureTerminal(): Promise<TerminalComponent> {
-		terminalLoad ??= import('$lib/components/Terminal.svelte').then(({ default: component }) => {
+		terminalLoad ??= import('#lib/components/Terminal.svelte').then(({ default: component }) => {
 			LazyTerminal = component;
 			return component;
 		});

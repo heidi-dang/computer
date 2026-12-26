@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip.js';
 	import Icon from '../Icon.svelte';
 	import panzoom, { type PanZoom } from 'panzoom';
 	import { onMount, onDestroy } from 'svelte';
 	import DOMPurify from 'dompurify';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		content: string;

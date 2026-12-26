@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import panzoom, { type PanZoom } from 'panzoom';
-	import { fetchHandler } from '$lib/apis';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { fetchHandler } from '#lib/apis/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		src: string;
