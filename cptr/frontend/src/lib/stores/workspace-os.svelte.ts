@@ -2,7 +2,7 @@ import {
 	getWorkspaceProjection,
 	getWorkspaceStreamSnapshot,
 	openWorkspaceStream
-} from '$lib/apis/workspace-os';
+} from '#lib/apis/workspace-os.js';
 import {
 	applyWorkspaceLiveEvent,
 	applyWorkspaceRecovery,
@@ -13,7 +13,7 @@ import {
 	markWorkspaceDomainsStale,
 	type WorkspaceOsCoreState,
 	type WorkspaceOsDomain
-} from '$lib/stores/workspace-os-state';
+} from '#lib/stores/workspace-os-state.js';
 
 const RECOVERY_PAGE_SIZE = 200;
 const MAX_RECOVERY_PAGES = 20;

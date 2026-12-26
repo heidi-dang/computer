@@ -15,7 +15,7 @@ import type {
 	McpUsagePeriodTotals,
 	McpUsagePeriods,
 	McpUsageTotals
-} from '$lib/apis/mcp';
+} from '#lib/apis/mcp.js';
 
 export type McpLatencySummaryState = {
 	edgeId: McpLatencyEdge;

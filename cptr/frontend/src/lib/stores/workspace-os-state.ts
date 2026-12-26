@@ -2,7 +2,7 @@ import type {
 	WorkspaceLiveEvent,
 	WorkspaceProjection,
 	WorkspaceStreamSnapshot
-} from '$lib/apis/workspace-os';
+} from '#lib/apis/workspace-os.js';
 
 export type WorkspaceOsDomain =
 	| 'projection'

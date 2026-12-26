@@ -1,4 +1,4 @@
-import { setTextScale } from '$lib/utils/text-scale';
+import { setTextScale } from '#lib/utils/text-scale.js';
 
 export type Theme = 'dark' | 'light' | 'system';
 
