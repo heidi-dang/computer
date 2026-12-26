@@ -6,7 +6,7 @@
  *   - workspaces: per-workspace state keyed by filesystem path
  *   - active workspace: determined by URL query param, not stored server-side
  */
-import { fetchHandler, fetchJSON, jsonBody } from '$lib/apis';
+import { fetchHandler, fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 // ── Preferences ─────────────────────────────────────────────────
 

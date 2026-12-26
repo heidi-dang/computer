@@ -1,4 +1,4 @@
-import { fetchJSON, jsonBody } from '$lib/apis';
+import { fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 export const CHAT_NOTIFICATION_EVENTS = {
 	FINISHED: 'chat.finished',

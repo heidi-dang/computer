@@ -1,7 +1,7 @@
 /**
  * Terminal API: create, list, delete sessions.
  */
-import { fetchHandler, fetchJSON, jsonBody } from '$lib/apis';
+import { fetchHandler, fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 export interface TerminalSession {
 	session_id: string;

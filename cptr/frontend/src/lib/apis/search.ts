@@ -1,7 +1,7 @@
 /**
  * Unified search API: chats + files in one request.
  */
-import { fetchJSON } from '$lib/apis';
+import { fetchJSON } from '#lib/apis/index.js';
 
 export interface ChatSearchResult {
 	id: string;
