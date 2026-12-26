@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import {
@@ -588,7 +589,7 @@ Files:
 					onclick={refreshModels}
 					disabled={refreshing || saving || bulkUpdating}
 					aria-label={$t('models.refresh')}
-					use:tooltip={$t('models.refresh')}
+					{@attach fromAction(tooltip, () => $t('models.refresh'))}
 				>
 					<Icon name="refresh" size={13} class={refreshing ? 'animate-spin' : ''} />
 				</button>

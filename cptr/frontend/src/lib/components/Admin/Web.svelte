@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
 	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
@@ -551,7 +552,7 @@
 													max="12000000"
 													step="1000000"
 													aria-label={`${name} ${$t('admin.browserQualityMaxBitrate')}`}
-													use:tooltip={$t('admin.browserQualityMaxBitrate')}
+													{@attach fromAction(tooltip, () => $t('admin.browserQualityMaxBitrate'))}
 													bind:value={
 														browserQualityProfiles[name as 'low' | 'balanced' | 'crisp'].bitrate
 													}
@@ -562,7 +563,7 @@
 													min="1"
 													max="60"
 													aria-label={`${name} ${$t('admin.browserQualityFrameRate')}`}
-													use:tooltip={$t('admin.browserQualityFrameRate')}
+													{@attach fromAction(tooltip, () => $t('admin.browserQualityFrameRate'))}
 													bind:value={
 														browserQualityProfiles[name as 'low' | 'balanced' | 'crisp'].frame_rate
 													}

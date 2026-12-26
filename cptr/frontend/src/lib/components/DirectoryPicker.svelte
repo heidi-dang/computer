@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
 	import { addWorkspace } from '$lib/stores';
 	import { getWelcome } from '$lib/apis/state';
@@ -422,7 +423,7 @@
 			onclick={() => {
 				actionsMenuOpen = !actionsMenuOpen;
 			}}
-			use:tooltip={$t('files.actions')}
+			{@attach fromAction(tooltip, () => $t('files.actions'))}
 			aria-label={$t('files.actions')}
 		>
 			<Icon name="three-dots" size={12} />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
 	import { activeWorkspace, addWorkspace, openChatTab, openFileTab } from '$lib/stores';
 	import {
@@ -1915,7 +1916,7 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							class="flex items-center justify-center w-6 h-6 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/6 transition-colors duration-75"
-							use:tooltip={'View on ' + remotePlatform}
+							{@attach fromAction(tooltip, () => 'View on ' + remotePlatform)}
 						>
 							<Icon name="external-link" size={12} />
 						</a>
@@ -1925,7 +1926,7 @@
 						bind:this={diffSettingsBtnEl}
 						class="flex items-center justify-center w-6 h-6 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/6 transition-colors duration-75"
 						onclick={() => (showDiffSettings = true)}
-						use:tooltip={$t('diff.settings')}
+						{@attach fromAction(tooltip, () => $t('diff.settings'))}
 						aria-label={$t('diff.settings')}
 					>
 						<Icon name="settings" size={12} />
@@ -2073,7 +2074,7 @@
 											class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 disabled:cursor-default disabled:opacity-50 dark:text-gray-600 dark:hover:bg-white/10 dark:hover:text-gray-300"
 											type="button"
 											disabled={!stagedFiles.length || generatingCommitMessage}
-											use:tooltip={$t('git.generateMessage')}
+											{@attach fromAction(tooltip, () => $t('git.generateMessage'))}
 											aria-label={$t('git.generateMessage')}
 											onclick={generateCommitMessage}
 										>
@@ -2244,7 +2245,7 @@
 											<button
 												class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 												onclick={startCreatePullRequest}
-												use:tooltip={'Create pull request'}
+												{@attach fromAction(tooltip, () => 'Create pull request')}
 											>
 												<Icon name="plus" size={12} />
 											</button>
@@ -2362,14 +2363,14 @@
 										<button
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 											onclick={editSelectedPrTitleBody}
-											use:tooltip={'Edit'}
+											{@attach fromAction(tooltip, () => 'Edit')}
 										>
 											<Icon name="pencil" size={11} />
 										</button>
 										<button
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 											onclick={askCodexAboutSelectedPr}
-											use:tooltip={'Draft chat'}
+											{@attach fromAction(tooltip, () => 'Draft chat')}
 										>
 											<Icon name="chat-fork" size={11} />
 										</button>
@@ -2378,7 +2379,7 @@
 											target="_blank"
 											rel="noopener noreferrer"
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
-											use:tooltip={'Open on GitHub'}
+											{@attach fromAction(tooltip, () => 'Open on GitHub')}
 										>
 											<Icon name="external-link" size={11} />
 										</a>
@@ -2406,7 +2407,7 @@
 										<button
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 											onclick={() => selectedPr && checkoutPullRequest(selectedPr)}
-											use:tooltip={'Checkout'}
+											{@attach fromAction(tooltip, () => 'Checkout')}
 										>
 											<Icon name="git-branch" size={11} />
 										</button>

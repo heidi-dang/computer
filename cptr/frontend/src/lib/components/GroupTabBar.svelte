@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { onMount, onDestroy } from 'svelte';
 	import Sortable from 'sortablejs';
 	import {
@@ -400,7 +401,7 @@
 			class="touch-target app-interactive relative z-10 flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-100"
 			onclick={toggleSidebar}
 			aria-label={$t('bar.toggleSidebar')}
-			use:tooltip={$t('bar.sidebar')}
+			{@attach fromAction(tooltip, () => $t('bar.sidebar'))}
 		>
 			<Icon name="sidebar-expand" size={14} />
 		</button>
@@ -463,7 +464,7 @@
 			class="touch-target app-interactive flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 shrink-0"
 			onclick={() => (showPlusMenu = !showPlusMenu)}
 			aria-label={$t('bar.new')}
-			use:tooltip={$t('bar.new')}
+			{@attach fromAction(tooltip, () => $t('bar.new'))}
 		>
 			<Icon name="plus" size={14} />
 		</button>
@@ -481,7 +482,7 @@
 					: 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}"
 				onclick={() => (showSplitMenu = !showSplitMenu)}
 				aria-label={$t('a11y.splitEditor')}
-				use:tooltip={$t('a11y.splitEditor')}
+				{@attach fromAction(tooltip, () => $t('a11y.splitEditor'))}
 			>
 				<Icon
 					name={(home ? homeSplitDirection : $activeWorkspace?.splitDirection) === 'vertical'
@@ -498,7 +499,7 @@
 				class="touch-target app-interactive flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 shrink-0"
 				onclick={handleCloseGroup}
 				aria-label={$t('a11y.closePane')}
-				use:tooltip={$t('a11y.closePane')}
+				{@attach fromAction(tooltip, () => $t('a11y.closePane'))}
 			>
 				<Icon name="xmark" size={12} />
 			</button>

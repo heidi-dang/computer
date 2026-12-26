@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import Spinner from '$lib/components/common/Spinner.svelte';
@@ -361,7 +362,7 @@
 											intensity(entry)
 										]}"
 										aria-label={tooltipFor(entry)}
-										use:tooltip={tooltipFor(entry)}
+										{@attach fromAction(tooltip, () => tooltipFor(entry))}
 									></div>
 								{:else}
 									<div class="h-full w-full"></div>
