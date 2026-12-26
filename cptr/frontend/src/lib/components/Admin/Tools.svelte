@@ -7,10 +7,10 @@
 		updateConfig,
 		type ToolApprovalGroup,
 		type ToolApprovalPolicy
-	} from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
+	} from '#lib/apis/admin.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);

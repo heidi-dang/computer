@@ -2,8 +2,8 @@
 	import { toast } from 'svelte-sonner';
 	import Icon from '../Icon.svelte';
 	import Modal from '../Modal.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 	import { onMount } from 'svelte';
 	import {
 		listToolServers,
@@ -12,8 +12,8 @@
 		deleteToolServer,
 		verifyToolServer,
 		type ToolServer
-	} from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
+	} from '#lib/apis/admin.js';
+	import { t } from '#lib/i18n/index.js';
 
 	let servers = $state<ToolServer[]>([]);
 	let loading = $state(true);

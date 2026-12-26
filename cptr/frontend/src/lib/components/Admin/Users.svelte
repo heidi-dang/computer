@@ -4,11 +4,11 @@
 	import CreateUserModal from './CreateUserModal.svelte';
 	import EditUserModal from './EditUserModal.svelte';
 	import { onMount } from 'svelte';
-	import { listUsers, getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { session } from '$lib/session';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import { listUsers, getAdminConfig, updateConfig } from '#lib/apis/admin.js';
+	import { session } from '#lib/session.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 
 	interface User {
 		user_id: string;

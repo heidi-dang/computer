@@ -3,10 +3,10 @@
 	import Icon from '../Icon.svelte';
 	import CreateBotModal from './CreateBotModal.svelte';
 	import { onMount } from 'svelte';
-	import { listBots, deleteBot, startBot, stopBot, type BotData } from '$lib/apis/bots';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import { listBots, deleteBot, startBot, stopBot, type BotData } from '#lib/apis/bots.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 
 	let bots = $state<BotData[]>([]);
 	let loading = $state(true);

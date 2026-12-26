@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin.js';
+	import { t } from '#lib/i18n/index.js';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);

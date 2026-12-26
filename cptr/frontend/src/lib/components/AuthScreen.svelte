@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { login, setup, signup } from '$lib/apis/auth';
-	import { ApiError } from '$lib/apis';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { login, setup, signup } from '#lib/apis/auth.js';
+	import { ApiError } from '#lib/apis/index.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		mode: 'password' | 'pam';

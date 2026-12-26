@@ -6,12 +6,12 @@
 		splitActive,
 		splitCurrentTab,
 		setSplitDirection
-	} from '$lib/stores';
-	import type { SplitDirection } from '$lib/stores';
+	} from '#lib/stores.js';
+	import type { SplitDirection } from '#lib/stores.js';
 	import Icon from './Icon.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import { tooltip } from '#lib/tooltip.js';
+	import { t } from '#lib/i18n/index.js';
 
 	let splitBtnEl: HTMLButtonElement | undefined = $state();
 	let showSplitMenu = $state(false);

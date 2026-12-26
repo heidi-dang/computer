@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { onDestroy, onMount, tick } from 'svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip.js';
 	import {
 		browserBlankUrl,
 		browserFrameUrl,
 		getBrowserSession,
 		setBrowserMode,
 		updateBrowserSession
-	} from '$lib/apis/browser';
-	import { openBrowserTab, updateTabLabel } from '$lib/stores';
+	} from '#lib/apis/browser.js';
+	import { openBrowserTab, updateTabLabel } from '#lib/stores.js';
 	import Icon from './Icon.svelte';
 	import ChromeBrowser from './ChromeBrowser.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
 	import Spinner from './common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		sessionId: string;

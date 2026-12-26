@@ -2,7 +2,7 @@
 	import { fromAction } from 'svelte/attachments';
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin.js';
 	import {
 		clearManagedChromeProfile,
 		connectPersonalChrome,
@@ -10,12 +10,12 @@
 		getPersonalChrome,
 		testBrowserCdp,
 		type PersonalChromeStatus
-	} from '$lib/apis/browser';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
-	import Collapsible from '$lib/components/Collapsible.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	} from '#lib/apis/browser.js';
+	import { t } from '#lib/i18n/index.js';
+	import { tooltip } from '#lib/tooltip.js';
+	import Collapsible from '#lib/components/Collapsible.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);

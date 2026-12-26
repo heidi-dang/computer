@@ -10,14 +10,14 @@
 		getAdminConfig,
 		updateConfig,
 		type ModelConfigEntry
-	} from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
-	import { refreshChatState } from '$lib/stores/chat';
+	} from '#lib/apis/admin.js';
+	import { t } from '#lib/i18n/index.js';
+	import { tooltip } from '#lib/tooltip.js';
+	import { refreshChatState } from '#lib/stores/chat.js';
 	import Icon from '../Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 
 	type ParamRow = { key: string; value: string };
 	type BuiltinToolsConfig = Record<string, boolean>;
