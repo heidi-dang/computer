@@ -185,7 +185,7 @@
 	}
 </script>
 
-<div class="rte-container" class:dark-mode={isDarkMode()}>
+<div class={["rte-container", { "dark-mode": isDarkMode() }]} >
 	{#if editor}
 		<EditorToolbar {editor} />
 	{/if}

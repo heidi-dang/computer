@@ -74,16 +74,16 @@
 		</div>
 		<div class="toolbar-right">
 			<button
-				class="toolbar-btn"
-				class:active={mode === 'visual'}
+				class={["toolbar-btn", { "active": mode === 'visual' }]}
+				
 				onclick={() => {
 					mode = 'visual';
 				}}
 				{@attach fromAction(tooltip, () => $t('preview.visual'))}><Icon name="eye" size={14} /></button
 			>
 			<button
-				class="toolbar-btn"
-				class:active={mode === 'source'}
+				class={["toolbar-btn", { "active": mode === 'source' }]}
+				
 				onclick={() => {
 					mode = 'source';
 				}}

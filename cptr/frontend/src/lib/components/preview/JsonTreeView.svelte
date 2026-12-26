@@ -51,7 +51,7 @@
 {#if isExpandable}
 	<div class="tree-node" style="padding-left: {depth * 16}px">
 		<button class="toggle" onclick={toggle}>
-			<span class="arrow" class:expanded>{'\u25B6'}</span>
+			<span class={["arrow", { "expanded": expanded }]} >{'\u25B6'}</span>
 		</button>
 		{#if key}
 			<span class="key">{key}</span><span class="colon">: </span>

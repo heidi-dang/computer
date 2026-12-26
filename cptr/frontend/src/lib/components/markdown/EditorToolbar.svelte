@@ -74,43 +74,43 @@
 	<div class="toolbar-scroll">
 		<!-- Text formatting -->
 		<button
-			class="tb-btn"
-			class:active={active.bold}
+			class={["tb-btn", { "active": active.bold }]}
+			
 			onclick={() => editor.chain().focus().toggleBold().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.boldShortcut'))}><strong>B</strong></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.italic}
+			class={["tb-btn", { "active": active.italic }]}
+			
 			onclick={() => editor.chain().focus().toggleItalic().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.italicShortcut'))}><em>I</em></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.underline}
+			class={["tb-btn", { "active": active.underline }]}
+			
 			onclick={() => editor.chain().focus().toggleUnderline().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.underlineShortcut'))}><u>U</u></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.strike}
+			class={["tb-btn", { "active": active.strike }]}
+			
 			onclick={() => editor.chain().focus().toggleStrike().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.strikethrough'))}><s>S</s></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.code}
+			class={["tb-btn", { "active": active.code }]}
+			
 			onclick={() => editor.chain().focus().toggleCode().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.inlineCode'))}><Icon name="code" size={12} /></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.highlight}
+			class={["tb-btn", { "active": active.highlight }]}
+			
 			onclick={() => editor.chain().focus().toggleHighlight().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.highlight'))}><span class="highlight-icon">H</span></button
 		>
@@ -119,22 +119,22 @@
 
 		<!-- Headings -->
 		<button
-			class="tb-btn heading-btn"
-			class:active={active.h1}
+			class={["tb-btn heading-btn", { "active": active.h1 }]}
+			
 			onclick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
 			{@attach fromAction(tooltip, () => $t('markdown.heading1'))}>H1</button
 		>
 
 		<button
-			class="tb-btn heading-btn"
-			class:active={active.h2}
+			class={["tb-btn heading-btn", { "active": active.h2 }]}
+			
 			onclick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
 			{@attach fromAction(tooltip, () => $t('markdown.heading2'))}>H2</button
 		>
 
 		<button
-			class="tb-btn heading-btn"
-			class:active={active.h3}
+			class={["tb-btn heading-btn", { "active": active.h3 }]}
+			
 			onclick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
 			{@attach fromAction(tooltip, () => $t('markdown.heading3'))}>H3</button
 		>
@@ -143,22 +143,22 @@
 
 		<!-- Lists -->
 		<button
-			class="tb-btn"
-			class:active={active.bulletList}
+			class={["tb-btn", { "active": active.bulletList }]}
+			
 			onclick={() => editor.chain().focus().toggleBulletList().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.bulletList'))}><Icon name="list" size={12} /></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.orderedList}
+			class={["tb-btn", { "active": active.orderedList }]}
+			
 			onclick={() => editor.chain().focus().toggleOrderedList().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.numberedList'))}><Icon name="list-ordered" size={12} /></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.taskList}
+			class={["tb-btn", { "active": active.taskList }]}
+			
 			onclick={() => editor.chain().focus().toggleTaskList().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.taskList'))}><Icon name="check-square" size={12} /></button
 		>
@@ -167,15 +167,15 @@
 
 		<!-- Block elements -->
 		<button
-			class="tb-btn"
-			class:active={active.blockquote}
+			class={["tb-btn", { "active": active.blockquote }]}
+			
 			onclick={() => editor.chain().focus().toggleBlockquote().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.quote'))}><Icon name="quote" size={12} /></button
 		>
 
 		<button
-			class="tb-btn"
-			class:active={active.codeBlock}
+			class={["tb-btn", { "active": active.codeBlock }]}
+			
 			onclick={() => editor.chain().focus().toggleCodeBlock().run()}
 			{@attach fromAction(tooltip, () => $t('markdown.codeBlock'))}>{'{ }'}</button
 		>

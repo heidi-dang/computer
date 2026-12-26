@@ -50,8 +50,8 @@
 				<span class="pagination-ellipsis">…</span>
 			{:else}
 				<button
-					class="pagination-btn"
-					class:active={item === page}
+					class={["pagination-btn", { "active": item === page }]}
+					
 					onclick={() => onpagechange(item)}
 					aria-label={$t('a11y.page', { page: item })}
 					aria-current={item === page ? 'page' : undefined}

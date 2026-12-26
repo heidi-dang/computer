@@ -1104,35 +1104,35 @@
 			<div class="toolbar-right">
 				{#if isMarkdown && !fileData.binary}
 					<button
-						class="toolbar-btn"
-						class:active={markdownMode === 'preview'}
+						class={["toolbar-btn", { "active": markdownMode === 'preview' }]}
+						
 						onclick={() => switchMarkdownMode('preview')}
 						{@attach fromAction(tooltip, () => $t('port.preview'))}><Icon name="eye" size={12} /></button
 					>
 					<button
-						class="toolbar-btn"
-						class:active={markdownMode === 'editor'}
+						class={["toolbar-btn", { "active": markdownMode === 'editor' }]}
+						
 						onclick={() => switchMarkdownMode('editor')}
 						{@attach fromAction(tooltip, () => $t('preview.editor'))}><Icon name="pencil" size={11} /></button
 					>
 					<button
-						class="toolbar-btn"
-						class:active={markdownMode === 'raw'}
+						class={["toolbar-btn", { "active": markdownMode === 'raw' }]}
+						
 						onclick={() => switchMarkdownMode('raw')}
 						{@attach fromAction(tooltip, () => $t('preview.source'))}><Icon name="code" size={12} /></button
 					>
 				{:else if (isHtml || isSvg) && !fileData.binary}
 					<button
-						class="toolbar-btn"
-						class:active={previewMode}
+						class={["toolbar-btn", { "active": previewMode }]}
+						
 						onclick={() => {
 							if (!previewMode) togglePreview();
 						}}
 						{@attach fromAction(tooltip, () => $t('port.preview'))}><Icon name="eye" size={12} /></button
 					>
 					<button
-						class="toolbar-btn"
-						class:active={!previewMode}
+						class={["toolbar-btn", { "active": !previewMode }]}
+						
 						onclick={() => {
 							if (previewMode) togglePreview();
 						}}
@@ -1141,16 +1141,16 @@
 				{/if}
 				{#if isJson && !fileData.binary && !jsonParseError}
 					<button
-						class="toolbar-btn"
-						class:active={jsonViewMode === 'tree'}
+						class={["toolbar-btn", { "active": jsonViewMode === 'tree' }]}
+						
 						onclick={() => {
 							if (jsonViewMode !== 'tree') toggleJsonView();
 						}}
 						{@attach fromAction(tooltip, () => $t('preview.treeView'))}><Icon name="list" size={12} /></button
 					>
 					<button
-						class="toolbar-btn"
-						class:active={jsonViewMode === 'source'}
+						class={["toolbar-btn", { "active": jsonViewMode === 'source' }]}
+						
 						onclick={() => {
 							if (jsonViewMode !== 'source') toggleJsonView();
 						}}
@@ -1171,8 +1171,8 @@
 				{/if}
 				{#if !isUntitled && hasGitChanges}
 					<button
-						class="toolbar-btn"
-						class:active={diffMode}
+						class={["toolbar-btn", { "active": diffMode }]}
+						
 						onclick={toggleDiff}
 						{@attach fromAction(tooltip, () => diffMode ? $t('preview.hideDiff') : $t('preview.showDiff'))}
 						><Icon name="git-diff" size={12} /></button
@@ -1206,7 +1206,7 @@
 				</div>
 			{:else}
 				<div class="diff-scroll" bind:this={diffScrollEl}>
-					<div class="diff-content" class:diff-content-split={$diffDisplayMode === 'split'}>
+					<div class={["diff-content", { "diff-content-split": $diffDisplayMode === 'split' }]} >
 						{#each diffFiles as df}
 							<DiffHunkList hunks={df.hunks} path={df.path} />
 						{/each}

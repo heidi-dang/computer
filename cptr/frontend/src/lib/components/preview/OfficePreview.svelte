@@ -307,8 +307,8 @@
 			<div class="sheet-tabs">
 				{#each sheetNames as name, i}
 					<button
-						class="sheet-tab"
-						class:active={activeSheet === i}
+						class={["sheet-tab", { "active": activeSheet === i }]}
+						
 						onclick={() => {
 							activeSheet = i;
 						}}>{name}</button

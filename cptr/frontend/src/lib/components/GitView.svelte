@@ -563,7 +563,7 @@
 								<div
 									class="mb-1 overflow-x-auto border-y border-gray-100 bg-white font-mono text-[0.6875rem] leading-[1.125rem] dark:border-white/4 dark:bg-black"
 								>
-									<div class="diff-content" class:diff-content-split={$diffDisplayMode === 'split'}>
+									<div class={["diff-content", { "diff-content-split": $diffDisplayMode === 'split' }]} >
 										{#if file.diffFiles.some((diffFile) => diffFile.hunks.length > 0)}
 											{#each file.diffFiles as diffFile}
 												{#if file.diffFiles.length > 1}

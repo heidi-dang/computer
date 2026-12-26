@@ -158,15 +158,15 @@
 			<div class="tabs">
 				{#each tables as table}
 					<button
-						class="tab"
-						class:active={activeTable === table && !queryMode}
+						class={["tab", { "active": activeTable === table && !queryMode }]}
+						
 						onclick={() => selectTable(table)}>{table}</button
 					>
 				{/each}
 			</div>
 			<button
-				class="tab query-tab"
-				class:active={queryMode}
+				class={["tab query-tab", { "active": queryMode }]}
+				
 				onclick={() => {
 					queryMode = true;
 				}}>{$t('sqlite.sql')}</button
