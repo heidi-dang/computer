@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import {
 		workspaceList,
 		currentWorkspace,
@@ -692,7 +693,7 @@
 				{/if}
 
 				{#if usingRichFileSearch && fileSearchNextOffset !== null}
-					<div use:loadMoreOnVisible class="flex h-8 items-center justify-center">
+					<div {@attach fromAction(loadMoreOnVisible)} class="flex h-8 items-center justify-center">
 						{#if fileSearchLoadingMore}
 							<Spinner size={12} />
 						{:else if fileSearchLoadMoreError}

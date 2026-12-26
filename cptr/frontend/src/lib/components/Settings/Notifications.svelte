@@ -267,14 +267,13 @@
 			{:else}
 				<div class="flex flex-col">
 					{#each targets as target}
-						{@const targetDestination =
-							target.type === 'webhook'
+						{const targetDestination = $derived(target.type === 'webhook'
 								? target.config.url_masked
-								: target.config.destination_chat_id}
-						{@const alertLabels = eventOptions
+								: target.config.destination_chat_id)}
+						{const alertLabels = $derived(eventOptions
 							.filter((event) => target.events.includes(event.event))
 							.map((event) => event.label)
-							.join(', ')}
+							.join(', '))}
 						<div class="notification-target-row">
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center gap-2 min-w-0">
