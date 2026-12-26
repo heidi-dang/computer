@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { McpFailureState } from '$lib/stores/mcp-diagnostics';
+	import type { McpFailureState } from '#lib/stores/mcp-diagnostics.js';
 
 	type Props = {
 		diagnostic: McpFailureState;

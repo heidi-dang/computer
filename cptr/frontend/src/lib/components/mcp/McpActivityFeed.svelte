@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
-	import { getMcpActivitySnapshot, openMcpActivityStream } from '$lib/apis/mcp';
+	import { getMcpActivitySnapshot, openMcpActivityStream } from '#lib/apis/mcp.js';
 	import {
 		applyMcpActivityEvent,
 		hydrateMcpActivity,
 		type McpActivityRow,
 		type McpActivityState
-	} from '$lib/stores/mcp-activity';
+	} from '#lib/stores/mcp-activity.js';
 	import McpCallCard from './McpCallCard.svelte';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting';

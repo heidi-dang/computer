@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { ApiError } from '$lib/apis';
+	import { ApiError } from '#lib/apis/index.js';
 	import {
 		getMcpGuardControls,
 		resetMcpGuardControls,
 		updateMcpGuardControl,
 		type McpGuardControl,
 		type McpGuardControls
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp.js';
 
 	let snapshot = $state<McpGuardControls | null>(null);
 	let loading = $state(true);

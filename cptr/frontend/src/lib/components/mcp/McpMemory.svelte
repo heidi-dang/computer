@@ -9,7 +9,7 @@
 		type McpMemoryNode,
 		type McpMemorySnapshot,
 		type McpMemoryTimeline
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp.js';
 	import McpMemoryGraph from './McpMemoryGraph.svelte';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting' | 'error';

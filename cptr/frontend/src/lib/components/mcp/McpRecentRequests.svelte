@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { McpFailureState } from '$lib/stores/mcp-diagnostics';
-	import type { McpRecentRequestRow } from '$lib/stores/mcp-traffic';
+	import type { McpFailureState } from '#lib/stores/mcp-diagnostics.js';
+	import type { McpRecentRequestRow } from '#lib/stores/mcp-traffic.js';
 	import McpDiagnosticDetail from './McpDiagnosticDetail.svelte';
 
 	type Props = {

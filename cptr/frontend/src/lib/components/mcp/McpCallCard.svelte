@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { quintOut } from 'svelte/easing';
 	import { slide } from 'svelte/transition';
-	import type { McpContentItem } from '$lib/apis/mcp';
-	import type { McpActivityRow } from '$lib/stores/mcp-activity';
+	import type { McpContentItem } from '#lib/apis/mcp.js';
+	import type { McpActivityRow } from '#lib/stores/mcp-activity.js';
 
 	interface Props {
 		record: McpActivityRow;

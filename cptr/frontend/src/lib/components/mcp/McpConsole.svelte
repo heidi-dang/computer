@@ -2,8 +2,8 @@
 	import McpActivityFeed from './McpActivityFeed.svelte';
 	import McpToolForm from './McpToolForm.svelte';
 	import McpServerList from './McpServerList.svelte';
-	import { invokeToolStreaming, type McpContentItem, type McpToolSpec } from '$lib/apis/mcp';
-	import type { McpActivityRow } from '$lib/stores/mcp-activity';
+	import { invokeToolStreaming, type McpContentItem, type McpToolSpec } from '#lib/apis/mcp.js';
+	import type { McpActivityRow } from '#lib/stores/mcp-activity.js';
 	import { toast } from 'svelte-sonner';
 
 	type MobileConsoleView = 'servers' | 'console' | 'tool';

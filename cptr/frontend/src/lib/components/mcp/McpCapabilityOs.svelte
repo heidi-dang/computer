@@ -7,7 +7,7 @@
 		type McpCapabilityOsOperatorSnapshot,
 		type McpCapabilityOsStreamError,
 		type McpCapabilityOsTask
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp.js';
 
 	type StreamStatus = 'connecting' | 'live' | 'reconnecting' | 'error';
 

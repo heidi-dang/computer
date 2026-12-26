@@ -4,7 +4,7 @@
 	import { GraphChart } from 'echarts/charts';
 	import { AriaComponent, TooltipComponent } from 'echarts/components';
 	import { CanvasRenderer } from 'echarts/renderers';
-	import type { McpMemoryEdge, McpMemoryNode } from '$lib/apis/mcp';
+	import type { McpMemoryEdge, McpMemoryNode } from '#lib/apis/mcp.js';
 
 	use([GraphChart, TooltipComponent, AriaComponent, CanvasRenderer]);
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { McpBenchmarkLeaderboard, McpEngineeringSessionsResponse } from '$lib/apis/mcp';
+	import type { McpBenchmarkLeaderboard, McpEngineeringSessionsResponse } from '#lib/apis/mcp.js';
 
 	type Props = {
 		benchmark: McpBenchmarkLeaderboard | null;

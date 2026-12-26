@@ -8,7 +8,7 @@
 		type McpFactoryRunDetail,
 		type McpFactorySnapshot,
 		type McpFactoryRunSummary
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp.js';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting' | 'error';
 	type DetailView = 'activity' | 'evidence' | 'reasoning' | 'delivery';

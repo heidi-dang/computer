@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { EChartsCoreOption } from 'echarts/core';
-	import type { McpBackendMetricsState } from '$lib/stores/mcp-diagnostics';
+	import type { McpBackendMetricsState } from '#lib/stores/mcp-diagnostics.js';
 	import McpTimeSeriesChart from './McpTimeSeriesChart.svelte';
 
 	type StreamHealth = {
