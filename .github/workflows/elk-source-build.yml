@@ -1,0 +1,61 @@
+name: ELK source build qualification
+on:
+  push:
+    branches: [feat/cptr-batch-f-security]
+permissions:
+  contents: read
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: kieler/elkjs
+          ref: 4ef2a1def157aab8a5ba6ae0807f888c982f8f7d
+          path: elkjs
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: eclipse/elk
+          ref: master
+          path: elk
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify npm provenance
+        working-directory: elkjs
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./package.json').version")" = 0.12.2
+          test "$(npm view elkjs@0.12.2 gitHead)" = "$(git rev-parse HEAD)"
+          npm view elkjs@0.12.2 dist.integrity
+          git -C ../elk rev-parse HEAD
+      - name: Compile all algorithms
+        working-directory: elkjs
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          sed -i 's/jcenter()/mavenCentral()/' build.gradle
+          npm install --ignore-scripts
+          npm run build
+          npm test
+      - name: Measure and optimize engine
+        working-directory: elkjs
+        run: |
+          set -euo pipefail
+          wc -c lib/*.js
+          npm exec --yes --package=terser@5.44.1 -- terser lib/elk-worker.min.js --compress passes=3 --mangle --output lib/elk-worker.optimized.js
+          wc -c lib/elk-worker.min.js lib/elk-worker.optimized.js
+          test "$(wc -c < lib/elk-worker.optimized.js)" -lt "$(wc -c < lib/elk-worker.min.js)"
+          test "$(wc -c < lib/elk-worker.optimized.js)" -le 921600
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elk-source-engine
+          path: elkjs/lib/elk-worker.optimized.js
+          if-no-files-found: error
