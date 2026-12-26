@@ -1,7 +1,7 @@
 /**
  * Auth API: login, setup, session, logout.
  */
-import { fetchHandler, fetchJSON, jsonBody } from '$lib/apis';
+import { fetchHandler, fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 interface SessionResponse {
 	authenticated: boolean;

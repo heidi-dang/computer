@@ -1,7 +1,7 @@
 /**
  * Chat API: send messages, approve/reject tools, cancel tasks, fetch chats.
  */
-import { fetchJSON, jsonBody } from '$lib/apis';
+import { fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 export interface ChatMessageRow {
 	id: string;

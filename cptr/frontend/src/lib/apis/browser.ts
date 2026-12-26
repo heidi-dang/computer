@@ -1,4 +1,4 @@
-import { fetchHandler, fetchJSON } from '$lib/apis';
+import { fetchHandler, fetchJSON } from '#lib/apis/index.js';
 
 export interface BrowserSession {
 	session_id: string;

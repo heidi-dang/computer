@@ -2,7 +2,7 @@
  * Thin fetch wrapper. Same signature as fetch, but always includes credentials
  * and intercepts 401 responses to trigger session logout.
  */
-import { clearSession } from '$lib/session';
+import { clearSession } from '#lib/session.js';
 
 let sessionValidation: Promise<boolean> | null = null;
 

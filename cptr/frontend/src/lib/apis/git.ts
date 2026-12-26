@@ -1,7 +1,7 @@
 /**
  * Git API: status, log, diff, stage, commit, push, pull, branches.
  */
-import { fetchJSON, jsonBody } from '$lib/apis';
+import { fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 export interface GitIdentity {
 	name?: string;

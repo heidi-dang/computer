@@ -1,7 +1,7 @@
 /**
  * Files API: browse, read, write, move, delete, upload, archive, search.
  */
-import { fetchHandler, fetchJSON, jsonBody } from '$lib/apis';
+import { fetchHandler, fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 export interface DirectoryEntry {
 	name: string;

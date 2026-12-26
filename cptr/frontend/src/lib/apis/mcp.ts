@@ -1,8 +1,8 @@
 /**
  * MCP (Model Context Protocol) API — typed wrappers for /api/mcp/* endpoints.
  */
-import { fetchJSON, fetchHandler, jsonBody } from '$lib/apis';
-import { consumeMcpSseBuffer } from '$lib/utils/mcp-console';
+import { fetchJSON, fetchHandler, jsonBody } from '#lib/apis/index.js';
+import { consumeMcpSseBuffer } from '#lib/utils/mcp-console.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 

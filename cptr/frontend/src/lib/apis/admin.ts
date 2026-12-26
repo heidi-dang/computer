@@ -1,7 +1,7 @@
 /**
  * Admin API: user management, instance config.
  */
-import { fetchJSON, jsonBody } from '$lib/apis';
+import { fetchJSON, jsonBody } from '#lib/apis/index.js';
 
 export interface AdminUser {
 	user_id: string;
