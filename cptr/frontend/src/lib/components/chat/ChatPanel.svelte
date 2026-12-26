@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import {
 		getChat,
 		getChats,
@@ -1797,7 +1798,7 @@
 					class="touch-target app-interactive relative flex size-7 shrink-0 items-center justify-center rounded-xl transition-colors duration-75 {statusButtonClass}"
 					aria-label={$t('bar.newChat')}
 					title={$t('bar.newChat')}
-					use:tooltip={$t('bar.newChat')}
+					{@attach fromAction(tooltip, () => $t('bar.newChat'))}
 					onclick={handleNewChatCommand}
 				>
 					<Icon name="chat-plus" size={14} />
@@ -1808,7 +1809,7 @@
 					class="touch-target app-interactive relative flex size-7 shrink-0 items-center justify-center rounded-xl transition-colors duration-75 {statusButtonClass}"
 					aria-label={statusTitle}
 					title={statusTitle}
-					use:tooltip={statusTitle}
+					{@attach fromAction(tooltip, () => statusTitle)}
 					onclick={handleStatusCommand}
 				>
 					<Icon name="list" size={13} />
