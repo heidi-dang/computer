@@ -45,7 +45,7 @@
 				<div class="topology-empty">No enabled repositories are attached to this Workspace.</div>
 			{:else}
 				{#each enabledRepositories as repository (repository.repository_id)}
-					<article class="repository-node" class:primary={repository.primary}>
+					<article class={['repository-node', { primary: repository.primary }]}>
 						<div class="repository-title">
 							<div class="min-w-0">
 								<div class="flex flex-wrap items-center gap-2">
@@ -63,7 +63,7 @@
 								<div class="checkout-empty">No checkout observations.</div>
 							{:else}
 								{#each repository.checkouts as checkout (checkout.checkout_id)}
-									<div class="checkout-row" class:unavailable={!checkout.available}>
+									<div class={['checkout-row', { unavailable: !checkout.available }]}>
 										<div>
 											<div class="flex flex-wrap items-center gap-2">
 												<strong>{checkout.branch || repository.default_branch || 'detached'}</strong
