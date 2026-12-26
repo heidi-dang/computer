@@ -70,7 +70,7 @@ try {
 	function findRouteEntry(routeSource) {
 		return Object.entries(manifest).find(([source]) => {
 			if (source === routeSource) return true;
-			if (!/^\.svelte-kit\/generated\/client(?:-optimized)?\/nodes\//.test(source)) return false;
+			if (!/^\.svelte-kit\/generated\/(?:build\/)?client(?:-optimized)?\/nodes\//.test(source)) return false;
 			try {
 				return readFileSync(path.join(cwd, source), 'utf8').includes(routeSource);
 			} catch {
