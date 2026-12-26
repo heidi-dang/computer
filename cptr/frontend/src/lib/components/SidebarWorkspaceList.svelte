@@ -88,11 +88,10 @@
 		if (!target) {
 			if ($stateLoaded) {
 				workspaceSettingsTarget = null;
-				const params = clearWorkspaceCenterRoute(page.url.searchParams);
+				const params = clearWorkspaceCenterRoute(new URLSearchParams(page.url.searchParams.toString()));
 				void goto(`/?${params.toString()}`, {
-					replaceState: true,
-					noScroll: true,
-					keepFocus: true
+					replace: true,
+					reset: false
 				});
 			}
 			return;
@@ -101,8 +100,8 @@
 		const normalizedTab = normalizeWorkspaceCenterTab(requestedTab);
 		workspaceSettingsInitialTab = normalizedTab;
 		if (requestedTab !== normalizedTab) {
-			const params = setWorkspaceCenterRoute(page.url.searchParams, workspaceId, normalizedTab);
-			void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
+			const params = setWorkspaceCenterRoute(new URLSearchParams(page.url.searchParams.toString()), workspaceId, normalizedTab);
+			void goto(`/?${params.toString()}`, { replace: true, reset: false });
 		}
 		workspaceSettingsTarget = {
 			workspace_id: target.workspace_id,
@@ -246,24 +245,24 @@
 		closeWsMenu();
 		if (!target?.workspace_id) return;
 		void ensureWorkspaceSettingsModal();
-		const params = setWorkspaceCenterRoute(page.url.searchParams, target.workspace_id, tab);
+		const params = setWorkspaceCenterRoute(new URLSearchParams(page.url.searchParams.toString()), target.workspace_id, tab);
 		void goto(`/?${params.toString()}`);
 	}
 
 	function updateWorkspaceSettingsTab(tab: string) {
 		if (!workspaceSettingsTarget) return;
 		const params = setWorkspaceCenterRoute(
-			page.url.searchParams,
+			new URLSearchParams(page.url.searchParams.toString()),
 			workspaceSettingsTarget.workspace_id,
 			tab
 		);
-		void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(`/?${params.toString()}`, { replace: true, reset: false });
 	}
 
 	function closeWorkspaceSettings() {
 		workspaceSettingsTarget = null;
-		const params = clearWorkspaceCenterRoute(page.url.searchParams);
-		void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
+		const params = clearWorkspaceCenterRoute(new URLSearchParams(page.url.searchParams.toString()));
+		void goto(`/?${params.toString()}`, { replace: true, reset: false });
 	}
 
 	async function handleRemoveWorkspace(path: string) {

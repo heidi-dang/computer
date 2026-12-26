@@ -430,7 +430,7 @@
 	}
 
 	async function processIntentParams() {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		const parsed = urlIntent(url);
 		if (parsed) history.replaceState(history.state, '', clearIntentUrl(url));
 		if (!parsed) return;
@@ -589,7 +589,7 @@
 		};
 		pendingIntent = null;
 		const params = new URLSearchParams({ workspace: path });
-		await goto(`/?${params.toString()}`, { replaceState: true });
+		await goto(`/?${params.toString()}`, { replace: true });
 		if (get(currentWorkspace)?.path !== path) await loadWorkspace(path);
 		await handleIntent(intent);
 	}
@@ -608,7 +608,7 @@
 	}
 
 	$effect(() => {
-		const params = page.url.searchParams;
+		const params = new URLSearchParams(page.url.searchParams.toString());
 		const resolution = resolveWorkspaceRoute(params, $workspaceList);
 		if (resolution.unresolvedId) {
 			if (!$stateLoaded) return;
@@ -616,7 +616,7 @@
 			lastLoadedPath = null;
 			clearCurrentWorkspace();
 			const next = clearWorkspaceRoute(params);
-			void goto(`/?${next.toString()}`, { replaceState: true });
+			void goto(`/?${next.toString()}`, { replace: true });
 			return;
 		}
 
@@ -626,7 +626,7 @@
 			lastLoadedPath = null;
 			clearCurrentWorkspace();
 			const next = clearWorkspaceRoute(params);
-			void goto(`/?${next.toString()}`, { replaceState: true });
+			void goto(`/?${next.toString()}`, { replace: true });
 			return;
 		}
 
@@ -640,15 +640,15 @@
 				if (resolution.workspaceId && loaded.workspace_id !== resolution.workspaceId) {
 					lastLoadedPath = null;
 					clearCurrentWorkspace();
-					const next = clearWorkspaceRoute(page.url.searchParams);
-					await goto(`/?${next.toString()}`, { replaceState: true });
+					const next = clearWorkspaceRoute(new URLSearchParams(page.url.searchParams.toString()));
+					await goto(`/?${next.toString()}`, { replace: true });
 					return;
 				}
 				if (resolution.source === 'path' && loaded.path !== workspacePath) {
-					const next = new URLSearchParams(page.url.searchParams);
+					const next = new URLSearchParams(page.url.searchParams.toString());
 					next.set('workspace', loaded.path);
 					lastLoadedPath = loaded.path;
-					await goto(`/?${next.toString()}`, { replaceState: true });
+					await goto(`/?${next.toString()}`, { replace: true });
 				}
 				if (generation === workspaceRouteGeneration) processIntentParams();
 			});
@@ -892,7 +892,7 @@
 		addWorkspace(path);
 		// Internal navigation prefers the durable Workspace UUID; unknown paths keep legacy compatibility.
 		const params = setWorkspaceRouteForPath(
-			new URLSearchParams(page.url.searchParams),
+			new URLSearchParams(page.url.searchParams.toString()),
 			path,
 			$workspaceList
 		);

@@ -1,11 +1,8 @@
-/// <reference types="@sveltejs/kit" />
-/// <reference lib="webworker" />
-
-import { build, files, version } from '$service-worker';
-
-const sw = self as unknown as ServiceWorkerGlobalScope;
+import { version } from '$app/env';
+import { immutable, assets } from '$app/manifest';
+import { self as sw } from '$app/service-worker';
 const CACHE = `cptr-${version}`;
-const ASSETS = [...new Set([...build, ...files, '/manifest.json'])].filter(
+const ASSETS = [...new Set([...immutable, ...assets, '/manifest.json'])].filter(
 	(path) => !path.includes('sql-wasm.wasm')
 );
 const DB_NAME = 'cptr-shares';
