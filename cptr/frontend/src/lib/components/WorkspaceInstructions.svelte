@@ -165,7 +165,7 @@
 		{:else}
 			<div class="history-list">
 				{#each history.slice(0, 50) as item (item.id)}
-					<article class="history-row" class:current={item.is_current}>
+					<article class={['history-row', { current: item.is_current }]}>
 						<div class="min-w-0">
 							<div class="flex flex-wrap items-center gap-2">
 								<strong>v{item.version}</strong>
