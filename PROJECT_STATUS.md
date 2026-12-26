@@ -26,3 +26,5 @@ No new features; production deployment requires approval. Verified baseline c3aa
 | Total | 30/100 |
 
 ELK-specific score remains 40/100. Next: inspect compiler report and actual size, pursue modular compilation if needed; run independent integration checks. No deployment.
+
+Runs 51898388539/51898388548: backend passed, frontend zero Svelte warnings/errors but size failed; engine stopped at sed delimiter error before compilation, no artifact. Replace sed with exact-count Python source transformation; retain compression experiment and all gates. Release 30/100, ELK 40/100 unchanged. Retest pending.

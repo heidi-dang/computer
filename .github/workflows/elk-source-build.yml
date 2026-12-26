@@ -56,7 +56,15 @@ jobs:
           chmod +x gradlew
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
           npm install --ignore-scripts
-          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9", "-compileReport", "-extra", "$buildDir/gwt-extra" ]/' build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("build.gradle")
+          source = p.read_text()
+          old = 'args = [ gwtModule, \'-war\', "$buildDir/distMinified" ]'
+          new = old[:-2] + ', "-optimize", "9", "-compileReport", "-extra", "$buildDir/gwt-extra" ]'
+          assert source.count(old) == 1, "unexpected upstream compiler arguments"
+          p.write_text(source.replace(old, new))
+          PY
           npm run build
           npm test
       - name: Measure and optimize engine
