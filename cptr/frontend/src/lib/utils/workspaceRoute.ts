@@ -1,4 +1,4 @@
-import type { WorkspaceListItem } from '$lib/apis/state';
+import type { WorkspaceListItem } from '#lib/apis/state.js';
 
 export const WORKSPACE_ID_PARAM = 'workspaceId';
 export const LEGACY_WORKSPACE_PATH_PARAM = 'workspace';
