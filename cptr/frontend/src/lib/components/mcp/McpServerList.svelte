@@ -137,11 +137,11 @@
 			</div>
 		{:else}
 			{#each servers as server (server.id)}
-				{@const expanded = expandedServers.has(server.id)}
-				{@const isMcp = server.type === 'mcp' || server.type === 'mcp_stdio'}
-				{@const tools = toolsByServer[server.id] ?? []}
-				{@const isLoadingTools = loadingTools.has(server.id)}
-				{@const isReconnecting = reconnecting.has(server.id)}
+				{const expanded = $derived(expandedServers.has(server.id))}
+				{const isMcp = $derived(server.type === 'mcp' || server.type === 'mcp_stdio')}
+				{const tools = $derived(toolsByServer[server.id] ?? [])}
+				{const isLoadingTools = $derived(loadingTools.has(server.id))}
+				{const isReconnecting = $derived(reconnecting.has(server.id))}
 
 				<div class="mb-0.5">
 					<!-- Server row (div not button to allow nested interactive elements) -->

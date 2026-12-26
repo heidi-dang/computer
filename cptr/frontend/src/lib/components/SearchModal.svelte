@@ -491,7 +491,7 @@
 						{$t('search.chats')}
 					</div>
 					{#each displayedChats as chat, i (chat.id)}
-						{@const idx = i}
+						{const idx = $derived(i)}
 						<button
 							data-idx={idx}
 							class="flex items-start gap-2 w-full px-2 py-1.5 rounded-xl text-left transition-colors duration-75
@@ -531,7 +531,7 @@
 						{$t('files.filenameMatches')}
 					</div>
 					{#each filenameMatches as match (fileMatchKey(match))}
-						{@const idx = selectedItemIndex('file-match', match.path)}
+						{const idx = $derived(selectedItemIndex('file-match', match.path))}
 						<button
 							data-idx={idx}
 							class={resultButtonClass(
@@ -559,8 +559,8 @@
 							>
 						</button>
 						{#if match.content_matches.length > 0}
-							{@const content = match.content_matches[0]}
-							{@const contentIdx = contentItemIndex(match, content)}
+							{const content = $derived(match.content_matches[0])}
+							{const contentIdx = $derived(contentItemIndex(match, content))}
 							<button
 								data-idx={contentIdx}
 								class={resultButtonClass(
@@ -598,7 +598,7 @@
 						{$t('files.contentMatches')}
 					</div>
 					{#each contentOnlyMatches as match (fileMatchKey(match))}
-						{@const idx = selectedItemIndex('file-match', match.path)}
+						{const idx = $derived(selectedItemIndex('file-match', match.path))}
 						<button
 							data-idx={idx}
 							class={resultButtonClass(
@@ -624,8 +624,8 @@
 							>
 						</button>
 						{#if match.content_matches.length > 0}
-							{@const content = match.content_matches[0]}
-							{@const contentIdx = contentItemIndex(match, content)}
+							{const content = $derived(match.content_matches[0])}
+							{const contentIdx = $derived(contentItemIndex(match, content))}
 							<button
 								data-idx={contentIdx}
 								class={resultButtonClass(
@@ -664,7 +664,7 @@
 						{$t('search.files')}
 					</div>
 					{#each fileResults as file (file.path)}
-						{@const idx = selectedItemIndex('global-file', file.path)}
+						{const idx = $derived(selectedItemIndex('global-file', file.path))}
 						<button
 							data-idx={idx}
 							class={resultButtonClass(

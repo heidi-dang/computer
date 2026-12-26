@@ -143,10 +143,10 @@
 				<p class="py-2 text-xs app-muted">This tool takes no parameters.</p>
 			{:else}
 				{#each propEntries as [key, propSchema] (key)}
-					{@const isRequired = required.includes(key)}
-					{@const ptype = propSchema.type ?? 'string'}
-					{@const desc = propSchema.description ?? ''}
-					{@const enumVals = propSchema.enum ?? null}
+					{const isRequired = $derived(required.includes(key))}
+					{const ptype = $derived(propSchema.type ?? 'string')}
+					{const desc = $derived(propSchema.description ?? '')}
+					{const enumVals = $derived(propSchema.enum ?? null)}
 					<div>
 						<label for={`mcp-argument-${key}`} class="mb-1 block text-xs font-medium">
 							<span class="font-mono">{key}</span>

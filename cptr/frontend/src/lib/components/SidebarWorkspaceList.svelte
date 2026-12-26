@@ -451,10 +451,10 @@
 	class={['flex-1 overflow-y-auto px-1.5', { 'invisible': !workspacesExpanded }]}
 >
 	{#each $workspaceList as ws (ws.path)}
-		{@const isExpanded = expandedWorkspaces.has(ws.path)}
-		{@const chats = wsChatsCache.get(ws.path)}
-		{@const hasMoreChats = wsChatsHasMore.get(ws.path)}
-		{@const isLoading = wsChatsLoading.has(ws.path)}
+		{const isExpanded = $derived(expandedWorkspaces.has(ws.path))}
+		{const chats = $derived(wsChatsCache.get(ws.path))}
+		{const hasMoreChats = $derived(wsChatsHasMore.get(ws.path))}
+		{const isLoading = $derived(wsChatsLoading.has(ws.path))}
 		<div class="ws-item">
 			<div
 				class="workspace-row app-interactive group flex items-center gap-1 w-full min-h-8 px-2.5 rounded-xl text-xs font-medium transition-colors duration-100

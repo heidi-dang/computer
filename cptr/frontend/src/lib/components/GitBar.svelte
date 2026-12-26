@@ -1979,8 +1979,8 @@
 							<!-- File list -->
 							<div class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
 								{#each gitStatus?.files ?? [] as file (file.path)}
-									{@const fp = fPath(file.path)}
-									{@const sc = statusChar(file.status)}
+									{const fp = $derived(fPath(file.path))}
+									{const sc = $derived(statusChar(file.status))}
 									<div
 										class="group flex min-w-0 items-center gap-1.5 w-full h-7 px-2.5 text-left transition-colors duration-75
 											{selectedFile === file.path
@@ -2252,7 +2252,7 @@
 									</div>
 									<div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
 										{#each prs as pr (pr.number)}
-											{@const checks = prCheckSignal(pr)}
+											{const checks = $derived(prCheckSignal(pr))}
 											<button
 												class="group flex w-full min-w-0 items-center gap-1.5 border-b border-gray-50 px-2.5 py-1.5 text-left transition-colors duration-75 dark:border-white/3
 														{selectedPr?.number === pr.number
@@ -2343,7 +2343,7 @@
 										</button>
 									</div>
 								{:else if selectedPr}
-									{@const detail = selectedPrInfo}
+									{const detail = $derived(selectedPrInfo)}
 									<div
 										class="flex h-7 shrink-0 items-center gap-2 border-b border-gray-100 px-2 dark:border-white/4"
 									>

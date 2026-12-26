@@ -1354,8 +1354,8 @@
 									</h2>
 									<div class="flex flex-col">
 										{#each recent as item}
-											{@const resume = workspaceResumes.get(item.path)}
-											{@const signals = resumeSignals(resume)}
+											{const resume = $derived(workspaceResumes.get(item.path))}
+											{const signals = $derived(resumeSignals(resume))}
 											{@const unreadCount =
 												$workspaceList.find((workspace) => workspace.path === item.path)
 													?.unread_count ?? 0}
@@ -1473,7 +1473,7 @@
 
 	{#snippet renderHomeLayout(node: EditorLayout)}
 		{#if node.type === 'group'}
-			{@const group = $homeState.groups.find((item) => item.id === node.groupId)}
+			{const group = $derived($homeState.groups.find((item) => item.id === node.groupId))}
 			{#if group}{@render renderHomePane(group)}{/if}
 		{:else}
 			<div
@@ -1517,7 +1517,7 @@
 
 {#snippet renderLayout(node: EditorLayout)}
 	{#if node.type === 'group'}
-		{@const group = allGroups.find((item) => item.id === node.groupId)}
+		{const group = $derived(allGroups.find((item) => item.id === node.groupId))}
 		{#if group}{@render renderPane(group)}{/if}
 	{:else}
 		<div
@@ -1542,7 +1542,7 @@
 {/snippet}
 
 {#snippet renderPane(group: EditorGroup)}
-	{@const groupTab = getGroupActiveTab(group)}
+	{const groupTab = $derived(getGroupActiveTab(group))}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="split-pane"

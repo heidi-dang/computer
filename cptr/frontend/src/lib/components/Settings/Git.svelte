@@ -319,7 +319,7 @@
 							</div>
 						{:else if ghHosts.length}
 							{#each ghHosts as [host, accounts]}
-								{@const active = activeAccount(accounts)}
+								{const active = $derived(activeAccount(accounts))}
 								<div class="py-2.5 flex items-start justify-between gap-3">
 									<div class="min-w-0">
 										<div class="truncate text-xs text-gray-700 dark:text-gray-300">
