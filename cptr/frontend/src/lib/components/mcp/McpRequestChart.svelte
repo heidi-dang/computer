@@ -6,7 +6,7 @@
 		requestTimeline,
 		type McpRequestTimelineBucket,
 		type McpTrafficState
-	} from '$lib/stores/mcp-traffic';
+	} from '#lib/stores/mcp-traffic.js';
 	import McpTimeSeriesChart from './McpTimeSeriesChart.svelte';
 
 	type Props = {

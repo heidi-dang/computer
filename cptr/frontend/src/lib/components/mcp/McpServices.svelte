@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { ApiError } from '$lib/apis';
+	import { ApiError } from '#lib/apis/index.js';
 	import {
 		getMcpActionTrace,
 		getMcpServicesMaintainJob,
@@ -17,7 +17,7 @@
 		type McpServiceStatus,
 		type McpServicesSnapshot,
 		type McpServicesTelemetry
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp.js';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting' | 'error';
 	type WorkerWatchdogSnapshot = {

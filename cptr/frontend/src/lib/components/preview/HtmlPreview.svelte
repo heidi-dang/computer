@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip.js';
 	import Icon from '../Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		content: string;

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import {
 		listMcpServers,
 		listServerTools,
 		reconnectMcpServer,
 		type McpServer,
 		type McpToolSpec
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp.js';
 	import { toast } from 'svelte-sonner';
 
 	interface Props {

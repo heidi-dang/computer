@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { updateMcpTopologyConfig, type McpTopologyConfig } from '$lib/apis/mcp';
-	import type { McpTrafficClientState } from '$lib/stores/mcp-traffic';
+	import { updateMcpTopologyConfig, type McpTopologyConfig } from '#lib/apis/mcp.js';
+	import type { McpTrafficClientState } from '#lib/stores/mcp-traffic.js';
 	import type {
 		McpBackendMetricsState,
 		McpFailureState,
 		McpLatencySummaryState
-	} from '$lib/stores/mcp-diagnostics';
-	import type { McpTopologySelection } from '$lib/stores/mcp-topology';
+	} from '#lib/stores/mcp-diagnostics.js';
+	import type { McpTopologySelection } from '#lib/stores/mcp-topology.js';
 	import McpBackendMonitor from './McpBackendMonitor.svelte';
 
 	type Props = {

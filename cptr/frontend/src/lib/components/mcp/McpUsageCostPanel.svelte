@@ -7,7 +7,7 @@
 		usageTimeline,
 		type McpDiagnosticsState,
 		type McpUsageTimelineBucket
-	} from '$lib/stores/mcp-diagnostics';
+	} from '#lib/stores/mcp-diagnostics.js';
 	import McpTimeSeriesChart from './McpTimeSeriesChart.svelte';
 
 	type Props = {

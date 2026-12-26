@@ -14,27 +14,27 @@
 		type McpTopologyConfig,
 		type McpTrafficEvent,
 		type McpTrafficSnapshot
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp.js';
 	import {
 		applyMcpTrafficEvent,
 		hydrateMcpTraffic,
 		recentRequestRows,
 		topologyNodes,
 		type McpTrafficState
-	} from '$lib/stores/mcp-traffic';
+	} from '#lib/stores/mcp-traffic.js';
 	import {
 		applyMcpDiagnosticsEvent,
 		hydrateMcpDiagnostics,
 		type McpDiagnosticsState,
 		type McpFailureState,
 		type McpLatencySummaryState
-	} from '$lib/stores/mcp-diagnostics';
+	} from '#lib/stores/mcp-diagnostics.js';
 	import {
 		displayTopologyLabel,
 		hydrateMcpTopologyConfig,
 		type McpTopologyConfigState,
 		type McpTopologySelection
-	} from '$lib/stores/mcp-topology';
+	} from '#lib/stores/mcp-topology.js';
 	import McpTopologyGraph from './McpTopologyGraph.svelte';
 	import McpTopologyDetail from './McpTopologyDetail.svelte';
 	import McpRecentRequests from './McpRecentRequests.svelte';

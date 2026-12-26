@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { McpTopologyNode } from '$lib/stores/mcp-traffic';
-	import type { McpLatencySummaryState } from '$lib/stores/mcp-diagnostics';
-	import { displayTopologyLabel, type McpTopologySelection } from '$lib/stores/mcp-topology';
+	import type { McpTopologyNode } from '#lib/stores/mcp-traffic.js';
+	import type { McpLatencySummaryState } from '#lib/stores/mcp-diagnostics.js';
+	import { displayTopologyLabel, type McpTopologySelection } from '#lib/stores/mcp-topology.js';
 
 	type LatencyMap = Partial<
 		Record<

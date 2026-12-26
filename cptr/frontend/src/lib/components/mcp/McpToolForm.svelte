@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { McpToolSpec } from '$lib/apis/mcp';
-	import { coerceMcpToolArguments, formatMcpToolArguments } from '$lib/utils/mcp-console';
+	import type { McpToolSpec } from '#lib/apis/mcp.js';
+	import { coerceMcpToolArguments, formatMcpToolArguments } from '#lib/utils/mcp-console.js';
 
 	interface Props {
 		tool: McpToolSpec | null;
