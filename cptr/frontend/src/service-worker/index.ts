@@ -1,10 +1,9 @@
+import { precachePaths } from './precache.ts';
 import { version } from '$app/env';
 import { immutable, assets } from '$app/manifest';
 import { self as sw } from '$app/service-worker';
 const CACHE = `cptr-${version}`;
-const ASSETS = [...new Set([...immutable, ...assets, '/manifest.json'])].filter(
-	(path) => !path.includes('sql-wasm.wasm')
-);
+const ASSETS = precachePaths([...immutable, ...assets, '/manifest.json']);
 const DB_NAME = 'cptr-shares';
 const DB_VERSION = 1;
 const SHARE_STORE = 'share-payloads';
