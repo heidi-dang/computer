@@ -231,7 +231,7 @@
 			>
 				{#if isAskUser}
 					{#each askUserQuestions as question}
-						{@const answer = askUserAnswers[question.id]?.answers?.join(', ')}
+						{const answer = $derived(askUserAnswers[question.id]?.answers?.join(', '))}
 						<div>
 							<div class="text-gray-600 dark:text-gray-300">{question.question}</div>
 							<div class="text-gray-400 dark:text-gray-500">

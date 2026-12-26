@@ -63,12 +63,12 @@
 			}}>{'text' in item ? item.text : item.raw}</button
 		>
 	{:else if item.type === 'link'}
-		{@const href = 'href' in item ? item.href : ''}
+		{const href = $derived('href' in item ? item.href : '')}
 		{#if href?.startsWith('file:///')}
-			{@const rawPath = decodeURIComponent(href.replace('file://', ''))}
-			{@const isDirectory = rawPath.endsWith('/')}
-			{@const filePath = isDirectory ? rawPath.slice(0, -1) : rawPath}
-			{@const fileName = filePath.split('/').pop() || filePath}
+			{const rawPath = $derived(decodeURIComponent(href.replace('file://', '')))}
+			{const isDirectory = $derived(rawPath.endsWith('/'))}
+			{const filePath = $derived(isDirectory ? rawPath.slice(0, -1) : rawPath)}
+			{const fileName = $derived(filePath.split('/').pop() || filePath)}
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<button
 				class="inline-flex items-center gap-1 px-1 py-px rounded text-[0.8125rem] leading-snug font-medium cursor-pointer border-none text-blue-500 dark:text-blue-400 hover:bg-blue-500/8 transition-colors align-baseline"
@@ -136,7 +136,7 @@
 	{:else if item.type === 'escape'}
 		{'text' in item ? item.text : item.raw}
 	{:else if item.type === 'html'}
-		{@const wl = parseWikilink(item.raw)}
+		{const wl = $derived(parseWikilink(item.raw))}
 		{#if wl}
 			<span
 				class="text-blue-500 dark:text-blue-400 bg-blue-500/8 dark:bg-blue-400/10 rounded px-1 cursor-pointer hover:underline transition-colors"

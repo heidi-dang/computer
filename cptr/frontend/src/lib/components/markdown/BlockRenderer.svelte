@@ -16,7 +16,7 @@
 
 {#each tokens as token}
 	{#if token.type === 'heading'}
-		{@const h = token as Tokens.Heading}
+		{const h = $derived(token as Tokens.Heading)}
 		<svelte:element this={`h${h.depth}`}>
 			<InlineRenderer items={h.tokens} />
 		</svelte:element>
@@ -33,7 +33,7 @@
 			<BlockRenderer tokens={(token as Tokens.Blockquote).tokens} />
 		</blockquote>
 	{:else if token.type === 'list'}
-		{@const list = token as Tokens.List}
+		{const list = $derived(token as Tokens.List)}
 		<svelte:element
 			this={list.ordered ? 'ol' : 'ul'}
 			start={list.ordered && typeof list.start === 'number' ? list.start : undefined}
@@ -50,7 +50,7 @@
 			{/each}
 		</svelte:element>
 	{:else if token.type === 'table'}
-		{@const table = token as Tokens.Table}
+		{const table = $derived(token as Tokens.Table)}
 		<div class="not-prose relative w-full group/table">
 			<div
 				class="overflow-x-auto max-w-full rounded-lg border border-gray-200/60 dark:border-white/8"

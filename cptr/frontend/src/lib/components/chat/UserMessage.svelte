@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { tick } from 'svelte';
 	import Icon from '../Icon.svelte';
 	import MarkdownRenderer from '$lib/components/markdown/MarkdownRenderer.svelte';
@@ -251,9 +252,9 @@
 				<div class="text-[0.8125rem] leading-relaxed text-gray-900 dark:text-gray-200 break-words">
 					{#each parsedContent as segment}{#if segment.type === 'text'}<MarkdownRenderer
 								content={segment.value}
-							/>{:else}{@const isDir = segment.path.endsWith('/')}{@const cleanPath = isDir
+							/>{:else}{const isDir = $derived(segment.path.endsWith('/'))}{const cleanPath = $derived(isDir
 								? segment.path.slice(0, -1)
-								: segment.path}<button
+								: segment.path)}<button
 								class="inline-flex items-center gap-0.5 bg-blue-500/10 text-blue-400 rounded px-1.5 py-px mx-0.5 text-xs font-mono align-baseline border-none cursor-pointer hover:bg-blue-500/20 transition-colors"
 								title={cleanPath}
 								onclick={(e) => {
@@ -284,7 +285,7 @@
 						disabled={siblingIndex === 0}
 						onclick={() => onnavigate?.(-1)}
 						aria-label={$t('chat.prevMessage')}
-						use:tooltip={$t('chat.prevMessage')}
+						{@attach fromAction(tooltip, () => $t('chat.prevMessage'))}
 					>
 						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
 							><path
@@ -303,7 +304,7 @@
 						disabled={siblingIndex === siblingTotal - 1}
 						onclick={() => onnavigate?.(1)}
 						aria-label={$t('chat.nextMessage')}
-						use:tooltip={$t('chat.nextMessage')}
+						{@attach fromAction(tooltip, () => $t('chat.nextMessage'))}
 					>
 						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
 							><path
@@ -320,7 +321,7 @@
 						class="p-1 rounded-md text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 						onclick={startEdit}
 						aria-label={$t('chat.editMessage')}
-						use:tooltip={$t('chat.editMessage')}
+						{@attach fromAction(tooltip, () => $t('chat.editMessage'))}
 					>
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -342,7 +343,7 @@
 					class="p-1 rounded-md text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 					onclick={copyContent}
 					aria-label={$t('chat.copyMessage')}
-					use:tooltip={copied ? $t('about.copied') : $t('chat.copyMessage')}
+					{@attach fromAction(tooltip, () => copied ? $t('about.copied') : $t('chat.copyMessage'))}
 				>
 					{#if copied}
 						<svg
