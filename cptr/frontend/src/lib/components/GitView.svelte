@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { activeWorkspace, openChatTab, openFileTab, gitReviewOpen } from '$lib/stores';
 	import {
 		getGitDiff,
@@ -396,7 +397,7 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					class="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
-					use:tooltip={'Open on GitHub'}
+					{@attach fromAction(tooltip, () => 'Open on GitHub')}
 				>
 					<Icon name="external-link" size={12} />
 				</a>
@@ -406,7 +407,7 @@
 				class="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 				onclick={() => (showDiffSettings = true)}
 				aria-label={$t('diff.settings')}
-				use:tooltip={$t('diff.settings')}
+				{@attach fromAction(tooltip, () => $t('diff.settings'))}
 			>
 				<Icon name="settings" size={13} />
 			</button>
@@ -415,7 +416,7 @@
 				class="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 				onclick={closeReview}
 				aria-label={$t('common.close')}
-				use:tooltip={$t('common.close')}
+				{@attach fromAction(tooltip, () => $t('common.close'))}
 			>
 				<Icon name="xmark" size={12} />
 			</button>
@@ -424,7 +425,7 @@
 				onclick={() => refreshReview(false)}
 				disabled={refreshing}
 				aria-label={$t('a11y.refreshChanges')}
-				use:tooltip={$t('a11y.refreshChanges')}
+				{@attach fromAction(tooltip, () => $t('a11y.refreshChanges'))}
 			>
 				<Icon name="refresh" size={12} class={refreshing ? 'animate-spin' : ''} />
 			</button>
@@ -495,7 +496,7 @@
 			{:else}
 				<div class="p-1">
 					{#each reviewFiles as file (file.key)}
-						{@const parts = pathParts(file.path)}
+						{const parts = $derived(pathParts(file.path))}
 						<section class="overflow-hidden rounded-lg">
 							<div
 								class="flex h-8 w-full min-w-0 items-center gap-1.5 rounded-lg px-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-white/4"

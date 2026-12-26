@@ -414,8 +414,7 @@
 		<div bind:this={tabsEl} class="flex items-center gap-0.5 shrink-0">
 			{#each displayTabs as tab (tab.id)}
 				{const isActive = $derived(tab.id === group.activeTabId)}
-				{@const chatStatus =
-					tab.type === 'chat' && tab.path ? $chatStatuses.get(tab.path) : undefined}
+				{const chatStatus = $derived(tab.type === 'chat' && tab.path ? $chatStatuses.get(tab.path) : undefined)}
 				<button
 					class="tab-button app-interactive flex items-center gap-1.5 px-2.5 h-8 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-100
 						{isActive

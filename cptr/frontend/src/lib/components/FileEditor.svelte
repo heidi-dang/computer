@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { onMount, onDestroy, tick } from 'svelte';
 	import {
 		clearFileSearchTarget,
@@ -1106,19 +1107,19 @@
 						class="toolbar-btn"
 						class:active={markdownMode === 'preview'}
 						onclick={() => switchMarkdownMode('preview')}
-						use:tooltip={$t('port.preview')}><Icon name="eye" size={12} /></button
+						{@attach fromAction(tooltip, () => $t('port.preview'))}><Icon name="eye" size={12} /></button
 					>
 					<button
 						class="toolbar-btn"
 						class:active={markdownMode === 'editor'}
 						onclick={() => switchMarkdownMode('editor')}
-						use:tooltip={$t('preview.editor')}><Icon name="pencil" size={11} /></button
+						{@attach fromAction(tooltip, () => $t('preview.editor'))}><Icon name="pencil" size={11} /></button
 					>
 					<button
 						class="toolbar-btn"
 						class:active={markdownMode === 'raw'}
 						onclick={() => switchMarkdownMode('raw')}
-						use:tooltip={$t('preview.source')}><Icon name="code" size={12} /></button
+						{@attach fromAction(tooltip, () => $t('preview.source'))}><Icon name="code" size={12} /></button
 					>
 				{:else if (isHtml || isSvg) && !fileData.binary}
 					<button
@@ -1127,7 +1128,7 @@
 						onclick={() => {
 							if (!previewMode) togglePreview();
 						}}
-						use:tooltip={$t('port.preview')}><Icon name="eye" size={12} /></button
+						{@attach fromAction(tooltip, () => $t('port.preview'))}><Icon name="eye" size={12} /></button
 					>
 					<button
 						class="toolbar-btn"
@@ -1135,7 +1136,7 @@
 						onclick={() => {
 							if (previewMode) togglePreview();
 						}}
-						use:tooltip={$t('common.edit')}><Icon name="pencil" size={11} /></button
+						{@attach fromAction(tooltip, () => $t('common.edit'))}><Icon name="pencil" size={11} /></button
 					>
 				{/if}
 				{#if isJson && !fileData.binary && !jsonParseError}
@@ -1145,7 +1146,7 @@
 						onclick={() => {
 							if (jsonViewMode !== 'tree') toggleJsonView();
 						}}
-						use:tooltip={$t('preview.treeView')}><Icon name="list" size={12} /></button
+						{@attach fromAction(tooltip, () => $t('preview.treeView'))}><Icon name="list" size={12} /></button
 					>
 					<button
 						class="toolbar-btn"
@@ -1153,7 +1154,7 @@
 						onclick={() => {
 							if (jsonViewMode !== 'source') toggleJsonView();
 						}}
-						use:tooltip={$t('preview.source')}><Icon name="code" size={12} /></button
+						{@attach fromAction(tooltip, () => $t('preview.source'))}><Icon name="code" size={12} /></button
 					>
 				{/if}
 				{#if isEditing || markdownMode === 'editor' || hasChanges || saving || saved}
@@ -1161,11 +1162,11 @@
 						class="toolbar-btn {saved ? 'saved' : ''}"
 						onclick={saveFile}
 						disabled={saving}
-						use:tooltip={saving
+						{@attach fromAction(tooltip, () => saving
 							? $t('settings.saving')
 							: saved
 								? $t('settings.saved')
-								: $t('settings.save')}><Icon name={saved ? 'check' : 'save'} size={11} /></button
+								: $t('settings.save'))}><Icon name={saved ? 'check' : 'save'} size={11} /></button
 					>
 				{/if}
 				{#if !isUntitled && hasGitChanges}
@@ -1173,7 +1174,7 @@
 						class="toolbar-btn"
 						class:active={diffMode}
 						onclick={toggleDiff}
-						use:tooltip={diffMode ? $t('preview.hideDiff') : $t('preview.showDiff')}
+						{@attach fromAction(tooltip, () => diffMode ? $t('preview.hideDiff') : $t('preview.showDiff'))}
 						><Icon name="git-diff" size={12} /></button
 					>
 				{/if}
@@ -1181,7 +1182,7 @@
 					<button
 						class="toolbar-btn"
 						onclick={() => loadFile(filePath)}
-						use:tooltip={$t('files.refresh')}><Icon name="refresh" size={11} /></button
+						{@attach fromAction(tooltip, () => $t('files.refresh'))}><Icon name="refresh" size={11} /></button
 					>
 				{/if}
 			</div>
@@ -1249,7 +1250,7 @@
 					<MarkdownRenderer content={fileData.content} />
 				</div>
 			{:else if markdownMode === 'editor' && RichTextEditor}
-				{@const wsPath = $activeWorkspace?.path ?? ''}
+				{const wsPath = $derived($activeWorkspace?.path ?? '')}
 				<RichTextEditor
 					bind:this={richTextRef}
 					content={fileData.content}
