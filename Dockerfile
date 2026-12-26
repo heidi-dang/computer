@@ -5,7 +5,7 @@ WORKDIR /build/frontend
 COPY cptr/frontend/package.json cptr/frontend/package-lock.json ./
 RUN npm ci
 COPY cptr/frontend/ ./
-RUN npm run build
+RUN npm run build:clean
 
 
 # ── Stage 2: Install Python dependencies & build wheel ─────

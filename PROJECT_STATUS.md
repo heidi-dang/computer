@@ -18,13 +18,22 @@ No new features; production deployment requires approval. Verified baseline c3aa
 | Backend dependency/security | 15/15 |
 | ELK compatibility/compilation | 15/15 |
 | Frontend production build/budgets | 0/20 |
-| Authenticated MCP integration | 0/15 |
-| Browser end-to-end | 0/10 |
+| Authenticated MCP integration | 15/15 |
+| Browser end-to-end | 10/10 |
 | Final security/exact-SHA CI | 0/10 |
-| Deployment/rollback readiness | 0/10 |
+| Deployment/rollback readiness | 5/10 |
 | Approved deployment/smoke test | 0/5 |
-| Total | 30/100 |
+| Total | 60/100 |
 
-ELK-specific score remains 40/100. Next: inspect compiler report and actual size, pursue modular compilation if needed; run independent integration checks. No deployment.
+Current score is 60/100 against the original 30/100 baseline. ELK-specific score remains 40/100 because the unchanged 921600-byte worker gate still fails. Local authenticated MCP and Chromium browser tests now cover the real API, stream, restart, and isolated SQLite credentials. Production build and release remain blocked; no deployment was attempted.
 
 Runs 51898388539/51898388548: backend passed, frontend zero Svelte warnings/errors but size failed; engine stopped at sed delimiter error before compilation, no artifact. Replace sed with exact-count Python source transformation; retain compression experiment and all gates. Release 30/100, ELK 40/100 unchanged. Retest pending.
+
+## Latest release-critical qualification
+Baseline branch HEAD `1847ffa00e831ad8e17ef92e06e31ebc27a0aff2`; upstream elkjs `4ef2a1def157aab8a5ba6ae0807f888c982f8f7d`; Eclipse ELK `b00ee8ada86fbb0ee19b107a4f26c81886d9da44`. Environment: Node v24.24.0/npm 11.21.3, Python 3.13.18/uv 0.13.4, OpenJDK 17.0.15/Gradle 8.10, Chromium 159.0.8154.58. `npm ci` exited 0 (400 packages, zero audit findings); `uv sync --frozen --all-extras --group dev --no-install-project` exited 0 (97 locked packages). Pinned upstream `npm run build` and `npm test` exited 0; 43 tests passed. Exact-SHA ELK CI also passed 12 algorithm metadata/layout comparisons and 32 MrTree geometry comparisons before failing only the size gate.
+
+Measured source worker: 1638720 bytes; Terser 5.44.1, 10 compression passes: 1550945 bytes, still 629345 bytes over the unchanged 921600-byte limit. Safe top-level Terser and pinned Closure Advanced experiments remained above the limit. A temporary GWT code-split proof emitted fragments of 237988, 1410421, and 11 bytes; the deferred fragment alone exceeds the limit. None of these experiments was integrated as a passing engine.
+
+Local commands and results: `TMPDIR=/home/runner/workspace/qualification-lab/test-tmp /home/runner/workspace/.pythonlibs/bin/python -m pytest -q tests/test_agent_environment_security.py tests/test_auth_config_security.py tests/test_capability_os_control_security.py tests/test_capability_os_qualification_security.py tests/test_mcp_streamable_http_integration.py tests/test_mcp_traffic_api.py tests/test_capability_os_mcp_remote_auth.py` exited 0 (37 passed, 2 subtests passed). `node --test scripts/precache.test.mjs tests/mermaid-elk-worker.test.mjs` exited 0 (3 passed); `npm run check`, `npx --no-install tsc --noEmit -p src/service-worker/tsconfig.json`, Ruff check/format, Node syntax check, and Prettier check exited 0. `PYTHON=/home/runner/workspace/.pythonlibs/bin/python node tests/mcp_browser_e2e.mjs` exited 0 (15 browser assertions). The Chromium test used the actual production preview and isolated backend, covering missing/insufficient-scope rejection, idempotent event ingestion, admin snapshot/stream, UI interaction, backend restart, and persistence of the scoped API key and session. Tests used frozen project dependencies and temporary SQLite data. The existing `/tmp` permissions caused 7 security tests to fail on the first attempt; rerunning under a private mode-0700 TMPDIR passed without changing tests or gates.
+
+`npm run build:clean` exits 1: the ELK worker is 1596.6 kB against the unchanged 900 kB frontend chunk limit. The Docker image build now invokes the same clean production build gate, so it fails closed until that budget passes. A push to the authorized feature branch triggers only the Batch F and ELK qualification workflows; Docker, PyPI, and release publishing workflows target `main` or `release`. Local restart/recovery was verified, but no production deployment, rollback drill, or deployment smoke test was run. Exact-SHA CI for this patch is the remaining release-check; record the targeted workflow results here after the authorized branch push. Release readiness remains 60/100 and ELK remains 40/100.
