@@ -56,7 +56,7 @@ jobs:
           chmod +x gradlew
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
           npm install --ignore-scripts
-          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9" ]/' build.gradle
+          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9", "-compileReport" ]/' build.gradle
           npm run build
           npm test
       - name: Measure and optimize engine
@@ -101,6 +101,17 @@ jobs:
           NODE
           test "$(wc -c < lib/elk-worker.optimized.js)" -lt "$(wc -c < lib/elk-worker.min.js)"
           test "$(wc -c < lib/elk-worker.optimized.js)" -le 921600
+      - name: Preserve compiler size attribution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elk-compiler-size-report
+          path: |
+            elkjs/build/distMinified/**/soycReport/**
+            elkjs/build/distMinified/**/soyc/**
+            elkjs/build/**/compile-report/**
+            elkjs/build/**/symbolMaps/**
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: elk-source-engine
