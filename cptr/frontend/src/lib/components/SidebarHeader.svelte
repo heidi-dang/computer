@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
 	import { sidebarOpen } from '$lib/stores';
 	import { t } from '$lib/i18n';
@@ -25,7 +26,7 @@
 		class="touch-target app-interactive flex items-center justify-center w-8 h-8 rounded-xl text-gray-300 hover:text-gray-500 dark:text-gray-600 dark:hover:text-gray-400 transition-colors duration-100"
 		onclick={() => sidebarOpen.set(false)}
 		aria-label={$t('sidebar.collapse')}
-		use:tooltip={$t('sidebar.collapse')}
+		{@attach fromAction(tooltip, () => $t('sidebar.collapse'))}
 	>
 		<Icon name="sidebar-expand" size={14} />
 	</button>

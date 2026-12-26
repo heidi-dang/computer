@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
@@ -439,7 +440,7 @@
 		class="touch-target app-interactive flex items-center justify-center w-8 h-8 rounded-xl text-gray-300 hover:text-gray-500 dark:text-gray-600 dark:hover:text-gray-400 transition-colors duration-100"
 		onclick={onaddworkspace}
 		aria-label={$t('sidebar.addWorkspace')}
-		use:tooltip={$t('sidebar.addWorkspace')}
+		{@attach fromAction(tooltip, () => $t('sidebar.addWorkspace'))}
 	>
 		<Icon name="plus" size={14} />
 	</button>
@@ -548,7 +549,7 @@
 							if (e.key === 'Enter' || e.key === ' ') newChat(ws.path);
 						}}
 						aria-label={$t('bar.newChat')}
-						use:tooltip={$t('bar.newChat')}
+						{@attach fromAction(tooltip, () => $t('bar.newChat'))}
 					>
 						<Icon name="pencil" size={11} />
 					</span>
