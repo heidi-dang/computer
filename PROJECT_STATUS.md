@@ -91,4 +91,8 @@ Added pinned Terser 5.51.4 as a frontend development dependency. The ELK build n
 
 ### Remaining release blockers and CI
 
-Functionality, metadata, geometry, browser loading, and Node routing passed locally, but the engine still exceeds both unchanged byte budgets. The clean isolated GWT build remains unverified. No new exact-SHA CI has run for these uncommitted changes; the starting-HEAD ELK and Batch F runs remain the earlier failures recorded above. No merge, deployment, or publishing was attempted.
+Functionality, metadata, geometry, browser loading, and Node routing passed locally, but the engine still exceeds both unchanged byte budgets. The clean isolated GWT build remains unverified.
+
+Commit `54cd7282ac613e625b591f19d7a6cbdd58bc691b` triggered exact-SHA runs Batch F `51930312109` and ELK `51930312233`. The Batch F `backend-independent` job passed, but `qualify` failed at `Clean installation`; ELK failed at `Install locked frontend dependencies`. Both logs reported `npm error code ENOTFOUND` while resolving `package-firewall.replit.internal`; later checks were skipped. The new Terser lock entries were rewritten to public npm registry tarball URLs with the same integrity hashes. A frozen local install using `npm ci --ignore-scripts --no-audit --registry=https://registry.npmjs.org` then passed, and `npm audit --audit-level=high --registry=https://registry.npmjs.org` reported zero vulnerabilities. This lockfile correction is being pushed as a substantive CI-fix commit; its exact-SHA CI results are pending.
+
+No merge, deployment, or publishing was attempted.
