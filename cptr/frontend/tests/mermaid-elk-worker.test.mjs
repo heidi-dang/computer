@@ -38,3 +38,17 @@ test('ELK can exercise a deliberately broken deferred-fragment URL', async () =>
 	assert.match(shim, /fragments: Record<string, string>/);
 	assert.match(shim, /export function createElkWorker/);
 });
+
+test('frontend lockfile does not depend on an internal package registry', async () => {
+	const lockfile = JSON.parse(await read('../package-lock.json'));
+	for (const [name, entry] of Object.entries(lockfile.packages ?? {})) {
+		if (typeof entry.resolved !== 'string') continue;
+		const resolved = new URL(entry.resolved);
+		assert.equal(resolved.protocol, 'https:', `${name} must resolve over HTTPS`);
+		assert.doesNotMatch(
+			resolved.hostname,
+			/\.replit\.internal$/i,
+			`${name} must not depend on a Replit-internal registry`
+		);
+	}
+});
