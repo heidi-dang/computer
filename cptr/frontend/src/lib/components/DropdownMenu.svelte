@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { onMount, tick, type Snippet } from 'svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip.js';
 	import Icon from './Icon.svelte';
 	import KeyPill from './KeyPill.svelte';
 

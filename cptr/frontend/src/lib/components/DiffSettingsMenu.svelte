@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { diffDisplayMode, hideWhitespaceChanges } from '$lib/stores/gitDiffSettings';
-	import { t } from '$lib/i18n';
+	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings.js';
+	import { t } from '#lib/i18n/index.js';
 	import DropdownMenu from './DropdownMenu.svelte';
 	import Icon from './Icon.svelte';
 

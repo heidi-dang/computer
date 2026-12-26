@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
-	import { addWorkspace } from '$lib/stores';
-	import { getWelcome } from '$lib/apis/state';
-	import { createEntry, listDir } from '$lib/apis/files';
+	import { addWorkspace } from '#lib/stores.js';
+	import { getWelcome } from '#lib/apis/state.js';
+	import { createEntry, listDir } from '#lib/apis/files.js';
 	import Icon from './Icon.svelte';
 	import Modal from './Modal.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { tooltip } from '#lib/tooltip.js';
 
 	interface Props {
 		onclose: () => void;

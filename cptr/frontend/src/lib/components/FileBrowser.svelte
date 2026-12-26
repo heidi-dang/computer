@@ -6,10 +6,10 @@
 
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
-	import { activeWorkspace, setFileBrowserCwd, openFileTab, openPreviewTab } from '$lib/stores';
-	import { gitStatusStore, type GitFile } from '$lib/stores/gitStatus.svelte';
-	import { systemEvents } from '$lib/stores/systemEvents.svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { activeWorkspace, setFileBrowserCwd, openFileTab, openPreviewTab } from '#lib/stores.js';
+	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.sveltejs';
+	import { systemEvents } from '#lib/stores/systemEvents.sveltejs';
+	import { tooltip } from '#lib/tooltip.js';
 	import {
 		listDir,
 		downloadArchive,
@@ -20,13 +20,13 @@
 		getFileMatches,
 		type FileMatch,
 		type ContentMatch
-	} from '$lib/apis/files';
-	import { fileIconName } from '$lib/utils/fileIcon';
+	} from '#lib/apis/files.js';
+	import { fileIconName } from '#lib/utils/fileIcon.js';
 	import Icon from './Icon.svelte';
 	import Spinner from './common/Spinner.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { t } from '$lib/i18n';
-	import { TAB_DRAG_MIME } from '$lib/constants';
+	import { t } from '#lib/i18n/index.js';
+	import { TAB_DRAG_MIME } from '#lib/constants.js';
 
 	interface FileEntry {
 		name: string;

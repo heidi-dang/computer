@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { fetchJSON } from '$lib/apis';
+	import { fetchJSON } from '#lib/apis/index.js';
 	import Modal from './Modal.svelte';
 	import Icon from './Icon.svelte';
-	import { savePreferences } from '$lib/apis/state';
-	import { appVersion, lastSeenVersion, showChangelog } from '$lib/stores';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { savePreferences } from '#lib/apis/state.js';
+	import { appVersion, lastSeenVersion, showChangelog } from '#lib/stores.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n/index.js';
 
 	type ChangelogEntry = { title: string; content: string; raw: string };
 	type VersionData = { date: string; [section: string]: string | ChangelogEntry[] };

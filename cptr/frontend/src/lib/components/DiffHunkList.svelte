@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DiffHunk } from '$lib/utils/diff';
+	import type { DiffHunk } from '#lib/utils/diff.js';
 	import DiffHunkRows from './DiffHunkRows.svelte';
 
 	interface Props {

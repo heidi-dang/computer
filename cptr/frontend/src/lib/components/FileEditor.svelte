@@ -8,14 +8,14 @@
 		updateTabFilePath,
 		activeWorkspace,
 		type FileSearchTarget
-	} from '$lib/stores';
+	} from '#lib/stores.js';
 	import { get } from 'svelte/store';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
-	import { readFile, writeFile } from '$lib/apis/files';
-	import { getGitDiff } from '$lib/apis/git';
-	import { diffDisplayMode, hideWhitespaceChanges } from '$lib/stores/gitDiffSettings';
-	import { gitStatusStore, type GitFile } from '$lib/stores/gitStatus.svelte';
+	import { t } from '#lib/i18n/index.js';
+	import { tooltip } from '#lib/tooltip.js';
+	import { readFile, writeFile } from '#lib/apis/files.js';
+	import { getGitDiff } from '#lib/apis/git.js';
+	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings.js';
+	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.sveltejs';
 	import Icon from './Icon.svelte';
 	import SaveDialog from './SaveDialog.svelte';
 	import type RichTextEditorType from './markdown/RichTextEditor.svelte';

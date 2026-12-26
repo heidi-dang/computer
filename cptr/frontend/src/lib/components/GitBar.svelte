@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
-	import { activeWorkspace, addWorkspace, openChatTab, openFileTab } from '$lib/stores';
+	import { activeWorkspace, addWorkspace, openChatTab, openFileTab } from '#lib/stores.js';
 	import {
 		getGitCompareDiff,
 		getGitCurrentPr,
@@ -46,17 +46,17 @@
 		type GitPr,
 		type GitPrCapabilities,
 		type GitPrCheck
-	} from '$lib/apis/git';
-	import { gitStatusStore } from '$lib/stores/gitStatus.svelte';
-	import { diffDisplayMode, hideWhitespaceChanges } from '$lib/stores/gitDiffSettings';
+	} from '#lib/apis/git.js';
+	import { gitStatusStore } from '#lib/stores/gitStatus.sveltejs';
+	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings.js';
 	import Icon from './Icon.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
 	import Modal from './Modal.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { tooltip } from '#lib/tooltip.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import DiffSettingsMenu from './DiffSettingsMenu.svelte';
-	import { countDiffStats, type DiffFile } from '$lib/utils/diff';
+	import { countDiffStats, type DiffFile } from '#lib/utils/diff.js';
 	import DiffHunkList from './DiffHunkList.svelte';
 
 	type GitFile = {

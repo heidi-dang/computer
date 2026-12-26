@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { diffDisplayMode } from '$lib/stores/gitDiffSettings';
+	import { diffDisplayMode } from '#lib/stores/gitDiffSettings.js';
 	import {
 		groupDiffLines,
 		numberDiffLines,
@@ -9,7 +9,7 @@
 		type DiffHunk,
 		type DiffLine,
 		type InlineDiffLine
-	} from '$lib/utils/diff';
+	} from '#lib/utils/diff.js';
 	import SyntaxDiffLine from './SyntaxDiffLine.svelte';
 
 	interface Props {
