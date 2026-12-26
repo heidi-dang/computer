@@ -3,8 +3,8 @@
 	import Modal from './Modal.svelte';
 	import SystemInfo from './SystemInfo.svelte';
 	import Spinner from './common/Spinner.svelte';
-	import { getWelcome } from '$lib/apis/state';
-	import { t } from '$lib/i18n';
+	import { getWelcome } from '#lib/apis/state.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		onclose: () => void;

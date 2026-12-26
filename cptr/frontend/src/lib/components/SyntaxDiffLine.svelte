@@ -61,7 +61,7 @@
 </script>
 
 <script lang="ts">
-	import type { DiffLineType, InlineDiffSegment } from '$lib/utils/diff';
+	import type { DiffLineType, InlineDiffSegment } from '#lib/utils/diff.js';
 
 	interface Props {
 		type: DiffLineType;

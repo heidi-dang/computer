@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { sidebarOpen, showSearch } from '$lib/stores';
-	import { chatEnabled } from '$lib/stores/chat';
-	import { keybindings, formatChord } from '$lib/stores/keybindings';
-	import { t } from '$lib/i18n';
+	import { sidebarOpen, showSearch } from '#lib/stores.js';
+	import { chatEnabled } from '#lib/stores/chat.js';
+	import { keybindings, formatChord } from '#lib/stores/keybindings.js';
+	import { t } from '#lib/i18n/index.js';
 	import Icon from './Icon.svelte';
 	import KeyPill from './KeyPill.svelte';
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { goto } from '$app/navigation';
-	import { sidebarOpen } from '$lib/stores';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
+	import { sidebarOpen } from '#lib/stores.js';
+	import { t } from '#lib/i18n/index.js';
+	import { tooltip } from '#lib/tooltip.js';
 	import Icon from './Icon.svelte';
 
 	function goHome(e: MouseEvent) {

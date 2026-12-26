@@ -10,18 +10,18 @@
 		sidebarOpen,
 		activeTab,
 		currentWorkspace
-	} from '$lib/stores';
-	import { chatEnabled, updateChatStatuses } from '$lib/stores/chat';
-	import { socketStore } from '$lib/stores/socket.svelte';
-	import { workspaceOsStore } from '$lib/stores/workspace-os.svelte';
+	} from '#lib/stores.js';
+	import { chatEnabled, updateChatStatuses } from '#lib/stores/chat.js';
+	import { socketStore } from '#lib/stores/socket.sveltejs';
+	import { workspaceOsStore } from '#lib/stores/workspace-os.sveltejs';
 	import {
 		deleteChat as apiDeleteChat,
 		getChats,
 		updateChatTitle,
 		type ChatInfo
-	} from '$lib/apis/chat';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
+	} from '#lib/apis/chat.js';
+	import { t } from '#lib/i18n/index.js';
+	import { tooltip } from '#lib/tooltip.js';
 	import Sortable from 'sortablejs';
 	import { onDestroy, onMount } from 'svelte';
 	import ChatItem from './common/ChatItem.svelte';
@@ -34,7 +34,7 @@
 		setWorkspaceCenterRoute,
 		WORKSPACE_CENTER_ID_PARAM,
 		WORKSPACE_CENTER_TAB_PARAM
-	} from '$lib/utils/workspaceRoute';
+	} from '#lib/utils/workspaceRoute.js';
 
 	type WorkspaceSettingsModalComponent = typeof import('./WorkspaceSettingsModal.svelte').default;
 

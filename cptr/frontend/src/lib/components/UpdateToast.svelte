@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
-	import { latestVersion } from '$lib/stores';
+	import { t } from '#lib/i18n/index.js';
+	import { latestVersion } from '#lib/stores.js';
 	import Icon from './Icon.svelte';
 	import { fade } from 'svelte/transition';
 

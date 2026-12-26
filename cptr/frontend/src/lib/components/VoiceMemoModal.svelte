@@ -4,10 +4,10 @@
 	import { toast } from 'svelte-sonner';
 	import Modal from './Modal.svelte';
 	import Spinner from './common/Spinner.svelte';
-	import { writeFile } from '$lib/apis/files';
-	import { fetchJSON } from '$lib/apis';
-	import { transcribeEnabled, recordingQuality, QUALITY_BITRATES } from '$lib/stores/audio';
-	import { t } from '$lib/i18n';
+	import { writeFile } from '#lib/apis/files.js';
+	import { fetchJSON } from '#lib/apis/index.js';
+	import { transcribeEnabled, recordingQuality, QUALITY_BITRATES } from '#lib/stores/audio.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		workspace: string;
