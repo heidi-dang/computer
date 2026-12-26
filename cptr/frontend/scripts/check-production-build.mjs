@@ -8,8 +8,11 @@ const cwd = fileURLToPath(new URL('..', import.meta.url));
 const result = spawnSync(npm, ['run', 'build'], {
 	cwd,
 	encoding: 'utf8',
+	maxBuffer: 64 * 1024 * 1024,
 	env: process.env
 });
+
+if (result.error) process.stderr.write(`Production build subprocess error: ${result.error.message}\n`);
 
 const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
 process.stdout.write(output);
