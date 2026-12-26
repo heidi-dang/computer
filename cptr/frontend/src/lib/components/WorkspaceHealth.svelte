@@ -152,7 +152,7 @@
 		{#each metrics as metric}
 			<div>
 				<span>{metric.label}</span>
-				<strong class:health-warning={metric.warn && metric.value > 0}>
+				<strong class={{ 'health-warning': metric.warn && metric.value > 0 }}>
 					{metric.value}
 				</strong>
 			</div>
