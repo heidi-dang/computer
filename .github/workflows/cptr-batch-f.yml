@@ -22,6 +22,7 @@ jobs:
           npm --version
           npm pkg set devDependencies.vite=8.2.6
           npm install --package-lock-only --ignore-scripts
+          npm audit fix --package-lock-only --ignore-scripts || { rc=$?; echo "Audit remediation exit $rc; final audit remains mandatory"; [[ "$rc" == 1 ]]; }
       - uses: actions/upload-artifact@v4
         with:
           name: batch-f-lockfiles
@@ -30,8 +31,10 @@ jobs:
             cptr/frontend/package-lock.json
           if-no-files-found: error
       - name: Clean installation
+        id: install
         run: npm ci
       - name: Audit
         run: npm audit --audit-level=high
       - name: Application checks
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run check && npm run build
