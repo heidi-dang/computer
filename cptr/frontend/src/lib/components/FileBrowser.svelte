@@ -1196,7 +1196,7 @@
 				<button
 					class="px-1.5 py-0.5 rounded text-[0.6875rem] font-mono font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/6 transition-colors duration-75"
 					onclick={() => openPreviewTab(p.port)}
-					use:tooltip={$t('files.clickToPreview', { process: p.process })}>:{p.port}</button
+					{@attach fromAction(tooltip, () => $t('files.clickToPreview', { process: p.process }))}>:{p.port}</button
 				>
 			{/each}
 		</div>
@@ -1354,7 +1354,7 @@
 					{@render resultRows(contentOnlyMatches)}
 				{/if}
 				{#if nextMatchOffset !== null}
-					<div use:loadMoreOnVisible class="flex h-8 items-center justify-center">
+					<div {@attach fromAction(loadMoreOnVisible)} class="flex h-8 items-center justify-center">
 						{#if matchLoadingMore}
 							<Spinner size={12} />
 						{:else if matchLoadMoreError}
@@ -1399,15 +1399,14 @@
 					</div>
 				{:else}
 					{const isSelected = $derived(selectedPaths.has(entry.path))}
-					{@const isDragTarget =
-						dragOverDir !== null &&
-						(entry.path === dragOverDir || entry.path.startsWith(dragOverDir + '/'))}
+					{const isDragTarget = $derived(dragOverDir !== null &&
+						(entry.path === dragOverDir || entry.path.startsWith(dragOverDir + '/')))}
 					{const fileGitStatus = $derived(gitStatusForFile(entry))}
 					{const dirGitStatus = $derived(gitStatusForDirectory(entry))}
 					{const entryGitStatus = $derived(fileGitStatus ?? dirGitStatus)}
-					{@const entryGitDecoration = entryGitStatus
+					{const entryGitDecoration = $derived(entryGitStatus
 						? gitStatusDecoration(entryGitStatus.status)
-						: null}
+						: null)}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<button
 						class="group flex items-center gap-1 w-full h-7 pr-2 rounded-lg text-left transition-colors duration-75

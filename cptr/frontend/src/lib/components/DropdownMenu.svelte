@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { onMount, tick, type Snippet } from 'svelte';
 	import { tooltip } from '$lib/tooltip';
 	import Icon from './Icon.svelte';
@@ -352,7 +353,7 @@
 <button
 	type="button"
 	tabindex="-1"
-	use:portal={!inlineAbove}
+	{@attach fromAction(portal, () => !inlineAbove)}
 	class="fixed inset-0 z-[1000] cursor-default border-0 bg-transparent p-0"
 	onclick={onclose}
 	aria-label="Close menu"
@@ -363,7 +364,7 @@
 ></button>
 
 <div
-	use:portal={!inlineAbove}
+	{@attach fromAction(portal, () => !inlineAbove)}
 	bind:this={menuEl}
 	class="dropdown-surface {inlineAbove
 		? `absolute bottom-full mb-1 ${align === 'end' ? 'right-0' : 'left-0'}`
@@ -414,7 +415,7 @@
 					>
 						<button
 							class="touch-target flex items-center gap-2.5 min-w-0 flex-1 h-full px-2.5 text-inherit"
-							use:tooltip={item.tooltip ? { content: item.tooltip, placement: 'top' } : null}
+							{@attach fromAction(tooltip, () => item.tooltip ? { content: item.tooltip, placement: 'top' } : null)}
 							onclick={() => {
 								item.onclick();
 								onclose();
