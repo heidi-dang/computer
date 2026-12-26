@@ -21,6 +21,9 @@ jobs:
           node --version
           npm --version
           npm pkg set devDependencies.vite=8.2.6 devDependencies.@sveltejs/kit=3.7.0 dependencies.katex=0.19.2 dependencies.mermaid='^12.1.1'
+          # Kit 3 requires the cookie API selected by its own dependency range.
+          npm pkg delete overrides.cookie
+          npm view @sveltejs/kit@3.7.0 dependencies.cookie
           npm view @sveltejs/adapter-auto@latest version peerDependencies --json
           npm view @sveltejs/adapter-static@latest version peerDependencies --json
           npm install --package-lock-only --ignore-scripts --save-dev @sveltejs/adapter-auto@latest @sveltejs/adapter-static@latest
@@ -35,7 +38,9 @@ jobs:
           if-no-files-found: error
       - name: Clean installation
         id: install
-        run: npm ci
+        run: |
+          npm ci
+          npm ls cookie --all
       - name: Audit
         run: npm audit --audit-level=high
       - name: Application checks
