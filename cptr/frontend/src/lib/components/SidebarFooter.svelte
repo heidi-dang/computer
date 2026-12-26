@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { appVersion, showChangelog } from '$lib/stores';
-	import { session, clearSession } from '$lib/session';
-	import { t } from '$lib/i18n';
-	import { keybindings, formatChord } from '$lib/stores/keybindings';
+	import { appVersion, showChangelog } from '#lib/stores.js';
+	import { session, clearSession } from '#lib/session.js';
+	import { t } from '#lib/i18n/index.js';
+	import { keybindings, formatChord } from '#lib/stores/keybindings.js';
 	import DropdownMenu from './DropdownMenu.svelte';
 
 	interface Props {

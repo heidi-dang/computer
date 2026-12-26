@@ -2,10 +2,10 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { toast } from 'svelte-sonner';
-	import { activeWorkspace } from '$lib/stores';
-	import { session } from '$lib/session';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { getPreferences, savePreferences } from '$lib/apis/state';
+	import { activeWorkspace } from '#lib/stores.js';
+	import { session } from '#lib/session.js';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin.js';
+	import { getPreferences, savePreferences } from '#lib/apis/state.js';
 	import {
 		cancelGhLogin,
 		getGhLoginStatus,
@@ -18,11 +18,11 @@
 		type GhLoginStatus,
 		type GitIdentity,
 		type GitSettingsConfig
-	} from '$lib/apis/git';
-	import { t } from '$lib/i18n';
-	import Collapsible from '$lib/components/Collapsible.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
+	} from '#lib/apis/git.js';
+	import { t } from '#lib/i18n/index.js';
+	import Collapsible from '#lib/components/Collapsible.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);

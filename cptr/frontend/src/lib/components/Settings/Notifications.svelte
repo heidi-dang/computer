@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
-	import { notificationsEnabled, notificationSound } from '$lib/stores/chat';
+	import { t } from '#lib/i18n/index.js';
+	import { notificationsEnabled, notificationSound } from '#lib/stores/chat.js';
 	import {
 		createNotificationTarget,
 		CHAT_NOTIFICATION_EVENTS,
@@ -19,7 +19,7 @@
 		type NotificationDelivery,
 		type NotificationTarget,
 		type NotificationTargetType
-	} from '$lib/apis/notifications';
+	} from '#lib/apis/notifications.js';
 	import Icon from '../Icon.svelte';
 	import Modal from '../Modal.svelte';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';

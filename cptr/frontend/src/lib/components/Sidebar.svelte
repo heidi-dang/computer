@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { sidebarOpen, sidebarWidth } from '$lib/stores';
+	import { sidebarOpen, sidebarWidth } from '#lib/stores.js';
 	import DirectoryPicker from './DirectoryPicker.svelte';
 	import SidebarFooter from './SidebarFooter.svelte';
 	import SidebarHeader from './SidebarHeader.svelte';
@@ -7,7 +7,7 @@
 	import SidebarWorkspaceList from './SidebarWorkspaceList.svelte';
 	import SettingsModal from './SettingsModal.svelte';
 	import SystemInfoModal from './SystemInfoModal.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		gitSettingsAvailable?: boolean;

@@ -27,8 +27,8 @@
 	import ToolServers from './Admin/ToolServers.svelte';
 	import Subagents from './Admin/Subagents.svelte';
 	import Workspace from './Admin/Workspace.svelte';
-	import { session } from '$lib/session';
-	import { t } from '$lib/i18n';
+	import { session } from '#lib/session.js';
+	import { t } from '#lib/i18n/index.js';
 
 	type Tab =
 		| 'general'

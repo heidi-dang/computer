@@ -2,11 +2,11 @@
 	import { fromAction } from 'svelte/attachments';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { getUsage, type UsageHeatmapEntry, type UsageResponse } from '$lib/apis/chat';
-	import { i18next } from '$lib/i18n';
-	import { chatModels } from '$lib/stores/chat';
-	import { tooltip } from '$lib/tooltip';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { getUsage, type UsageHeatmapEntry, type UsageResponse } from '#lib/apis/chat.js';
+	import { i18next } from '#lib/i18n/index.js';
+	import { chatModels } from '#lib/stores/chat.js';
+	import { tooltip } from '#lib/tooltip.js';
 
 	type HeatmapMode = 'daily' | 'weekly' | 'cumulative';
 	type HeatmapCell = UsageHeatmapEntry | null;

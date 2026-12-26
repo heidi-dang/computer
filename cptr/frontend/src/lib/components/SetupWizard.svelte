@@ -2,11 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 
-	import { createConnection } from '$lib/apis/admin';
-	import { refreshChatState } from '$lib/stores/chat';
-	import { formatChord, keybindings } from '$lib/stores/keybindings';
-	import { t } from '$lib/i18n';
-	import { ApiError } from '$lib/apis';
+	import { createConnection } from '#lib/apis/admin.js';
+	import { refreshChatState } from '#lib/stores/chat.js';
+	import { formatChord, keybindings } from '#lib/stores/keybindings.js';
+	import { t } from '#lib/i18n/index.js';
+	import { ApiError } from '#lib/apis/index.js';
 	import DirectoryPicker from './DirectoryPicker.svelte';
 	import Spinner from './common/Spinner.svelte';
 

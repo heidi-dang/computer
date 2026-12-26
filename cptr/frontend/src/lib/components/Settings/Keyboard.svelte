@@ -6,10 +6,10 @@
 		formatChord,
 		eventToChord,
 		resetKeybindings
-	} from '$lib/stores/keybindings';
-	import type { ActionId } from '$lib/stores/keybindings';
+	} from '#lib/stores/keybindings.js';
+	import type { ActionId } from '#lib/stores/keybindings.js';
 	import KeyPill from '../KeyPill.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	/** Action descriptions for the second line. */
 	const ACTION_DESCRIPTIONS: Record<ActionId, string> = $derived({

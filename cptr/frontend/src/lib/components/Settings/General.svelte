@@ -6,10 +6,10 @@
 		showUpdateToastPref,
 		updateAvailable,
 		latestVersion
-	} from '$lib/stores';
-	import type { StreamingBehavior } from '$lib/stores';
-	import { t, locale, changeLocale, supportedLocales } from '$lib/i18n';
-	import { session } from '$lib/session';
+	} from '#lib/stores.js';
+	import type { StreamingBehavior } from '#lib/stores.js';
+	import { t, locale, changeLocale, supportedLocales } from '#lib/i18n/index.js';
+	import { session } from '#lib/session.js';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 
 	interface Props {

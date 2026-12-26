@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
-	import { t } from '$lib/i18n';
-	import { currentWorkspace } from '$lib/stores';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
+	import { t } from '#lib/i18n/index.js';
+	import { currentWorkspace } from '#lib/stores.js';
 	import {
 		getMemory,
 		updateMemory,
 		updateMemorySettings,
 		type MemorySettings
-	} from '$lib/apis/memory';
+	} from '#lib/apis/memory.js';
 
 	let loading = $state(true);
 	let saving = $state(false);

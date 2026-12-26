@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { activeTab } from '$lib/stores';
-	import { i18next } from '$lib/i18n';
+	import { activeTab } from '#lib/stores.js';
+	import { i18next } from '#lib/i18n/index.js';
 
 	let visible = $state(false);
 	let ctrlHeld = $state(false);
