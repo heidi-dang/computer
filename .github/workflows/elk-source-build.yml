@@ -36,6 +36,19 @@ jobs:
           test "$(npm view elkjs@0.12.2 gitHead)" = "$(git rev-parse HEAD)"
           npm view elkjs@0.12.2 dist.integrity
           git -C ../elk rev-parse HEAD
+      - name: Restore release-compatible MrTree source
+        working-directory: elk
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b00ee8ada86fbb0ee19b107a4f26c81886d9da44
+          git fetch --no-tags --depth=1 origin d0303ed4c6b79d23134b6073045ad1e7c55638c8
+          base=plugins/org.eclipse.elk.alg.mrtree/src/org/eclipse/elk/alg/mrtree
+          test "$(git hash-object "$base/Tree.melk")" = ccc8441c5114a47d6595a1893f5ef912a4aa1adc
+          test "$(git hash-object "$base/p4route/EdgeRouter.java")" = b8f09527da4911d0281e243ddb6d275453279a9f
+          git restore --source=d0303ed4c6b79d23134b6073045ad1e7c55638c8 -- "$base/Tree.melk" "$base/p4route/EdgeRouter.java"
+          test "$(git hash-object "$base/Tree.melk")" = dbdec759f52e65a7818a8bf587618383569e9744
+          test "$(git hash-object "$base/p4route/EdgeRouter.java")" = 08da886b362bd5db5d78fb08811f4b5c1d146cd2
+          test "$(git diff --name-only | wc -l)" -eq 2
       - name: Compile all algorithms
         working-directory: elkjs
         run: |
@@ -74,6 +87,15 @@ jobs:
                 assert.deepEqual(await candidate.layout(structuredClone(graph)),expected,id);
                 console.log('Layout parity:',id);
               }
+              for (const direction of ['DOWN','UP','LEFT','RIGHT']) {
+                for (const length of [0,7,20,100]) {
+                  for (const spacing of [5,50]) {
+                    const graph = {id:'root',layoutOptions:{'elk.algorithm':'mrtree','elk.direction':direction,'elk.randomSeed':'1','elk.spacing.nodeNode':String(spacing),'elk.mrtree.edgeEndTextureLength':String(length),'elk.mrtree.edgeRoutingMode':'AVOID_OVERLAP'},children:[{id:'a',width:30,height:20},{id:'b',width:40,height:30},{id:'c',width:70,height:15},{id:'d',width:20,height:50}],edges:[{id:'ab',sources:['a'],targets:['b']},{id:'ac',sources:['a'],targets:['c']},{id:'bd',sources:['b'],targets:['d']}]};
+                    assert.deepEqual(await candidate.layout(structuredClone(graph)),await reference.layout(structuredClone(graph)),`MrTree ${direction}/${length}/${spacing}`);
+                  }
+                }
+              }
+              console.log('MrTree edge-end geometry parity: 32 cases');
             } finally { reference.terminateWorker(); candidate.terminateWorker(); }
           })().catch(error => {console.error(error);process.exitCode=1;});
           NODE
