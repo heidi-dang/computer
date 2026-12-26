@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	import { t } from '$lib/i18n';
-	import { expandToolDetails } from '$lib/stores';
+	import { t } from '#lib/i18n/index.js';
+	import { expandToolDetails } from '#lib/stores.js';
 	import ReasoningCollapsible from './ReasoningCollapsible.svelte';
 	import ToolCallCollapsible from './ToolCallCollapsible.svelte';
 

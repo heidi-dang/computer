@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { readFile } from '$lib/apis/files';
-	import MarkdownRenderer from '$lib/components/markdown/MarkdownRenderer.svelte';
-	import CsvTable from '$lib/components/preview/CsvTable.svelte';
-	import HtmlPreview from '$lib/components/preview/HtmlPreview.svelte';
-	import ImagePreview from '$lib/components/preview/ImagePreview.svelte';
-	import JsonTreeView from '$lib/components/preview/JsonTreeView.svelte';
-	import OfficePreview from '$lib/components/preview/OfficePreview.svelte';
-	import PDFViewer from '$lib/components/preview/PDFViewer.svelte';
-	import SvgPreview from '$lib/components/preview/SvgPreview.svelte';
-	import { t } from '$lib/i18n';
+	import { readFile } from '#lib/apis/files.js';
+	import MarkdownRenderer from '#lib/components/markdown/MarkdownRenderer.svelte';
+	import CsvTable from '#lib/components/preview/CsvTable.svelte';
+	import HtmlPreview from '#lib/components/preview/HtmlPreview.svelte';
+	import ImagePreview from '#lib/components/preview/ImagePreview.svelte';
+	import JsonTreeView from '#lib/components/preview/JsonTreeView.svelte';
+	import OfficePreview from '#lib/components/preview/OfficePreview.svelte';
+	import PDFViewer from '#lib/components/preview/PDFViewer.svelte';
+	import SvgPreview from '#lib/components/preview/SvgPreview.svelte';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		file: any;

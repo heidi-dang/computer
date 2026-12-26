@@ -19,10 +19,10 @@
 	import { createSlashCommandMention } from './SlashCommandMention';
 	import FileSuggestionPopup from './FileSuggestionPopup.svelte';
 	import SkillSuggestionPopup from './SkillSuggestionPopup.svelte';
-	import { searchFiles } from '$lib/apis/files';
-	import { getSkills } from '$lib/apis/skills';
-	import { uploadFile } from '$lib/apis/files';
-	import type { ChatTask, ContextUsage } from '$lib/apis/chat';
+	import { searchFiles } from '#lib/apis/files.js';
+	import { getSkills } from '#lib/apis/skills.js';
+	import { uploadFile } from '#lib/apis/files.js';
+	import type { ChatTask, ContextUsage } from '#lib/apis/chat.js';
 	import ModelSelector from '../common/ModelSelector.svelte';
 	import SendButton from './SendButton.svelte';
 	import PlusMenu from './PlusMenu.svelte';
@@ -31,18 +31,18 @@
 	import Tasks from './Tasks.svelte';
 	import AskUserCard from './AskUserCard.svelte';
 	import Icon from '../Icon.svelte';
-	import type { ToolApprovalMode } from '$lib/apis/chat';
+	import type { ToolApprovalMode } from '#lib/apis/chat.js';
 	import {
 		sttConfigured,
 		ttsConfigured,
 		ttsEnabled,
 		unlockTtsAudioPlayback,
 		voiceModeSttMode
-	} from '$lib/stores/audio';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
-	import { TAB_DRAG_MIME } from '$lib/constants';
-	import { tooltip } from '$lib/tooltip';
+	} from '#lib/stores/audio.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n/index.js';
+	import { TAB_DRAG_MIME } from '#lib/constants.js';
+	import { tooltip } from '#lib/tooltip.js';
 
 	// Keep screen awake during voice mode conversations
 	let voiceWakeLock: WakeLockSentinel | null = null;

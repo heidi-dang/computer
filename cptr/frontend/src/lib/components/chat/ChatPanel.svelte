@@ -23,7 +23,7 @@
 		type ToolApprovalMode,
 		type ContextUsage,
 		type ChatTask
-	} from '$lib/apis/chat';
+	} from '#lib/apis/chat.js';
 	import {
 		chatModels,
 		defaultModel,
@@ -33,8 +33,8 @@
 		unregisterStreamingChat,
 		updateChatStatuses,
 		registerToolApprovalShortcutHandler
-	} from '$lib/stores/chat';
-	import { socketStore } from '$lib/stores/socket.svelte';
+	} from '#lib/stores/chat.js';
+	import { socketStore } from '#lib/stores/socket.sveltejs';
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { get } from 'svelte/store';
 	import {
@@ -43,8 +43,8 @@
 		streamingBehavior,
 		toolApprovalMode as defaultToolApprovalMode,
 		widescreenMode
-	} from '$lib/stores';
-	import { getPathDisplayName } from '$lib/utils/paths';
+	} from '#lib/stores.js';
+	import { getPathDisplayName } from '#lib/utils/paths.js';
 	import {
 		ttsEnabled,
 		ttsConfigured,
@@ -54,7 +54,7 @@
 		ttsPlaybackEnabled,
 		ttsVoice,
 		unlockTtsAudioPlayback
-	} from '$lib/stores/audio';
+	} from '#lib/stores/audio.js';
 
 	import ChatInput from './ChatInput.svelte';
 	import UserMessage from './UserMessage.svelte';
@@ -62,13 +62,13 @@
 	import ChatHistory from './ChatHistory.svelte';
 	import StatusModal from './StatusModal.svelte';
 	import SkillsModal from './SkillsModal.svelte';
-	import { listCommandSessions, type CommandSession } from '$lib/apis/terminal';
-	import { getSkills, type SkillInfo } from '$lib/apis/skills';
+	import { listCommandSessions, type CommandSession } from '#lib/apis/terminal.js';
+	import { getSkills, type SkillInfo } from '#lib/apis/skills.js';
 	import Spinner from '../common/Spinner.svelte';
 	import Icon from '../Icon.svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip.js';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	type PreparedTtsAudio = {
 		promise: Promise<Blob>;

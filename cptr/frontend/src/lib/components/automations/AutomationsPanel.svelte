@@ -8,8 +8,8 @@
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 	import Spinner from '../common/Spinner.svelte';
 	import AutomationModal from './AutomationModal.svelte';
-	import { sidebarOpen } from '$lib/stores';
-	import { getPathDisplayName } from '$lib/utils/paths';
+	import { sidebarOpen } from '#lib/stores.js';
+	import { getPathDisplayName } from '#lib/utils/paths.js';
 	import {
 		getAutomations,
 		toggleAutomation,
@@ -21,9 +21,9 @@
 		deleteWebhook,
 		type AutomationData,
 		type AutomationRunData
-	} from '$lib/apis/automations';
+	} from '#lib/apis/automations.js';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		automationId?: string;

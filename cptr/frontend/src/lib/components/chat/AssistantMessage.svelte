@@ -2,19 +2,19 @@
 	import { fromAction } from 'svelte/attachments';
 	import { tick } from 'svelte';
 	import { get } from 'svelte/store';
-	import MarkdownRenderer from '$lib/components/markdown/MarkdownRenderer.svelte';
+	import MarkdownRenderer from '#lib/components/markdown/MarkdownRenderer.svelte';
 	import OutputEditView from './OutputEditView.svelte';
 	import ChatFilePreview from './ChatFilePreview.svelte';
 	import ConsecutiveActivityGroup from './ConsecutiveActivityGroup.svelte';
 	import MessageTimestamp from './MessageTimestamp.svelte';
 	import ReasoningCollapsible from './ReasoningCollapsible.svelte';
 	import ToolCallCollapsible from './ToolCallCollapsible.svelte';
-	import { currentWorkspace, openFileTab } from '$lib/stores';
-	import { ttsConfigured, ttsEnabled } from '$lib/stores/audio';
-	import { tooltip } from '$lib/tooltip';
-	import { fileIconName } from '$lib/utils/fileIcon';
+	import { currentWorkspace, openFileTab } from '#lib/stores.js';
+	import { ttsConfigured, ttsEnabled } from '#lib/stores/audio.js';
+	import { tooltip } from '#lib/tooltip.js';
+	import { fileIconName } from '#lib/utils/fileIcon.js';
 	import Icon from '../Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		content: string;

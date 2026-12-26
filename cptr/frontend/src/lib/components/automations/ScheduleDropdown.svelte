@@ -3,7 +3,7 @@
 	 * RRULE schedule builder dropdown.
 	 * Uses fixed positioning so it's never clipped by ancestor overflow.
 	 */
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		rrule: string;
