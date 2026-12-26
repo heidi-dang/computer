@@ -18,6 +18,10 @@ export default defineConfig({
 		// `build:clean` enforces the same 900 kB ceiling for entries and deferred client chunks.
 		chunkSizeWarningLimit: 900,
 		rolldownOptions: {
+			output: {
+				// Split large dependency graphs without changing the enforced chunk budget.
+				codeSplitting: { groups: [{ name: 'mermaid-elk', test: /[\\/]mermaid[\\/]dist[\\/]chunks[\\/]mermaid\\.core[\\/]elk-/, maxSize: 800 * 1024 }] }
+			},
 			checks: {
 				pluginTimings: false
 			}
