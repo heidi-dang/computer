@@ -4,11 +4,11 @@
 	import CreateConnectionModal from './CreateConnectionModal.svelte';
 	import EditConnectionModal from './EditConnectionModal.svelte';
 	import { onMount } from 'svelte';
-	import { listConnections, updateConnection, type Connection } from '$lib/apis/admin';
-	import { refreshChatState } from '$lib/stores/chat';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import { listConnections, updateConnection, type Connection } from '#lib/apis/admin.js';
+	import { refreshChatState } from '#lib/stores/chat.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 
 	let connections = $state<Connection[]>([]);
 	let loading = $state(true);

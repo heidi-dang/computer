@@ -7,13 +7,13 @@
 	import Icon from '../Icon.svelte';
 	import DropdownMenu from '../DropdownMenu.svelte';
 	import ModelSelector from '../common/ModelSelector.svelte';
-	import { workspaceList } from '$lib/stores';
-	import { defaultModel } from '$lib/stores/chat';
-	import { getPathDisplayName } from '$lib/utils/paths';
-	import { createBot, updateBot, verifyBotToken, type BotData, type BotForm } from '$lib/apis/bots';
+	import { workspaceList } from '#lib/stores.js';
+	import { defaultModel } from '#lib/stores/chat.js';
+	import { getPathDisplayName } from '#lib/utils/paths.js';
+	import { createBot, updateBot, verifyBotToken, type BotData, type BotForm } from '#lib/apis/bots.js';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		bot?: BotData | null;

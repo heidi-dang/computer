@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
-	import { fetchJSON, jsonBody } from '$lib/apis';
-	import { getModelConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import Icon from '$lib/components/Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { fetchJSON, jsonBody } from '#lib/apis/index.js';
+	import { getModelConfig, updateConfig } from '#lib/apis/admin.js';
+	import { t } from '#lib/i18n/index.js';
+	import Icon from '#lib/components/Icon.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface ApiKey {
 		id: string;

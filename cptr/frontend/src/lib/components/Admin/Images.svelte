@@ -3,8 +3,8 @@
 	import { toast } from 'svelte-sonner';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 	import Spinner from '../common/Spinner.svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin.js';
+	import { t } from '#lib/i18n/index.js';
 
 	let loading = $state(true);
 	let saving = $state(false);

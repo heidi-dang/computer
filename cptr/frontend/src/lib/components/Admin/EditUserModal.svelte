@@ -7,9 +7,9 @@
 		resetPassword,
 		updateUsername,
 		deleteUser as apiDeleteUser
-	} from '$lib/apis/admin';
-	import { ApiError } from '$lib/apis';
-	import { t } from '$lib/i18n';
+	} from '#lib/apis/admin.js';
+	import { ApiError } from '#lib/apis/index.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface User {
 		user_id: string;

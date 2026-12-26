@@ -3,9 +3,9 @@
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 	import Spinner from '../common/Spinner.svelte';
 	import { onMount } from 'svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import { refreshAudioState } from '$lib/stores/audio';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin.js';
+	import { t } from '#lib/i18n/index.js';
+	import { refreshAudioState } from '#lib/stores/audio.js';
 
 	let loading = $state(true);
 	let saving = $state(false);

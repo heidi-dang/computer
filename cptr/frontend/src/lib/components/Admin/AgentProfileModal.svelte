@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Modal from '../Modal.svelte';
-	import { t } from '$lib/i18n';
-	import type { AgentProfile } from '$lib/apis/admin';
+	import { t } from '#lib/i18n/index.js';
+	import type { AgentProfile } from '#lib/apis/admin.js';
 
 	interface Props {
 		profile: AgentProfile;

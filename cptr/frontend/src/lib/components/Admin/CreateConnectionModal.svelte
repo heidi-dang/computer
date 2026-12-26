@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import Modal from '../Modal.svelte';
-	import { createConnection } from '$lib/apis/admin';
-	import { ApiError } from '$lib/apis';
-	import { refreshChatState } from '$lib/stores/chat';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { createConnection } from '#lib/apis/admin.js';
+	import { ApiError } from '#lib/apis/index.js';
+	import { refreshChatState } from '#lib/stores/chat.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		onclose: () => void;

@@ -6,11 +6,11 @@
 		deleteConnection,
 		verifyConnection,
 		type Connection
-	} from '$lib/apis/admin';
-	import { ApiError } from '$lib/apis';
-	import { refreshChatState } from '$lib/stores/chat';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	} from '#lib/apis/admin.js';
+	import { ApiError } from '#lib/apis/index.js';
+	import { refreshChatState } from '#lib/stores/chat.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		connection: Connection;
