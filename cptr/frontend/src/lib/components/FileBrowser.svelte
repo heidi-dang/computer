@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { activeWorkspace, setFileBrowserCwd, openFileTab, openPreviewTab } from '$lib/stores';
 	import { gitStatusStore, type GitFile } from '$lib/stores/gitStatus.svelte';
 	import { systemEvents } from '$lib/stores/systemEvents.svelte';
@@ -1153,7 +1154,7 @@
 		<button
 			class="file-toolbar-action app-interactive flex items-center justify-center w-7 h-7 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 shrink-0"
 			onclick={() => fetchDirectory(cwd)}
-			use:tooltip={$t('files.refresh')}
+			{@attach fromAction(tooltip, () => $t('files.refresh'))}
 		>
 			<Icon name="refresh" size={11} />
 		</button>
@@ -1166,7 +1167,7 @@
 				onclick={() => {
 					sortMenuOpen = !sortMenuOpen;
 				}}
-				use:tooltip={$t('files.sort')}
+				{@attach fromAction(tooltip, () => $t('files.sort'))}
 			>
 				<Icon name="sort" size={11} />
 			</button>
@@ -1178,7 +1179,7 @@
 				onclick={() => {
 					toggleAddMenu();
 				}}
-				use:tooltip={$t('files.actions')}
+				{@attach fromAction(tooltip, () => $t('files.actions'))}
 			>
 				<Icon name="three-dots" size={11} />
 			</button>
@@ -1312,7 +1313,7 @@
 							</span>
 						</button>
 						{#if match.content_matches.length > 0}
-							{@const preview = match.content_matches[0]}
+							{const preview = $derived(match.content_matches[0])}
 							<button
 								class="flex items-center gap-2 w-full h-6 pl-8 pr-2 rounded-lg text-left hover:bg-gray-50 dark:hover:bg-white/4 transition-colors duration-75"
 								onclick={() => openContentMatch(match, preview)}
@@ -1397,13 +1398,13 @@
 						/>
 					</div>
 				{:else}
-					{@const isSelected = selectedPaths.has(entry.path)}
+					{const isSelected = $derived(selectedPaths.has(entry.path))}
 					{@const isDragTarget =
 						dragOverDir !== null &&
 						(entry.path === dragOverDir || entry.path.startsWith(dragOverDir + '/'))}
-					{@const fileGitStatus = gitStatusForFile(entry)}
-					{@const dirGitStatus = gitStatusForDirectory(entry)}
-					{@const entryGitStatus = fileGitStatus ?? dirGitStatus}
+					{const fileGitStatus = $derived(gitStatusForFile(entry))}
+					{const dirGitStatus = $derived(gitStatusForDirectory(entry))}
+					{const entryGitStatus = $derived(fileGitStatus ?? dirGitStatus)}
 					{@const entryGitDecoration = entryGitStatus
 						? gitStatusDecoration(entryGitStatus.status)
 						: null}
@@ -1486,13 +1487,13 @@
 						{#if dirGitStatus && entryGitDecoration}
 							<span
 								class="w-1.5 h-1.5 rounded-full shrink-0 {entryGitDecoration.markerColor}"
-								use:tooltip={gitStatusTooltip(dirGitStatus, entry)}
+								{@attach fromAction(tooltip, () => gitStatusTooltip(dirGitStatus, entry))}
 							></span>
 						{/if}
 						{#if fileGitStatus && entryGitDecoration}
 							<span
 								class="flex shrink-0 items-center gap-1 text-[0.625rem] font-mono font-medium"
-								use:tooltip={gitStatusTooltip(fileGitStatus, entry)}
+								{@attach fromAction(tooltip, () => gitStatusTooltip(fileGitStatus, entry))}
 							>
 								{#if fileGitStatus.binary}
 									<span class={entryGitDecoration.badgeColor}>{entryGitDecoration.char}</span>
@@ -1555,12 +1556,12 @@
 				<button
 					class="text-[0.6875rem] px-2 py-0.5 rounded text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/10 transition-colors duration-75"
 					onclick={archiveSelected}
-					use:tooltip={$t('files.downloadAsZip')}><Icon name="download" size={12} /></button
+					{@attach fromAction(tooltip, () => $t('files.downloadAsZip'))}><Icon name="download" size={12} /></button
 				>
 				<button
 					class="text-[0.6875rem] px-2 py-0.5 rounded text-red-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors duration-75"
 					onclick={deleteSelected}
-					use:tooltip={$t('files.deleteSelected')}><Icon name="trash" size={12} /></button
+					{@attach fromAction(tooltip, () => $t('files.deleteSelected'))}><Icon name="trash" size={12} /></button
 				>
 				<button
 					class="text-[0.6875rem] px-2 py-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-75"
