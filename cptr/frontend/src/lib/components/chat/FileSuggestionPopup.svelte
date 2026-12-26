@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import Icon from '../Icon.svelte';
 	import { fileIconName } from '$lib/utils/fileIcon';
 	import { t } from '$lib/i18n';
@@ -55,7 +56,7 @@
 						onselect(i);
 					}}
 					onmouseenter={() => (selectedIndex = i)}
-					use:tooltip={{ content: item.id, placement: 'top' }}
+					{@attach fromAction(tooltip, () => { content: item.id, placement: 'top' })}
 				>
 					<span class="app-icon-muted flex items-center justify-center w-4 shrink-0">
 						<Icon name={fileIconName(item.label, item.type)} size={14} />

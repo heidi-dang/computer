@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { onMount } from 'svelte';
 	import type { ToolApprovalMode } from '$lib/apis/chat';
 	import { tooltip } from '$lib/tooltip';
@@ -399,7 +400,7 @@
 							? 'text-gray-900 dark:text-white bg-gray-50 dark:bg-white/5'
 							: 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white'}"
 						onclick={() => selectMode(mode.value)}
-						use:tooltip={{ content: mode.desc, placement: 'right' }}
+						{@attach fromAction(tooltip, () => { content: mode.desc, placement: 'right' })}
 					>
 						<span class="flex-1 text-left truncate">{mode.label}</span>
 						{#if toolApprovalMode === mode.value}

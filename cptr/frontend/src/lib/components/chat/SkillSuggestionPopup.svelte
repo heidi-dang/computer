@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import Icon from '$lib/components/Icon.svelte';
 	import { t } from '$lib/i18n';
 	import { tooltip } from '$lib/tooltip';
@@ -48,7 +49,7 @@
 						onselect(i);
 					}}
 					onmouseenter={() => (selectedIndex = i)}
-					use:tooltip={{ content: item.label, placement: 'top' }}
+					{@attach fromAction(tooltip, () => { content: item.label, placement: 'top' })}
 				>
 					<span class="app-icon-muted flex items-center justify-center w-4 shrink-0">
 						<Icon name="spark" size={13} strokeWidth={1.7} />

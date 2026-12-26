@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { onDestroy, tick } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { basicSetup, EditorView } from 'codemirror';
@@ -247,7 +248,7 @@
 					<div class="flex-1 min-w-0">
 						{#if di.type === 'message'}
 							<textarea
-								use:fitContent
+								{@attach fromAction(fitContent)}
 								class="w-full bg-transparent outline-none resize-none overflow-hidden text-sm p-1.5 rounded-lg"
 								value={getMessageText(di.item)}
 								oninput={(e) => {
@@ -259,7 +260,7 @@
 							></textarea>
 						{:else if di.type === 'reasoning'}
 							<textarea
-								use:fitContent
+								{@attach fromAction(fitContent)}
 								class="w-full bg-transparent outline-none resize-none overflow-hidden text-sm text-gray-500 dark:text-gray-400 p-1.5 rounded-lg"
 								value={getReasoningText(di.item)}
 								oninput={(e) => {
