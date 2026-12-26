@@ -33,6 +33,9 @@ const maxHomeInitialStaticBytes = 1200 * 1024;
 const bundleViolations = [];
 
 try {
+	if ((result.status ?? 1) !== 0) {
+		throw new Error(`Production build failed with exit status ${String(result.status)}; no complete client bundle to inspect`);
+	}
 	const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 	const seenFiles = new Set();
 	const seenPdfWorkers = new Set();
