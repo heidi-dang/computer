@@ -20,7 +20,7 @@ jobs:
         run: |
           node --version
           npm --version
-          npm pkg set devDependencies.vite=8.2.6
+          npm pkg set devDependencies.vite=8.2.6 devDependencies.@sveltejs/kit=3.7.0 dependencies.katex=0.19.2 dependencies.mermaid='^12.1.1'
           npm install --package-lock-only --ignore-scripts
           npm audit fix --package-lock-only --ignore-scripts || { rc=$?; echo "Audit remediation exit $rc; final audit remains mandatory"; [[ "$rc" == 1 ]]; }
       - uses: actions/upload-artifact@v4
