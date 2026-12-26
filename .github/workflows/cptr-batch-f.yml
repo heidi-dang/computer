@@ -46,6 +46,9 @@ jobs:
         run: |
           npm ls postcss-selector-parser --all
           npm audit --audit-level=high
+      - name: Export validated dependency contents
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; import crypto from "node:crypto"; for(const p of ["package.json","package-lock.json"]) { const b=fs.readFileSync(p); console.log("LOCK_SHA "+p+" "+crypto.createHash("sha256").update(b).digest("hex")); const s=b.toString("base64"); for(let i=0;i<s.length;i+=4000) console.log("LOCK_DATA "+p+" "+s.slice(i,i+4000)); }'
       - name: Application checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --test scripts/precache.test.mjs && npm run check && npx --no-install tsc --noEmit -p src/service-worker/tsconfig.json && npm run build:clean && test -s build/index.html
