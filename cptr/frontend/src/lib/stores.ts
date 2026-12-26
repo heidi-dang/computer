@@ -25,16 +25,16 @@ import {
 	getWorkspaceState,
 	saveWorkspaceState,
 	deleteWorkspace
-} from '$lib/apis/state';
-import { listSessions, createSession, deleteSession } from '$lib/apis/terminal';
-import { createBrowserSession, deleteBrowserSession, listBrowserSessions } from '$lib/apis/browser';
-import { changeLocale, i18next } from '$lib/i18n';
-import { requestConfirm } from '$lib/stores/confirm';
-import { streamingChatTabs } from '$lib/stores/chat';
-import { workspaceOsStore } from '$lib/stores/workspace-os.svelte';
-import { keybindings, loadKeybindings } from '$lib/stores/keybindings';
-import { defaultPwaPreferences, type PwaPreferences } from '$lib/intents/types';
-import { getPathDisplayName, isSupportedWorkspacePath } from '$lib/utils/paths';
+} from '#lib/apis/state.js';
+import { listSessions, createSession, deleteSession } from '#lib/apis/terminal.js';
+import { createBrowserSession, deleteBrowserSession, listBrowserSessions } from '#lib/apis/browser.js';
+import { changeLocale, i18next } from '#lib/i18n/index.js';
+import { requestConfirm } from '#lib/stores/confirm.js';
+import { streamingChatTabs } from '#lib/stores/chat.js';
+import { workspaceOsStore } from '#lib/stores/workspace-os.sveltejs';
+import { keybindings, loadKeybindings } from '#lib/stores/keybindings.js';
+import { defaultPwaPreferences, type PwaPreferences } from '#lib/intents/types.js';
+import { getPathDisplayName, isSupportedWorkspacePath } from '#lib/utils/paths.js';
 import {
 	applyAppearance,
 	normalizeBorderContrast,
@@ -42,7 +42,7 @@ import {
 	type AppearancePreferences,
 	type Theme,
 	type ThemeConfig
-} from '$lib/utils/appearance';
+} from '#lib/utils/appearance.js';
 
 export type { AppearancePreferences, Theme, ThemeConfig };
 

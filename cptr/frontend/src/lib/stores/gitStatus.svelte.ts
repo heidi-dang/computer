@@ -8,7 +8,7 @@
  * call refresh() to update everyone at once.
  */
 
-import { fetchJSON } from '$lib/apis';
+import { fetchJSON } from '#lib/apis/index.js';
 
 export interface GitFile {
 	path: string;

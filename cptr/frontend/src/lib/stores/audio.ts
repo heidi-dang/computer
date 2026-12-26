@@ -2,7 +2,7 @@
  * Audio state: voice memos feature flag, transcription toggle, recording quality, and modal visibility.
  */
 import { writable } from 'svelte/store';
-import { fetchJSON } from '$lib/apis';
+import { fetchJSON } from '#lib/apis/index.js';
 
 export type RecordingQuality = 'high' | 'medium' | 'low';
 

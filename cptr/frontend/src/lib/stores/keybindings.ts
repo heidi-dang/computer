@@ -23,8 +23,8 @@ import {
 	splitCurrentTab,
 	closeGroup,
 	sidebarOpen
-} from '$lib/stores';
-import { openChatTab } from '$lib/stores';
+} from '#lib/stores.js';
+import { openChatTab } from '#lib/stores.js';
 
 // ── Action IDs ──────────────────────────────────────────────────
 
