@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { getWelcome } from '$lib/apis/state';
-	import { listDir } from '$lib/apis/files';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { getWelcome } from '#lib/apis/state.js';
+	import { listDir } from '#lib/apis/files.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		defaultName?: string;

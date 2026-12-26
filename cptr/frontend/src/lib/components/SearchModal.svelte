@@ -6,24 +6,24 @@
 		showSearch,
 		openFileTab,
 		setFileBrowserCwd
-	} from '$lib/stores';
-	import { getPathDisplayName } from '$lib/utils/paths';
-	import { fileIconName } from '$lib/utils/fileIcon';
+	} from '#lib/stores.js';
+	import { getPathDisplayName } from '#lib/utils/paths.js';
+	import { fileIconName } from '#lib/utils/fileIcon.js';
 	import {
 		unifiedSearch,
 		getRecentChats,
 		type ChatSearchResult,
 		type FileSearchResult
-	} from '$lib/apis/search';
-	import { getFileMatches, type ContentMatch, type FileMatch } from '$lib/apis/files';
+	} from '#lib/apis/search.js';
+	import { getFileMatches, type ContentMatch, type FileMatch } from '#lib/apis/files.js';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import Modal from './Modal.svelte';
 	import Icon from './Icon.svelte';
 	import KeyPill from './KeyPill.svelte';
 	import Spinner from './common/Spinner.svelte';
-	import { t } from '$lib/i18n';
-	import { setWorkspaceRouteForPath } from '$lib/utils/workspaceRoute';
+	import { t } from '#lib/i18n/index.js';
+	import { setWorkspaceRouteForPath } from '#lib/utils/workspaceRoute.js';
 
 	interface Props {
 		onclose: () => void;

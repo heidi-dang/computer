@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import Icon from '../Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 	import {
 		borderContrast,
 		expandToolDetails,
@@ -9,9 +9,9 @@
 		theme,
 		themeConfig,
 		widescreenMode
-	} from '$lib/stores';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import type { Theme, ThemeConfig } from '$lib/stores';
+	} from '#lib/stores.js';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import type { Theme, ThemeConfig } from '#lib/stores.js';
 	import {
 		DEFAULT_BORDER_CONTRAST,
 		MAX_BORDER_CONTRAST,
@@ -21,7 +21,7 @@
 		resolveThemeMode,
 		resolveThemeConfig,
 		sanitizeThemeConfig
-	} from '$lib/utils/appearance';
+	} from '#lib/utils/appearance.js';
 
 	const minTextScale = 1;
 	const maxTextScale = 1.5;

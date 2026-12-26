@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { activeWorkspace, openFileTab } from '$lib/stores';
-	import { searchFiles } from '$lib/apis/files';
+	import { activeWorkspace, openFileTab } from '#lib/stores.js';
+	import { searchFiles } from '#lib/apis/files.js';
 	import Modal from './Modal.svelte';
 	import Icon from './Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		onclose: () => void;

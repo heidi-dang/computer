@@ -20,18 +20,18 @@
 		sidebarOpen,
 		type EditorGroup,
 		type Tab
-	} from '$lib/stores';
-	import { openChatTab } from '$lib/stores';
-	import { chatEnabled, chatStatuses, isChatUnread, streamingChatTabs } from '$lib/stores/chat';
-	import { voiceMemosEnabled, showVoiceMemo } from '$lib/stores/audio';
-	import { keybindings, formatChord } from '$lib/stores/keybindings';
+	} from '#lib/stores.js';
+	import { openChatTab } from '#lib/stores.js';
+	import { chatEnabled, chatStatuses, isChatUnread, streamingChatTabs } from '#lib/stores/chat.js';
+	import { voiceMemosEnabled, showVoiceMemo } from '#lib/stores/audio.js';
+	import { keybindings, formatChord } from '#lib/stores/keybindings.js';
 	import Icon from './Icon.svelte';
 	import Spinner from './common/Spinner.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import { tooltip } from '#lib/tooltip.js';
+	import { t } from '#lib/i18n/index.js';
 	import VoiceMemoModal from './VoiceMemoModal.svelte';
-	import { TAB_DRAG_MIME } from '$lib/constants';
+	import { TAB_DRAG_MIME } from '#lib/constants.js';
 
 	interface Props {
 		group: EditorGroup;

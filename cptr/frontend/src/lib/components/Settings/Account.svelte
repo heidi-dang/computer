@@ -5,11 +5,11 @@
 		uploadAvatar,
 		deleteAvatar,
 		updateProfile
-	} from '$lib/apis/auth';
-	import { ApiError } from '$lib/apis';
-	import { session, setSession } from '$lib/session';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	} from '#lib/apis/auth.js';
+	import { ApiError } from '#lib/apis/index.js';
+	import { session, setSession } from '#lib/session.js';
+	import { t } from '#lib/i18n/index.js';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	let currentPassword = $state('');
 	let newPassword = $state('');

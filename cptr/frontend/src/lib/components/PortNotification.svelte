@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { systemEvents, type PortInfo } from '$lib/stores/systemEvents.svelte';
-	import { activeWorkspace, openPreviewTab } from '$lib/stores';
+	import { systemEvents, type PortInfo } from '#lib/stores/systemEvents.sveltejs';
+	import { activeWorkspace, openPreviewTab } from '#lib/stores.js';
 	import Icon from './Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	// ONLY show ports that belong to a terminal session in the active workspace
 	let relevantPorts = $derived(

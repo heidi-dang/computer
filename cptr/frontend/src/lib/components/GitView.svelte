@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
-	import { activeWorkspace, openChatTab, openFileTab, gitReviewOpen } from '$lib/stores';
+	import { activeWorkspace, openChatTab, openFileTab, gitReviewOpen } from '#lib/stores.js';
 	import {
 		getGitDiff,
 		getGitPrDiff,
@@ -8,15 +8,15 @@
 		gitPrComment,
 		gitPrReview,
 		type GitPr
-	} from '$lib/apis/git';
-	import { diffDisplayMode, hideWhitespaceChanges } from '$lib/stores/gitDiffSettings';
-	import { gitStatusStore, type GitStatus, type GitFile } from '$lib/stores/gitStatus.svelte';
+	} from '#lib/apis/git.js';
+	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings.js';
+	import { gitStatusStore, type GitStatus, type GitFile } from '#lib/stores/gitStatus.sveltejs';
 
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
-	import { countDiffStats, type DiffFile } from '$lib/utils/diff';
+	import { tooltip } from '#lib/tooltip.js';
+	import { t } from '#lib/i18n/index.js';
+	import { countDiffStats, type DiffFile } from '#lib/utils/diff.js';
 	import Icon from './Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import DiffSettingsMenu from './DiffSettingsMenu.svelte';
 	import DiffHunkList from './DiffHunkList.svelte';
 
