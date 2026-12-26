@@ -1141,8 +1141,7 @@
 
 {#if !$currentWorkspace}
 	{#snippet renderHomePane(homePane: EditorGroup)}
-		{@const homeTab =
-			homePane.tabs.find((tab) => tab.id === homePane.activeTabId) ?? homePane.tabs[0]}
+		{const homeTab = $derived(homePane.tabs.find((tab) => tab.id === homePane.activeTabId) ?? homePane.tabs[0])}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			class="split-pane"
@@ -1247,10 +1246,10 @@
 										class="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900 dark:text-white"
 									>
 										{#if welcomeName}
-											{@const greeting = $t(`home.greeting.${greetingTime}.${greetingVariant}`, {
+											{const greeting = $derived($t(`home.greeting.${greetingTime}.${greetingVariant}`, {
 												name: greetingNameMarker
-											})}
-											{@const [beforeName, afterName] = greeting.split(greetingNameMarker)}
+											}))}
+											{const [beforeName, afterName] = $derived(greeting.split(greetingNameMarker))}
 											{beforeName}<span class="capitalize">{welcomeName}</span>{afterName}
 										{:else}
 											Computer
@@ -1295,9 +1294,8 @@
 							</div>
 
 							{#if continuation}
-								{@const unreadCount =
-									$workspaceList.find((workspace) => workspace.path === continuation.path)
-										?.unread_count ?? 0}
+								{const unreadCount = $derived($workspaceList.find((workspace) => workspace.path === continuation.path)
+										?.unread_count ?? 0)}
 								<div class="mb-4">
 									<h2 class="mb-1.5 text-[0.6875rem] text-gray-400 dark:text-gray-600">
 										{$t('home.continue')}
@@ -1356,9 +1354,8 @@
 										{#each recent as item}
 											{const resume = $derived(workspaceResumes.get(item.path))}
 											{const signals = $derived(resumeSignals(resume))}
-											{@const unreadCount =
-												$workspaceList.find((workspace) => workspace.path === item.path)
-													?.unread_count ?? 0}
+											{const unreadCount = $derived($workspaceList.find((workspace) => workspace.path === item.path)
+													?.unread_count ?? 0)}
 											<button
 												class="home-workspace-row app-interactive group -mx-2.5 w-[calc(100%+1.25rem)] min-w-0 rounded-xl px-2.5 py-2 text-left transition-colors duration-100"
 												onclick={() => quickOpen(item.path)}
@@ -1425,9 +1422,8 @@
 									</h2>
 									<div class="flex flex-col">
 										{#each nearby as item}
-											{@const unreadCount =
-												$workspaceList.find((workspace) => workspace.path === item.path)
-													?.unread_count ?? 0}
+											{const unreadCount = $derived($workspaceList.find((workspace) => workspace.path === item.path)
+													?.unread_count ?? 0)}
 											<button
 												class="flex min-w-0 items-center gap-2 py-1 text-left text-xs text-gray-600 transition-colors duration-100 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
 												onclick={() => quickOpen(item.path)}

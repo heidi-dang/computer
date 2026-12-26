@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import { tooltip } from '$lib/tooltip';
 	import Icon from '../Icon.svelte';
 	import panzoom, { type PanZoom } from 'panzoom';
@@ -78,7 +79,7 @@
 				onclick={() => {
 					mode = 'visual';
 				}}
-				use:tooltip={$t('preview.visual')}><Icon name="eye" size={14} /></button
+				{@attach fromAction(tooltip, () => $t('preview.visual'))}><Icon name="eye" size={14} /></button
 			>
 			<button
 				class="toolbar-btn"
@@ -86,10 +87,10 @@
 				onclick={() => {
 					mode = 'source';
 				}}
-				use:tooltip={$t('preview.source')}><Icon name="code" size={14} /></button
+				{@attach fromAction(tooltip, () => $t('preview.source'))}><Icon name="code" size={14} /></button
 			>
 			{#if mode === 'visual'}
-				<button class="toolbar-btn" onclick={resetView} use:tooltip={$t('a11y.resetZoom')}>
+				<button class="toolbar-btn" onclick={resetView} {@attach fromAction(tooltip, () => $t('a11y.resetZoom'))}>
 					<span class="zoom-text">{Math.round(zoomLevel * 100)}%</span>
 				</button>
 			{/if}

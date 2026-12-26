@@ -68,7 +68,7 @@
 			{#if v !== null && typeof v === 'object'}
 				<JsonTreeView data={v} key={k} depth={depth + 1} {maxExpandDepth} />
 			{:else}
-				{@const fmt = formatValue(v)}
+				{const fmt = $derived(formatValue(v))}
 				<div class="tree-node" style="padding-left: {(depth + 1) * 16}px">
 					<span class="spacer"></span>
 					<span class="key">{k}</span><span class="colon">: </span>
@@ -82,7 +82,7 @@
 		</div>
 	{/if}
 {:else}
-	{@const fmt = formatValue(data)}
+	{const fmt = $derived(formatValue(data))}
 	<div class="tree-node" style="padding-left: {depth * 16}px">
 		<span class="spacer"></span>
 		{#if key}
