@@ -130,7 +130,7 @@
 								</div>
 								<div class="workspace-checkout">
 									{#if repository.checkout}
-										<span class:workspace-unavailable={!repository.checkout.available}>
+										<span class={{ 'workspace-unavailable': !repository.checkout.available }}>
 											{repository.checkout.branch || repository.default_branch || 'detached'}
 										</span>
 										<code>{shortRevision(repository.checkout.revision)}</code>
