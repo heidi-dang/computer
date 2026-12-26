@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: eclipse/elk
-          ref: master
+          ref: b00ee8ada86fbb0ee19b107a4f26c81886d9da44
           path: elk
           persist-credentials: false
       - uses: actions/setup-java@v4
@@ -43,6 +43,7 @@ jobs:
           chmod +x gradlew
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
           npm install --ignore-scripts
+          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9", "-XdisableClassMetadata" ]/' build.gradle
           npm run build
           npm test
       - name: Measure and optimize engine
@@ -52,6 +53,30 @@ jobs:
           wc -c lib/*.js
           npm exec --yes --package=terser@5.44.1 -- terser lib/elk-worker.min.js --compress passes=3 --mangle --output lib/elk-worker.optimized.js
           wc -c lib/elk-worker.min.js lib/elk-worker.optimized.js
+          mkdir -p "$RUNNER_TEMP/reference"
+          npm pack elkjs@0.12.2 --pack-destination "$RUNNER_TEMP/reference"
+          tar -xzf "$RUNNER_TEMP/reference/elkjs-0.12.2.tgz" -C "$RUNNER_TEMP/reference"
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const ELK = require('./lib/elk-api.js');
+          const Worker = require('web-worker');
+          const reference = new ELK({workerFactory: () => new Worker(path.join(process.env.RUNNER_TEMP,'reference/package/lib/elk-worker.min.js'))});
+          const candidate = new ELK({workerFactory: () => new Worker(path.resolve('lib/elk-worker.optimized.js'))});
+          (async () => {
+            try {
+              const algorithms = await reference.knownLayoutAlgorithms();
+              assert.deepEqual(await candidate.knownLayoutAlgorithms(), algorithms);
+              assert.deepEqual(await candidate.knownLayoutOptions(), await reference.knownLayoutOptions());
+              for (const {id} of algorithms) {
+                const graph = {id:'root',layoutOptions:{'elk.algorithm':id,'elk.randomSeed':'1'},children:[{id:'a',width:30,height:20},{id:'b',width:40,height:30}],edges:[{id:'e',sources:['a'],targets:['b']}]};
+                const expected = await reference.layout(structuredClone(graph));
+                assert.deepEqual(await candidate.layout(structuredClone(graph)),expected,id);
+                console.log('Layout parity:',id);
+              }
+            } finally { reference.terminateWorker(); candidate.terminateWorker(); }
+          })().catch(error => {console.error(error);process.exitCode=1;});
+          NODE
           test "$(wc -c < lib/elk-worker.optimized.js)" -lt "$(wc -c < lib/elk-worker.min.js)"
           test "$(wc -c < lib/elk-worker.optimized.js)" -le 921600
       - uses: actions/upload-artifact@v4
