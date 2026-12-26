@@ -56,7 +56,7 @@ jobs:
           chmod +x gradlew
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
           npm install --ignore-scripts
-          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9", "-compileReport" ]/' build.gradle
+          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9", "-compileReport", "-extra", "$buildDir/gwt-extra" ]/' build.gradle
           npm run build
           npm test
       - name: Measure and optimize engine
@@ -65,7 +65,11 @@ jobs:
           set -euo pipefail
           wc -c lib/*.js
           npm exec --yes --package=terser@5.44.1 -- terser lib/elk-worker.min.js --compress passes=3 --mangle --output lib/elk-worker.optimized.js
-          wc -c lib/elk-worker.min.js lib/elk-worker.optimized.js
+          npm exec --yes --package=terser@5.44.1 -- terser lib/elk-worker.min.js --compress passes=10 --mangle --output lib/elk-worker.extra-passes.js
+          if [ "$(wc -c < lib/elk-worker.extra-passes.js)" -lt "$(wc -c < lib/elk-worker.optimized.js)" ]; then
+            cp lib/elk-worker.extra-passes.js lib/elk-worker.optimized.js
+          fi
+          wc -c lib/elk-worker.min.js lib/elk-worker.optimized.js lib/elk-worker.extra-passes.js
           mkdir -p "$RUNNER_TEMP/reference"
           npm pack elkjs@0.12.2 --pack-destination "$RUNNER_TEMP/reference"
           tar -xzf "$RUNNER_TEMP/reference/elkjs-0.12.2.tgz" -C "$RUNNER_TEMP/reference"
@@ -107,11 +111,12 @@ jobs:
         with:
           name: elk-compiler-size-report
           path: |
+            elkjs/build/gwt-extra/**
             elkjs/build/distMinified/**/soycReport/**
             elkjs/build/distMinified/**/soyc/**
             elkjs/build/**/compile-report/**
             elkjs/build/**/symbolMaps/**
-          if-no-files-found: warn
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: elk-source-engine
