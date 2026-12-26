@@ -2,8 +2,17 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
+	// Mermaid's default ELK loader uses the monolithic bundled engine.
+	// Redirect only that import to the API-plus-worker implementation.
+	resolve: {
+		alias: [{
+			find: /^elkjs\/lib\/elk\.bundled\.js$/,
+			replacement: fileURLToPath(new URL('./src/lib/vendor/elk-web-worker.ts', import.meta.url))
+		}]
+	},
 	plugins: [sveltekit({
 			adapter: adapter({ fallback: 'index.html' }),
 			compilerOptions: {

@@ -34,7 +34,7 @@ jobs:
           npm audit --audit-level=high
       - name: Application checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: node --test scripts/precache.test.mjs && npm run check && npx --no-install tsc --noEmit -p src/service-worker/tsconfig.json && npm run build:clean && test -s build/index.html
+        run: node --test scripts/precache.test.mjs tests/mermaid-elk-worker.test.mjs && npm run check && npx --no-install tsc --noEmit -p src/service-worker/tsconfig.json && npm run build:clean && test -s build/index.html
       - name: Capture bundle mapping evidence
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
