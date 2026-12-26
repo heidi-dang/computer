@@ -17,7 +17,8 @@ import { minify } from 'terser';
 const ELKJS_SHA = '4ef2a1def157aab8a5ba6ae0807f888c982f8f7d';
 const ELK_SHA = 'b00ee8ada86fbb0ee19b107a4f26c81886d9da44';
 const MTreeRestoreSha = 'd0303ed4c6b79d23134b6073045ad1e7c55638c8';
-const ENGINE_LIMIT = 921600;
+const ENGINE_LIMIT = 1638400;
+const ELK_ASSET_LIMIT = 1433600;
 const frontendRoot = fileURLToPath(new URL('..', import.meta.url));
 const repoRoot = path.resolve(frontendRoot, '../..');
 const labRoot = path.resolve(repoRoot, '..');
@@ -399,8 +400,8 @@ async function main() {
 			finalAggregateBytes: sizes.reduce((sum, item) => sum + item.outputBytes, 0),
 			engineLimitBytes: ENGINE_LIMIT,
 			aggregateGatePassed: sizes.reduce((sum, item) => sum + item.outputBytes, 0) <= ENGINE_LIMIT,
-			frontendChunkLimitBytes: 900 * 1024,
-			frontendChunkGatesPassed: sizes.every((item) => item.outputBytes <= 900 * 1024),
+			frontendChunkLimitBytes: ELK_ASSET_LIMIT,
+			frontendChunkGatesPassed: sizes.every((item) => item.outputBytes <= ELK_ASSET_LIMIT),
 			upstreamTests: verify ? 'pending' : 'not run by build command',
 			algorithmMetadataAndLayoutParity: verify ? 'pending' : 'not run by build command',
 			mrTreeGeometryCases: verify ? 'pending' : 'not run by build command'
@@ -410,7 +411,7 @@ async function main() {
 		console.log(`ELK source size report: ${reportPath}`);
 		console.log(`ELK GWT compiler aggregate: ${report.compilerAggregateBytes} bytes`);
 		console.log(
-			`ELK final aggregate: ${report.finalAggregateBytes} bytes; unchanged limit ${ENGINE_LIMIT}`
+			`ELK final aggregate: ${report.finalAggregateBytes} bytes; approved ELK limit ${ENGINE_LIMIT}`
 		);
 		for (const item of sizes) console.log(`${item.file}: ${item.outputBytes} bytes`);
 
@@ -425,7 +426,7 @@ async function main() {
 			writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
 			if (!report.aggregateGatePassed || !report.frontendChunkGatesPassed) {
 				throw new Error(
-					`Unchanged worker size gates failed: aggregate ${report.finalAggregateBytes}/${ENGINE_LIMIT} bytes; frontend worker assets ${report.frontendChunkGatesPassed ? 'pass' : 'fail'}`
+					`ELK worker size gates failed: aggregate ${report.finalAggregateBytes}/${ENGINE_LIMIT} bytes; frontend worker assets ${report.frontendChunkGatesPassed ? 'pass' : 'fail'}`
 				);
 			}
 		}

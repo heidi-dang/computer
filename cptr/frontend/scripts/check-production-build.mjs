@@ -30,6 +30,8 @@ const clientRoot = path.join(cwd, '.svelte-kit', 'output', 'client');
 const manifestPath = path.join(clientRoot, '.vite', 'manifest.json');
 const maxEntryBytes = 900 * 1024;
 const maxClientChunkBytes = 900 * 1024;
+const maxElkAssetBytes = 1433600;
+const maxElkAggregateBytes = 1638400;
 const maxPdfWorkerBytes = 1300 * 1024;
 const maxRootLayoutStaticBytes = 1000 * 1024;
 const maxMcpInitialStaticBytes = 900 * 1024;
@@ -62,7 +64,13 @@ try {
 
 		const bytes = statSync(path.join(clientRoot, record.file)).size;
 		const isEntry = record.isEntry === true;
-		const limit = isEntry ? maxEntryBytes : maxClientChunkBytes;
+		const isElkAsset =
+			!isEntry &&
+			/^src\/lib\/vendor\/elk-worker-chunks\/elk-worker(?:-fragment-\d+)?\.min\.js$/.test(source) &&
+			record.src === source &&
+			record.file.startsWith('_app/immutable/assets/') &&
+			readFileSync(path.join(clientRoot, record.file)).equals(readFileSync(path.join(cwd, source)));
+		const limit = isElkAsset ? maxElkAssetBytes : isEntry ? maxEntryBytes : maxClientChunkBytes;
 		if (bytes > limit) {
 			bundleViolations.push(
 				`${source}: ${(bytes / 1024).toFixed(1)} kB exceeds ${isEntry ? 'entry' : 'client chunk'} limit ${(limit / 1024).toFixed(0)} kB`
@@ -143,9 +151,9 @@ try {
 		if (statSync(assetPath).size !== item.outputBytes) {
 			throw new Error(`${item.file} does not match its recorded output size`);
 		}
-		if (item.outputBytes > maxClientChunkBytes) {
+		if (item.outputBytes > maxElkAssetBytes) {
 			bundleViolations.push(
-				`ELK worker asset ${item.file}: ${(item.outputBytes / 1024).toFixed(1)} kB exceeds client chunk limit ${(maxClientChunkBytes / 1024).toFixed(0)} kB`
+				`ELK worker asset ${item.file}: ${(item.outputBytes / 1024).toFixed(1)} kB exceeds ELK asset limit ${(maxElkAssetBytes / 1024).toFixed(0)} kB`
 			);
 		}
 		return sum + item.outputBytes;
@@ -153,12 +161,12 @@ try {
 	if (aggregateBytes !== report.finalAggregateBytes) {
 		throw new Error('ELK aggregate does not match the individual worker files');
 	}
-	if (aggregateBytes > 921600) {
+	if (aggregateBytes > maxElkAggregateBytes) {
 		bundleViolations.push(
-			`ELK aggregate ${(aggregateBytes / 1024).toFixed(1)} kB exceeds the unchanged 900 KiB engine limit ${(921600 / 1024).toFixed(0)} kB`
+			`ELK aggregate ${(aggregateBytes / 1024).toFixed(1)} kB exceeds the approved ELK engine limit ${(maxElkAggregateBytes / 1024).toFixed(0)} kB`
 		);
 	}
-	console.log(`ELK aggregate: ${aggregateBytes} bytes / 921600 bytes`);
+	console.log(`ELK aggregate: ${aggregateBytes} bytes / ${maxElkAggregateBytes} bytes`);
 } catch (error) {
 	bundleViolations.push(`Unable to verify ELK worker sizes: ${String(error)}`);
 }

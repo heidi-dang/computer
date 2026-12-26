@@ -1,7 +1,7 @@
 name: ELK source build qualification
 on:
   push:
-    branches: [feat/cptr-batch-f-security]
+    branches: [feat/cptr-batch-f-security, feat/cptr-release-budget]
 permissions:
   contents: read
 jobs:

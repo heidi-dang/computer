@@ -102,3 +102,7 @@ GWT's largest fragment-1 packages in artifact `17904564037` are `org.eclipse.emf
 A regression test now rejects package-lock tarball URLs that use non-HTTPS or Replit-internal hosts, preventing the installation failure from recurring. Exact-SHA CI for this test update is pending.
 
 No merge, deployment, or publishing was attempted.
+
+## Release budget qualification — 2026-12-27
+
+Approved ELK-only aggregate 1638400 B and individual asset 1433600 B; general chunk and route budgets unchanged. Original pinned engine rebuilt: 1567117 B aggregate, 1391961 B largest fragment, 43 upstream tests, 12 algorithm parity and 32 geometry cases passed. Manifest exception requires matching ELK source and emitted bytes. Four boundary regressions added to CI. Vite prebundles the lazy ELK API after a browser reload failure; corrected sandboxed Chromium run passed 27 checks. Final frontend regressions 9/9, Svelte zero errors/warnings, service-worker TypeScript and production build passed. Frozen UV 0.12.10 wheel build/install and CLI smoke passed with rebuilt frontend index comparison. Backend security/MCP 22/22 passed before dev-only Vite correction. Protected experimental files retained in original worktree. Both existing CI workflows now include the isolated release branch. Exact-commit CI pending; no deployment or main merge. Upstream audit retains four low and seven moderate findings; high gate passed. Cold-start repeatability not established.

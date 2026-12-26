@@ -5,6 +5,8 @@ import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
+	// Prebundle the lazy worker API before browser navigation to avoid optimizer reloads.
+	optimizeDeps: { include: ["elkjs/lib/elk-api.js"] },
 	// Mermaid's default ELK loader uses the monolithic bundled engine.
 	// Redirect only that import to the API-plus-worker implementation.
 	resolve: {

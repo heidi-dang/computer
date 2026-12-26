@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const checker = fileURLToPath(new URL('./check-production-build.mjs', import.meta.url));
+function fixture(sizes, ordinary = 1) {
+ const root = mkdtempSync(path.join(tmpdir(), 'cptr-budget-test-'));
+ try {
+  const put = (name, data, mode) => { const p = path.join(root,name); mkdirSync(path.dirname(p),{recursive:true}); writeFileSync(p,data,{mode}); };
+  put('scripts/check-production-build.mjs', '');
+  copyFileSync(checker,path.join(root,'scripts/check-production-build.mjs'));
+  put('bin/npm','#!/bin/sh\nexit 0\n',0o755);
+  const client = '.svelte-kit/output/client/';
+  const manifest = {};
+  for (const [i,source] of ['src/routes/+layout.svelte','src/routes/mcp/+page.svelte','src/routes/+page.svelte'].entries()) {
+   const file = 'route'+i+'.js'; manifest[source]={file,isEntry:true}; put(client+file,Buffer.alloc(1));
+  }
+  manifest['ordinary']={file:'ordinary.js'}; put(client+'ordinary.js',Buffer.alloc(ordinary));
+  put(client+'.vite/manifest.json',JSON.stringify(manifest));
+  const files = sizes.map((outputBytes,i)=>({file:i===0?'elk-worker.min.js':'elk-worker-fragment-'+i+'.min.js',outputBytes}));
+  for(const item of files) {
+   const source = 'src/lib/vendor/elk-worker-chunks/'+item.file;
+   const file = '_app/immutable/assets/'+item.file;
+   put(source,Buffer.alloc(item.outputBytes));
+   put(client+file,Buffer.alloc(item.outputBytes));
+   manifest[source]={file,src:source};
+  }
+  put(client+'.vite/manifest.json',JSON.stringify(manifest));
+  put('.cache/elk-worker-size-report.json',JSON.stringify({files,finalAggregateBytes:sizes.reduce((a,b)=>a+b,0)}));
+  return spawnSync(process.execPath,[path.join(root,'scripts/check-production-build.mjs')],{encoding:'utf8',env:{...process.env,PATH:path.join(root,'bin')+path.delimiter+process.env.PATH}});
+ } finally { rmSync(root,{recursive:true,force:true}); }
+}
+test('approved ELK limits inclusive',()=>{assert.equal(fixture([1433600,204799,1]).status,0);});
+test('ELK asset one byte over fails',()=>{const r=fixture([1433601,1,1]);assert.equal(r.status,1);assert.match(r.stderr,/exceeds ELK asset limit/);});
+test('ELK aggregate one byte over fails',()=>{const r=fixture([1433600,204800,1]);assert.equal(r.status,1);assert.match(r.stderr,/exceeds the approved ELK engine limit/);});
+test('ordinary chunk limit remains unchanged',()=>{const r=fixture([1,1,1],921601);assert.equal(r.status,1);assert.match(r.stderr,/exceeds client chunk limit/);});
