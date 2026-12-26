@@ -20,11 +20,15 @@ test('ELK uses the upstream worker API and maps every deferred fragment', async 
 	assert.match(shim, /new URL\('\.\/elk-worker-chunks\/elk-worker\.min\.js', import\.meta\.url\)/);
 	assert.match(shim, /extends ELK/);
 	assert.match(shim, /import\.meta\.glob\(/);
+	assert.match(shim, /query:\s*'\?url&no-inline'/);
 	assert.match(shim, /elk-worker-fragment-\*\.min\.js/);
 	assert.match(shim, /searchParams\.set\(`__gwtFragment\$\{id\}`/);
 	assert.match(shim, /sort\(\(left, right\) => left\.id - right\.id\)/);
 	assert.match(shim, /new Worker\(workerUrl\)/);
 	assert.match(shim, /options\.workerFactory \?\?/);
+	assert.match(shim, /resolveTrustedWorkerUrl/);
+	assert.match(shim, /resolved\.origin !== base\.origin/);
+	assert.match(shim, /same-origin HTTP\(S\) URL/);
 	assert.doesNotMatch(shim, /fallback|stub|unavailable/);
 });
 

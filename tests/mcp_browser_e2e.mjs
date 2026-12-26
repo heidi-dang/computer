@@ -478,6 +478,16 @@ async function verifyDeferredElkWorker(devOrigin) {
 		const loadedFragmentIds = [...new Set(loadedFragments)].sort((a, b) => a - b);
 		elk.terminateWorker();
 
+		let untrustedFragmentFailure = '';
+		try {
+			const untrustedFragments = { ...mod.elkWorkerFragmentAssets };
+			const fragmentKey = Object.keys(untrustedFragments)[0];
+			untrustedFragments[fragmentKey] = 'https://untrusted.invalid/elk-worker-fragment-1.min.js';
+			mod.createElkWorker('/src/lib/vendor/elk-worker-chunks/elk-worker.min.js', untrustedFragments);
+		} catch (error) {
+			untrustedFragmentFailure = String(error);
+		}
+
 		const broken = { ...mod.elkWorkerFragmentAssets };
 		const brokenFragmentId = 1;
 		const brokenFragment = Object.keys(broken).find((key) =>
@@ -526,7 +536,8 @@ async function verifyDeferredElkWorker(devOrigin) {
 			loadedFragmentIds,
 			optionCount: options.length,
 			categoryCount: categories.length,
-			fragmentFailure
+			fragmentFailure,
+			untrustedFragmentFailure
 		};
 	})()`);
 	assert(result.algorithmCount === 12, `ELK browser worker registered ${result.algorithmCount} algorithms`);
@@ -564,8 +575,12 @@ async function verifyDeferredElkWorker(devOrigin) {
 		typeof result.fragmentFailure === 'string' && result.fragmentFailure.length > 0,
 		'ELK browser worker did not reject a missing deferred fragment'
 	);
+	assert(
+		result.untrustedFragmentFailure.includes('same-origin HTTP(S)'),
+		'ELK browser worker accepted a cross-origin deferred fragment URL'
+	);
 	console.log(
-		`ELK browser-worker checks passed: ${result.algorithmCount} algorithms, ${result.loadedFragmentIds.length} deferred fragments, metadata APIs, missing-fragment rejection`
+		`ELK browser-worker checks passed: ${result.algorithmCount} algorithms, ${result.loadedFragmentIds.length} deferred fragments, metadata APIs, missing-fragment and untrusted-URL rejection`
 	);
 }
 

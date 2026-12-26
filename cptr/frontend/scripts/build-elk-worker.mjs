@@ -12,6 +12,7 @@ import {
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { minify } from 'terser';
 
 const ELKJS_SHA = '4ef2a1def157aab8a5ba6ae0807f888c982f8f7d';
 const ELK_SHA = 'b00ee8ada86fbb0ee19b107a4f26c81886d9da44';
@@ -256,15 +257,25 @@ function cleanGeneratedWorkers(libDir) {
 	}
 }
 
-function measureWorkers(libDir, files) {
-	return files.map((file) => {
-		const compilerBytes = readFileSync(path.join(libDir, file));
-		return {
+async function measureWorkers(libDir, files) {
+	const sizes = [];
+	for (const file of files) {
+		const workerPath = path.join(libDir, file);
+		const compilerOutput = readFileSync(workerPath, 'utf8');
+		const optimized = await minify(compilerOutput, {
+			compress: { passes: 10, unsafe: false },
+			mangle: { toplevel: false },
+			format: { comments: /@license|@preserve|^!/ }
+		});
+		requireValue(optimized.code, `Terser produced empty output for ${file}`);
+		writeFileSync(workerPath, optimized.code);
+		sizes.push({
 			file,
-			compilerBytes: compilerBytes.byteLength,
-			outputBytes: compilerBytes.byteLength
-		};
-	});
+			compilerBytes: Buffer.byteLength(compilerOutput),
+			outputBytes: Buffer.byteLength(optimized.code)
+		});
+	}
+	return sizes;
 }
 
 function publishWorkers(libDir, files) {
@@ -292,6 +303,48 @@ async function verifyParity(buildRoot, elkjsDir) {
 		],
 		repoRoot
 	);
+}
+
+function verifyNodeWorkerCompatibility(elkjsDir) {
+	const nodeCompatibilityScript = String.raw`
+		const assert = require('node:assert/strict');
+		const path = require('node:path');
+		const ELK = require('./lib/main.js');
+
+		async function verify(label, options) {
+			const elk = new ELK(options);
+			try {
+				const algorithms = await elk.knownLayoutAlgorithms();
+				assert.equal(algorithms.length, 12, label + ' algorithm registry');
+				const result = await elk.layout({
+					id: 'node-root',
+					layoutOptions: { 'elk.algorithm': 'org.eclipse.elk.layered' },
+					children: [
+						{ id: 'node-a', width: 30, height: 20 },
+						{ id: 'node-b', width: 40, height: 30 }
+					],
+					edges: [{ id: 'node-edge', sources: ['node-a'], targets: ['node-b'] }]
+				});
+				assert.equal(result.children.length, 2, label + ' result node count');
+				assert.ok(result.children.every((node) => Number.isFinite(node.x) && Number.isFinite(node.y)),
+					label + ' finite layout geometry');
+				console.log('Node worker compatibility passed: ' + label);
+			} finally {
+				if (options.workerUrl) elk.terminateWorker();
+			}
+		}
+
+		(async () => {
+			await verify('default no-split worker', {});
+			await verify('packaged browser-worker URL remapping', {
+				workerUrl: path.resolve('lib/elk-worker.min.js')
+			});
+		})().catch((error) => {
+			console.error(error);
+			process.exitCode = 1;
+		});
+	`;
+	run(process.execPath, ['-e', nodeCompatibilityScript], elkjsDir);
 }
 
 async function main() {
@@ -332,14 +385,14 @@ async function main() {
 		run('npm', ['run', 'build'], elkjsDir);
 		const libDir = path.join(elkjsDir, 'lib');
 		const files = collectWorkers(libDir);
-		const sizes = measureWorkers(libDir, files);
+		const sizes = await measureWorkers(libDir, files);
 		publishWorkers(libDir, files);
 
 		const report = {
 			elkjsCommit: ELKJS_SHA,
 			elkCommit: ELK_SHA,
 			mrTreeRestoreCommit: MTreeRestoreSha,
-			outputMethod: 'GWT-generated minified worker and fragments copied unchanged',
+			outputMethod: 'GWT-generated worker and fragments safely minified per file with Terser 5.51.4',
 			fragmentCount: files.filter((name) => name.startsWith('elk-worker-fragment-')).length,
 			files: sizes,
 			compilerAggregateBytes: sizes.reduce((sum, item) => sum + item.compilerBytes, 0),
@@ -363,6 +416,7 @@ async function main() {
 
 		if (verify) {
 			run('npm', ['test'], elkjsDir);
+			verifyNodeWorkerCompatibility(elkjsDir);
 			await verifyParity(buildRoot, elkjsDir);
 			report.upstreamTests = '43 passed';
 			report.algorithmMetadataAndLayoutParity =

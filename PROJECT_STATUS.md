@@ -66,3 +66,29 @@ Implemented a pinned-source GWT split build with deferred layout loading, a top-
 At the re-fetched parent SHA `23b7210a5c8dbd8886cdd144a103daf55d32885c`, Batch F run `51903077960` failed the application checks while its backend-independent job passed. ELK source-build run `51903078056` failed the engine size qualification; size artifact `17894587238` was uploaded. These runs predate the modularity changes. CI for this checkpoint is pending; no merge or deployment was attempted.
 
 The next size investigation should use the retained GWT attribution to inspect why fragment 1 still contains most of the engine, then test one cohesive deferred algorithm/source group at a time. Re-run browser fragment-loading and strict parity after each change. Fragment splitting alone does not reduce aggregate bytes, so do not claim release readiness unless both unchanged size limits and all regression gates pass.
+
+## CPTR Batch F size-reduction checkpoint (2026-12-26)
+
+Target branch: `feat/cptr-batch-f-security`; starting HEAD re-fetched as `de189bdedd173d176a36d20551ced291c7d2009e`. The fixed release acceptance weights above are unchanged: readiness remains 60/100 and ELK remains 40/100.
+
+Added pinned Terser 5.51.4 as a frontend development dependency. The ELK build now compresses the GWT browser worker and each deferred fragment separately with ten safe compression passes, without top-level name mangling, and preserves license comments. Generated fragments are forced to external URLs and checked as same-origin HTTP(S) before they enter the worker URL. Explicit caller-supplied worker URLs remain supported. The browser test now rejects an untrusted fragment URL. The build qualification also exercises both the Node default no-split worker and Node's remapping of a packaged browser-worker URL to the monolithic Node worker.
+
+### Measured size and compiler experiments
+
+- Local GWT worker set before Terser: 1,653,958 aggregate bytes; fragment 1 was 1,473,147 bytes. Terser 5.51.4 reduced the set to 1,565,926 bytes (88,032 bytes, 5.32%) and fragment 1 to 1,392,172 bytes (80,975 bytes, 5.50%). The unchanged 921,600-byte engine limit is still exceeded by 644,326 bytes; the unchanged 900 KiB chunk limit is still exceeded by 470,572 bytes.
+- Exact-SHA ELK run `51925607974` at the starting HEAD reported 1,655,405 aggregate bytes and a 1,472,917-byte fragment 1. The local raw output differs slightly from that CI artifact, but the same unchanged gates fail.
+- Targeted warm-checkout command `./gradlew gwtcMinified -PgwtFragmentCount=9` succeeded in 40 seconds and emitted eight browser fragments. It left fragment 1 at 1,473,147 bytes and the browser-worker-plus-fragment aggregate at 1,653,973 bytes, 15 bytes above the retained six-fragment raw set. The count-nine experiment was not kept.
+- The isolated clean source command `node scripts/build-elk-worker.mjs --verify --keep` remained in GWT compilation for 15 minutes without producing worker output and was stopped. It is incomplete, not a passing clean ELK build.
+
+### Verification
+
+- `npm ci --ignore-scripts --no-audit` exited 0; `npm audit --audit-level=high` exited 0 with zero vulnerabilities after pinning Terser 5.51.4.
+- `cd /home/runner/workspace/qualification-lab/elkjs && npm test` passed all 43 upstream tests. `node cptr/frontend/scripts/elk-worker-parity.mjs /home/runner/workspace/qualification-lab/elkjs/lib /home/runner/workspace/qualification-lab/computer/cptr/frontend/node_modules/elkjs/lib/elk-worker.min.js` passed strict metadata and geometry parity for all 12 algorithms, mixed-hierarchy behavior in both edge formats, and all 32 MrTree cases.
+- The Node compatibility check passed both the default no-split worker and packaged browser-worker URL remapping. The harness avoids calling `terminateWorker()` on the synchronous FakeWorker, which does not implement `terminate()`.
+- From `cptr/frontend`, `node --test scripts/precache.test.mjs tests/mermaid-elk-worker.test.mjs` passed 4/4 and `npm run check` reported zero errors and warnings.
+- `PYTHON=/home/runner/workspace/.pythonlibs/bin/python node tests/mcp_browser_e2e.mjs` passed 27 Chromium 159 authenticated MCP/browser checks: all 12 algorithms, all 7 retained deferred fragments, metadata, missing-fragment and untrusted-URL rejection, auth/scope checks, idempotent ingestion, admin snapshot/stream, MCP UI interaction, backend restart, and credential/session preservation. The tested Terser 5.44.1 output was byte-identical to Terser 5.51.4 output.
+- `npm_config_ignore_scripts=true node scripts/check-production-build.mjs` completed the Vite/adapter production build but exited 1 on the unchanged ELK limits only: fragment 1 was 1,392,172 bytes and aggregate was 1,565,926 bytes. No budget was changed.
+
+### Remaining release blockers and CI
+
+Functionality, metadata, geometry, browser loading, and Node routing passed locally, but the engine still exceeds both unchanged byte budgets. The clean isolated GWT build remains unverified. No new exact-SHA CI has run for these uncommitted changes; the starting-HEAD ELK and Batch F runs remain the earlier failures recorded above. No merge, deployment, or publishing was attempted.

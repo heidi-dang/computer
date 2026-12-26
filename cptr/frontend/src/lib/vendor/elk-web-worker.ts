@@ -5,26 +5,51 @@ export const elkWorkerFragmentAssets = import.meta.glob(
 	'./elk-worker-chunks/elk-worker-fragment-*.min.js',
 	{
 		eager: true,
-		query: '?url',
+		query: '?url&no-inline',
 		import: 'default'
 	}
 ) as Record<string, string>;
+
+function resolveTrustedWorkerUrl(value: string, base: URL, description: string): URL {
+	const resolved = new URL(value, base);
+	if (
+		(resolved.protocol !== 'http:' && resolved.protocol !== 'https:') ||
+		resolved.origin !== base.origin ||
+		resolved.username.length > 0 ||
+		resolved.password.length > 0
+	) {
+		throw new Error(`ELK ${description} must be a same-origin HTTP(S) URL`);
+	}
+	return resolved;
+}
 
 export function createElkWorker(
 	url: string,
 	fragments: Record<string, string> = elkWorkerFragmentAssets
 ): Worker {
-	const workerUrl = new URL(url, import.meta.url);
+	const moduleUrl = new URL(import.meta.url);
+	// Preserve explicit ELK workerUrl overrides; only generated fragments are
+	// constrained to the same-origin Vite asset bundle.
+	const workerUrl = new URL(url, moduleUrl);
+	const fragmentIds = new Set<number>();
 	const orderedFragments = Object.entries(fragments)
 		.map(([path, assetUrl]) => {
 			const match = path.match(/elk-worker-fragment-(\d+)\.min\.js$/);
 			if (!match) throw new Error(`Invalid ELK fragment asset path: ${path}`);
-			return { id: Number(match[1]), assetUrl };
+			const id = Number(match[1]);
+			if (!Number.isSafeInteger(id) || id < 1 || fragmentIds.has(id)) {
+				throw new Error(`Invalid or duplicate ELK fragment id: ${match[1]}`);
+			}
+			fragmentIds.add(id);
+			return {
+				id,
+				url: resolveTrustedWorkerUrl(assetUrl, moduleUrl, `fragment ${id} URL`)
+			};
 		})
 		.sort((left, right) => left.id - right.id);
 
-	for (const { id, assetUrl } of orderedFragments) {
-		workerUrl.searchParams.set(`__gwtFragment${id}`, assetUrl);
+	for (const { id, url: fragmentUrl } of orderedFragments) {
+		workerUrl.searchParams.set(`__gwtFragment${id}`, fragmentUrl.href);
 	}
 
 	return new Worker(workerUrl);
