@@ -43,7 +43,7 @@ jobs:
           chmod +x gradlew
           sed -i 's/jcenter()/mavenCentral()/' build.gradle
           npm install --ignore-scripts
-          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9", "-XdisableClassMetadata" ]/' build.gradle
+          sed -i '/args = .*distMinified/s/ ]/, "-optimize", "9" ]/' build.gradle
           npm run build
           npm test
       - name: Measure and optimize engine
