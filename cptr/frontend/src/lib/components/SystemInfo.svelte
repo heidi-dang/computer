@@ -86,8 +86,8 @@
 		{/if}
 
 		{#if sys.memory_total}
-			{@const memUsed = sys.memory_total - (sys.memory_available ?? 0)}
-			{@const memPct = Math.round((memUsed / sys.memory_total) * 100)}
+			{const memUsed = $derived(sys.memory_total - (sys.memory_available ?? 0))}
+			{const memPct = $derived(Math.round((memUsed / sys.memory_total) * 100))}
 			<div>
 				<div class="flex items-center justify-between mb-1">
 					<span class="text-[0.6875rem] text-gray-500 dark:text-gray-500"
@@ -107,7 +107,7 @@
 		{/if}
 
 		{#if sys.disk_total}
-			{@const diskPct = Math.round(((sys.disk_used ?? 0) / sys.disk_total) * 100)}
+			{const diskPct = $derived(Math.round(((sys.disk_used ?? 0) / sys.disk_total) * 100))}
 			<div>
 				<div class="flex items-center justify-between mb-1">
 					<span class="text-[0.6875rem] text-gray-500 dark:text-gray-500">{$t('system.disk')}</span>
