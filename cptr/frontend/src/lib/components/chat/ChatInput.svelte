@@ -1623,9 +1623,9 @@
 			{/if}
 			<div
 				bind:this={editorEl}
-				class="chat-editor-mount scrollbar-hidden"
-				class:opacity-50={sending}
-				class:pointer-events-none={sending}
+				class={["chat-editor-mount scrollbar-hidden", { "opacity-50": sending, "pointer-events-none": sending }]}
+				
+				
 			></div>
 		</div>
 

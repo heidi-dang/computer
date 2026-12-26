@@ -231,8 +231,8 @@
 	aria-haspopup="menu"
 >
 	<svg
-		class="size-3.5 transition-transform duration-150"
-		class:rotate-45={open}
+		class={["size-3.5 transition-transform duration-150", { "rotate-45": open }]}
+		
 		viewBox="0 0 24 24"
 		fill="none"
 		stroke="currentColor"

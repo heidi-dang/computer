@@ -220,8 +220,8 @@
 								{/if}
 							</div>
 							<button
-								class="app-interactive relative min-h-11 w-14 shrink-0 rounded-full border p-1 disabled:cursor-not-allowed disabled:opacity-50"
-								class:app-interactive-active={guard.enabled}
+								class={["app-interactive relative min-h-11 w-14 shrink-0 rounded-full border p-1 disabled:cursor-not-allowed disabled:opacity-50", { "app-interactive-active": guard.enabled }]}
+								
 								role="switch"
 								aria-checked={guard.enabled}
 								aria-label={`${guard.label}: ${guard.enabled ? 'enabled' : 'disabled'}`}

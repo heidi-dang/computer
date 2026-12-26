@@ -150,10 +150,10 @@
 		</defs>
 
 		<!-- The client-facing metric is adapter-observed request time, never fabricated internet RTT. -->
-		<g
+		<g class={{ "topology-selected": selected('edge', 'client-mcp-connector') }}
 			role="button"
 			tabindex="0"
-			class:topology-selected={selected('edge', 'client-mcp-connector')}
+			
 			aria-label={`${metricName('client-mcp-connector')}: ${edgeValue('client-mcp-connector')}`}
 			onclick={() => choose({ kind: 'edge', id: 'client-mcp-connector' })}
 			onkeydown={(event) => handleKey(event, { kind: 'edge', id: 'client-mcp-connector' })}
@@ -163,10 +163,10 @@
 				<path d={clientPath(node)} class="edge-route-underlay" />
 				<path
 					d={clientPath(node)}
-					class:edge-active={node.active || pulseClientIds.has(node.id)}
-					class:edge-flow={node.active || pulseClientIds.has(node.id)}
-					class:edge-error={errorClientIds.has(node.id)}
-					class="topology-edge"
+					
+					
+					
+					class={["topology-edge", { "edge-active": node.active || pulseClientIds.has(node.id), "edge-flow": node.active || pulseClientIds.has(node.id), "edge-error": errorClientIds.has(node.id) }]}
 				/>
 			{/each}
 			<g class="edge-badge" transform={`translate(${centerX + 92} ${connectorY - 50})`}>
@@ -178,10 +178,10 @@
 			</g>
 		</g>
 
-		<g
+		<g class={{ "topology-selected": selected('edge', 'mcp-connector-cptr-mcp') }}
 			role="button"
 			tabindex="0"
-			class:topology-selected={selected('edge', 'mcp-connector-cptr-mcp')}
+			
 			aria-label={`${metricName('mcp-connector-cptr-mcp')}: ${edgeValue('mcp-connector-cptr-mcp')}`}
 			onclick={() => choose({ kind: 'edge', id: 'mcp-connector-cptr-mcp' })}
 			onkeydown={(event) => handleKey(event, { kind: 'edge', id: 'mcp-connector-cptr-mcp' })}
@@ -199,10 +199,10 @@
 				y1={connectorY + 44}
 				x2={centerX}
 				y2={centerY - 47}
-				class:edge-active={anyActive}
-				class:edge-flow={anyActive}
-				class:edge-error={anyError}
-				class="topology-edge infrastructure-edge"
+				
+				
+				
+				class={["topology-edge infrastructure-edge", { "edge-active": anyActive, "edge-flow": anyActive, "edge-error": anyError }]}
 			/>
 			<g class="edge-badge" transform={`translate(${centerX + 82} ${centerY - 60})`}>
 				<rect x="-60" y="-13" width="120" height="26" rx="13" />
@@ -213,10 +213,10 @@
 			</g>
 		</g>
 
-		<g
+		<g class={{ "topology-selected": selected('edge', 'cptr-mcp-cptr-backend') }}
 			role="button"
 			tabindex="0"
-			class:topology-selected={selected('edge', 'cptr-mcp-cptr-backend')}
+			
 			aria-label={`${metricName('cptr-mcp-cptr-backend')}: ${edgeValue('cptr-mcp-cptr-backend')}`}
 			onclick={() => choose({ kind: 'edge', id: 'cptr-mcp-cptr-backend' })}
 			onkeydown={(event) => handleKey(event, { kind: 'edge', id: 'cptr-mcp-cptr-backend' })}
@@ -234,10 +234,10 @@
 				y1={centerY + 47}
 				x2={centerX}
 				y2={backendY - 40}
-				class:edge-active={anyActive}
-				class:edge-flow={anyActive}
-				class:edge-error={anyError}
-				class="topology-edge infrastructure-edge"
+				
+				
+				
+				class={["topology-edge infrastructure-edge", { "edge-active": anyActive, "edge-flow": anyActive, "edge-error": anyError }]}
 			/>
 			<g class="edge-badge" transform={`translate(${centerX + 82} ${centerY + 60})`}>
 				<rect x="-62" y="-13" width="124" height="26" rx="13" />
