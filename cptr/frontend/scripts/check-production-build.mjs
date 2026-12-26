@@ -69,7 +69,8 @@ try {
 
 	function findRouteEntry(routeSource) {
 		return Object.entries(manifest).find(([source]) => {
-			if (!source.startsWith('.svelte-kit/generated/client-optimized/nodes/')) return false;
+			if (source === routeSource) return true;
+			if (!/^\.svelte-kit\/generated\/client(?:-optimized)?\/nodes\//.test(source)) return false;
 			try {
 				return readFileSync(path.join(cwd, source), 'utf8').includes(routeSource);
 			} catch {
