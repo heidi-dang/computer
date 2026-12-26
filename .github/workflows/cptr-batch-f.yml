@@ -23,6 +23,7 @@ jobs:
           npm pkg set devDependencies.vite=8.2.6 devDependencies.@sveltejs/kit=3.7.0 dependencies.katex=0.19.2 dependencies.mermaid='^12.1.1'
           # Kit 3 requires the cookie API selected by its own dependency range.
           npm pkg delete overrides.cookie
+          npm pkg set 'overrides.@tailwindcss/typography.postcss-selector-parser=6.1.6'
           npm view @sveltejs/kit@3.7.0 dependencies.cookie
           npm view @sveltejs/adapter-auto@latest version peerDependencies --json
           npm view @sveltejs/adapter-static@latest version peerDependencies --json
@@ -42,7 +43,9 @@ jobs:
           npm ci
           npm ls cookie --all
       - name: Audit
-        run: npm audit --audit-level=high
+        run: |
+          npm ls postcss-selector-parser --all
+          npm audit --audit-level=high
       - name: Application checks
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node --test scripts/precache.test.mjs && npm run check && npx --no-install tsc --noEmit -p src/service-worker/tsconfig.json && npm run build:clean && test -s build/index.html
