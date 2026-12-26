@@ -10,7 +10,7 @@
 		type GitPr
 	} from '#lib/apis/git.js';
 	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings.js';
-	import { gitStatusStore, type GitStatus, type GitFile } from '#lib/stores/gitStatus.sveltejs';
+	import { gitStatusStore, type GitStatus, type GitFile } from '#lib/stores/gitStatus.svelte.js';
 
 	import { tooltip } from '#lib/tooltip.js';
 	import { t } from '#lib/i18n/index.js';

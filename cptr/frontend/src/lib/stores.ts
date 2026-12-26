@@ -31,7 +31,7 @@ import { createBrowserSession, deleteBrowserSession, listBrowserSessions } from 
 import { changeLocale, i18next } from '#lib/i18n/index.js';
 import { requestConfirm } from '#lib/stores/confirm.js';
 import { streamingChatTabs } from '#lib/stores/chat.js';
-import { workspaceOsStore } from '#lib/stores/workspace-os.sveltejs';
+import { workspaceOsStore } from '#lib/stores/workspace-os.svelte.js';
 import { keybindings, loadKeybindings } from '#lib/stores/keybindings.js';
 import { defaultPwaPreferences, type PwaPreferences } from '#lib/intents/types.js';
 import { getPathDisplayName, isSupportedWorkspacePath } from '#lib/utils/paths.js';

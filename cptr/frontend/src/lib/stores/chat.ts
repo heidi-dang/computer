@@ -5,7 +5,7 @@ import { goto } from '$app/navigation';
 import { writable, get } from 'svelte/store';
 import { toast } from 'svelte-sonner';
 import { fetchJSON } from '#lib/apis/index.js';
-import { socketStore } from '#lib/stores/socket.sveltejs';
+import { socketStore } from '#lib/stores/socket.svelte.js';
 import { activeHomeTab, activeTab, currentWorkspace } from '#lib/stores.js';
 import { getPathDisplayName, isSupportedWorkspacePath } from '#lib/utils/paths.js';
 import { i18next } from '#lib/i18n/index.js';

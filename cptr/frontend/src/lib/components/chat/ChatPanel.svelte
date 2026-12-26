@@ -34,7 +34,7 @@
 		updateChatStatuses,
 		registerToolApprovalShortcutHandler
 	} from '#lib/stores/chat.js';
-	import { socketStore } from '#lib/stores/socket.sveltejs';
+	import { socketStore } from '#lib/stores/socket.svelte.js';
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { get } from 'svelte/store';
 	import {

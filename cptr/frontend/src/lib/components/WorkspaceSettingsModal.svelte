@@ -37,7 +37,7 @@
 		type WorkspaceRepositorySummary
 	} from '#lib/apis/workspace-os.js';
 	import { currentWorkspace, loadWorkspaceList } from '#lib/stores.js';
-	import { workspaceOsStore } from '#lib/stores/workspace-os.sveltejs';
+	import { workspaceOsStore } from '#lib/stores/workspace-os.svelte.js';
 	import type { WorkspaceOsDomain } from '#lib/stores/workspace-os-state.js';
 
 	type TabId =

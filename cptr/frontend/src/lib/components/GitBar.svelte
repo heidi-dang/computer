@@ -47,7 +47,7 @@
 		type GitPrCapabilities,
 		type GitPrCheck
 	} from '#lib/apis/git.js';
-	import { gitStatusStore } from '#lib/stores/gitStatus.sveltejs';
+	import { gitStatusStore } from '#lib/stores/gitStatus.svelte.js';
 	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings.js';
 	import Icon from './Icon.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';

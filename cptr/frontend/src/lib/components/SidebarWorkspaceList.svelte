@@ -12,8 +12,8 @@
 		currentWorkspace
 	} from '#lib/stores.js';
 	import { chatEnabled, updateChatStatuses } from '#lib/stores/chat.js';
-	import { socketStore } from '#lib/stores/socket.sveltejs';
-	import { workspaceOsStore } from '#lib/stores/workspace-os.sveltejs';
+	import { socketStore } from '#lib/stores/socket.svelte.js';
+	import { workspaceOsStore } from '#lib/stores/workspace-os.svelte.js';
 	import {
 		deleteChat as apiDeleteChat,
 		getChats,

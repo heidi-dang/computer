@@ -15,7 +15,7 @@
 	import { readFile, writeFile } from '#lib/apis/files.js';
 	import { getGitDiff } from '#lib/apis/git.js';
 	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings.js';
-	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.sveltejs';
+	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.svelte.js';
 	import Icon from './Icon.svelte';
 	import SaveDialog from './SaveDialog.svelte';
 	import type RichTextEditorType from './markdown/RichTextEditor.svelte';

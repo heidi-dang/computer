@@ -7,8 +7,8 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { activeWorkspace, setFileBrowserCwd, openFileTab, openPreviewTab } from '#lib/stores.js';
-	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.sveltejs';
-	import { systemEvents } from '#lib/stores/systemEvents.sveltejs';
+	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.svelte.js';
+	import { systemEvents } from '#lib/stores/systemEvents.svelte.js';
 	import { tooltip } from '#lib/tooltip.js';
 	import {
 		listDir,

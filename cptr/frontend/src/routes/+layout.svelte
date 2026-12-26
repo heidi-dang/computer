@@ -35,13 +35,13 @@
 		showUpdateToastPref
 	} from '#lib/stores.js';
 	import { matchKeybinding, executeAction } from '#lib/stores/keybindings.js';
-	import { systemEvents } from '#lib/stores/systemEvents.sveltejs';
-	import { socketStore } from '#lib/stores/socket.sveltejs';
+	import { systemEvents } from '#lib/stores/systemEvents.svelte.js';
+	import { socketStore } from '#lib/stores/socket.svelte.js';
 	import { setSession, clearSession, session } from '#lib/session.js';
 	import { getSession, getConfig } from '#lib/apis/auth.js';
 	import { fetchJSON } from '#lib/apis/index.js';
 	import { getGitConfig } from '#lib/apis/git.js';
-	import { gitStatusStore } from '#lib/stores/gitStatus.sveltejs';
+	import { gitStatusStore } from '#lib/stores/gitStatus.svelte.js';
 	import { t } from '#lib/i18n/index.js';
 	import {
 		refreshChatState,
