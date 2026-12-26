@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HighlighterCore } from 'shiki/core';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		language: string;

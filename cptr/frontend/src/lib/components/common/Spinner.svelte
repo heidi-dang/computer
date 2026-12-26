@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		/** Size in px or Tailwind class like '3.5' or '5'. Defaults to 1rem. */

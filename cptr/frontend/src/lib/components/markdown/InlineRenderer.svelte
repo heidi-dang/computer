@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Token } from 'marked';
 	import InlineRenderer from './InlineRenderer.svelte';
-	import { openFileTab, setFileBrowserCwd, setActiveTab } from '$lib/stores';
-	import { t } from '$lib/i18n';
+	import { openFileTab, setFileBrowserCwd, setActiveTab } from '#lib/stores.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		items: Token[];

@@ -21,7 +21,7 @@
 	import { common, createLowlight } from 'lowlight';
 
 	import EditorToolbar from './EditorToolbar.svelte';
-	import { uploadFiles } from '$lib/apis/files';
+	import { uploadFiles } from '#lib/apis/files.js';
 
 	interface Props {
 		content: string;

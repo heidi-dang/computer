@@ -5,7 +5,7 @@
 		onpagechange: (page: number) => void;
 	}
 	let { page, totalPages, onpagechange }: Props = $props();
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	// Build page numbers with ellipsis for large page counts
 	const pages = $derived.by((): (number | 'ellipsis')[] => {

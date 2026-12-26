@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { chatModels, type ChatModel } from '$lib/stores/chat';
+	import { chatModels, type ChatModel } from '#lib/stores/chat.js';
 	import DropdownMenu from '../DropdownMenu.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		selectedModel: string | null;

@@ -2,8 +2,8 @@
 	import { fromAction } from 'svelte/attachments';
 	import type { Editor } from '@tiptap/core';
 	import Icon from '../Icon.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import { tooltip } from '#lib/tooltip.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		editor: Editor;

@@ -4,10 +4,10 @@
 	 * Shows title, relative time, optional spinner for active chats,
 	 * and an optional context menu button.
 	 */
-	import type { ChatInfo } from '$lib/apis/chat';
-	import { chatStatuses, isChatUnread } from '$lib/stores/chat';
+	import type { ChatInfo } from '#lib/apis/chat.js';
+	import { chatStatuses, isChatUnread } from '#lib/stores/chat.js';
 	import Spinner from './Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		chat: ChatInfo;
