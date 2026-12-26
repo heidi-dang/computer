@@ -32,7 +32,7 @@
 		{/if}
 	</button>
 	{#if expanded}
-		<div class="mt-2" class:pl-5.5={indent}>
+		<div class={['mt-2', { 'pl-5.5': indent }]}>
 			{@render children()}
 		</div>
 	{/if}
