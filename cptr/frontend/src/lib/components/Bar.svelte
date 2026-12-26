@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fromAction } from 'svelte/attachments';
 	import {
 		activeWorkspace,
 		sidebarOpen,
@@ -72,7 +73,7 @@
 			class="flex items-center justify-center w-7 h-7 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-100"
 			onclick={toggleSidebar}
 			aria-label={$t('bar.toggleSidebar')}
-			use:tooltip={$t('bar.sidebar')}
+			{@attach fromAction(tooltip, () => $t('bar.sidebar'))}
 		>
 			<Icon name="sidebar-expand" size={14} />
 		</button>
@@ -101,7 +102,7 @@
 					: 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}"
 				onclick={() => (showSplitMenu = !showSplitMenu)}
 				aria-label={$t('a11y.splitEditor')}
-				use:tooltip={$t('a11y.splitEditor')}
+				{@attach fromAction(tooltip, () => $t('a11y.splitEditor'))}
 			>
 				<Icon
 					name={$activeWorkspace?.splitDirection === 'vertical'
