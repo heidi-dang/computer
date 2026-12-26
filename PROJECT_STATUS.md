@@ -45,3 +45,24 @@ Local commands and results: `TMPDIR=/home/runner/workspace/qualification-lab/tes
 | ELK source build `51902523081` | Compile and all 43 upstream tests passed; all 12 algorithm layouts/metadata and 32 MrTree geometry cases passed. Size check failed: 1,550,945-byte optimized worker exceeds the 921,600-byte cap by 629,345 bytes. |
 
 The ELK run uploaded GWT attribution artifact `17894293288` (2,232,280 bytes; SHA-256 `7df13afaee97cb07a1d5e4b062887e9cfeefc54df1eba52e3390ecbe351da54b`). Its largest initial split packages were `org.eclipse.emf.ecore.impl` 163,544 bytes (10.4%), `com.google.gwt.lang` 101,496 (6.4%), `org.eclipse.elk.alg.layered.intermediate` 101,220 (6.4%), `com.google.common.collect` 69,561 (4.4%), and `org.eclipse.emf.ecore.util` 61,066 (3.9%). A copy is retained in the ignored qualification lab. The report-only update to this status is a separate commit; no application or test source changed after the CI-tested source commit.
+
+## CPTR ELK modularity engineering checkpoint (2026-12-26)
+
+Target branch: `feat/cptr-batch-f-security`; live parent re-fetched as `23b7210a5c8dbd8886cdd144a103daf55d32885c`. The reported 75% is a subjective task-milestone estimate, not release readiness or a CI score. Release readiness remains 60/100 and ELK remains 40/100 while the unchanged byte limits fail.
+
+Implemented a pinned-source GWT split build with deferred layout loading, a top-level browser worker, a separate Node worker, Node built-in worker URL routing, and browser fragment URL mapping. The build scripts apply three source patches in order, verify source SHAs and MrTree source blobs, remove stale generated workers, preserve the generated size report, and keep all size checks fail-closed. No algorithm, metadata, geometry, or size gate was removed.
+
+### Local verification
+
+- In the warm pinned source checkout, `npm run build` exited 0 (Gradle build succeeded in 1m48s); the follow-up `npm run js` exited 0. `npm test` passed all 43 upstream tests.
+- Strict parity passed for all 12 algorithms, algorithm/options/category metadata, all 12 representative layouts, mixed-hierarchy behavior in both edge formats, and 32 MrTree geometry cases. The three patches applied sequentially to pinned elkjs source `4ef2a1def157aab8a5ba6ae0807f888c982f8f7d`.
+- The Chromium 159.0.8154.58 browser test passed twice, 26 authenticated MCP checks per run. Each run verified all 12 algorithms, all 7 deferred fragments, metadata, missing-fragment rejection, auth/scope checks, ingestion idempotency, admin snapshot/stream, page interaction, backend restart, and credential/session preservation.
+- Isolated backend pytest passed 37 tests and 2 subtests. Frontend Node tests passed 4/4; Svelte check reported 0 errors and warnings; service-worker TypeScript check passed; `npm audit --audit-level=high` found 0 vulnerabilities.
+- The production build completed, but `npm_config_ignore_scripts=true node scripts/check-production-build.mjs` exited 1 on unchanged size gates. Browser worker plus fragments total 1,653,958 bytes versus 921,600; fragment 1 is 1,473,147 bytes versus the unchanged 900 KiB frontend chunk limit. The aggregate exceeds the engine limit by 732,358 bytes; fragment 1 exceeds its chunk limit by 551,547 bytes.
+- A cold isolated `node scripts/build-elk-worker.mjs --verify --keep` run was stopped after 10 minutes before completion; it is not a passing verification. No release qualification is claimed.
+
+### Latest CI before this checkpoint
+
+At the re-fetched parent SHA `23b7210a5c8dbd8886cdd144a103daf55d32885c`, Batch F run `51903077960` failed the application checks while its backend-independent job passed. ELK source-build run `51903078056` failed the engine size qualification; size artifact `17894587238` was uploaded. These runs predate the modularity changes. CI for this checkpoint is pending; no merge or deployment was attempted.
+
+The next size investigation should use the retained GWT attribution to inspect why fragment 1 still contains most of the engine, then test one cohesive deferred algorithm/source group at a time. Re-run browser fragment-loading and strict parity after each change. Fragment splitting alone does not reduce aggregate bytes, so do not claim release readiness unless both unchanged size limits and all regression gates pass.

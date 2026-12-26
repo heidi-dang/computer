@@ -12,7 +12,8 @@ const result = spawnSync(npm, ['run', 'build'], {
 	env: process.env
 });
 
-if (result.error) process.stderr.write(`Production build subprocess error: ${result.error.message}\n`);
+if (result.error)
+	process.stderr.write(`Production build subprocess error: ${result.error.message}\n`);
 
 const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
 process.stdout.write(output);
@@ -37,7 +38,9 @@ const bundleViolations = [];
 
 try {
 	if ((result.status ?? 1) !== 0) {
-		throw new Error(`Production build failed with exit status ${String(result.status)}; no complete client bundle to inspect`);
+		throw new Error(
+			`Production build failed with exit status ${String(result.status)}; no complete client bundle to inspect`
+		);
 	}
 	const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 	const seenFiles = new Set();
@@ -70,7 +73,8 @@ try {
 	function findRouteEntry(routeSource) {
 		return Object.entries(manifest).find(([source]) => {
 			if (source === routeSource) return true;
-			if (!/^\.svelte-kit\/generated\/(?:build\/)?client(?:-optimized)?\/nodes\//.test(source)) return false;
+			if (!/^\.svelte-kit\/generated\/(?:build\/)?client(?:-optimized)?\/nodes\//.test(source))
+				return false;
 			try {
 				return readFileSync(path.join(cwd, source), 'utf8').includes(routeSource);
 			} catch {
@@ -116,6 +120,47 @@ try {
 	}
 } catch (error) {
 	bundleViolations.push(`Unable to verify client bundle manifest: ${String(error)}`);
+}
+
+try {
+	const reportPath = path.join(cwd, '.cache', 'elk-worker-size-report.json');
+	const report = JSON.parse(readFileSync(reportPath, 'utf8'));
+	if (!Array.isArray(report.files) || report.files.length < 3) {
+		throw new Error('ELK report does not contain the main worker and multiple fragments');
+	}
+	const aggregateBytes = report.files.reduce((sum, item) => {
+		if (
+			!item ||
+			typeof item.file !== 'string' ||
+			path.basename(item.file) !== item.file ||
+			!/^elk-worker(?:-fragment-\d+)?\.min\.js$/.test(item.file) ||
+			!Number.isSafeInteger(item.outputBytes) ||
+			item.outputBytes < 1
+		) {
+			throw new Error('ELK report contains an invalid worker entry');
+		}
+		const assetPath = path.join(cwd, 'src', 'lib', 'vendor', 'elk-worker-chunks', item.file);
+		if (statSync(assetPath).size !== item.outputBytes) {
+			throw new Error(`${item.file} does not match its recorded output size`);
+		}
+		if (item.outputBytes > maxClientChunkBytes) {
+			bundleViolations.push(
+				`ELK worker asset ${item.file}: ${(item.outputBytes / 1024).toFixed(1)} kB exceeds client chunk limit ${(maxClientChunkBytes / 1024).toFixed(0)} kB`
+			);
+		}
+		return sum + item.outputBytes;
+	}, 0);
+	if (aggregateBytes !== report.finalAggregateBytes) {
+		throw new Error('ELK aggregate does not match the individual worker files');
+	}
+	if (aggregateBytes > 921600) {
+		bundleViolations.push(
+			`ELK aggregate ${(aggregateBytes / 1024).toFixed(1)} kB exceeds the unchanged 900 KiB engine limit ${(921600 / 1024).toFixed(0)} kB`
+		);
+	}
+	console.log(`ELK aggregate: ${aggregateBytes} bytes / 921600 bytes`);
+} catch (error) {
+	bundleViolations.push(`Unable to verify ELK worker sizes: ${String(error)}`);
 }
 
 if (bundleViolations.length) {

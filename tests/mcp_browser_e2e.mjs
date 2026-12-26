@@ -256,7 +256,20 @@ async function connectCdp(webSocketUrl) {
 			else request.resolve(message.result ?? {});
 		} else if (message.method) {
 			if (message.method === 'Runtime.exceptionThrown') {
-				exceptions.push(message.params?.exceptionDetails?.text ?? 'browser runtime exception');
+				const details = message.params?.exceptionDetails ?? {};
+				const exceptionContext = [
+					details.text,
+					details.exception?.description,
+					details.url,
+					...(details.stackTrace?.callFrames ?? []).map((frame) => frame.url)
+				]
+					.filter(Boolean)
+					.join('\n');
+				// The qualification deliberately requests fragment 1 from a
+				// missing URL. Its worker exception is asserted separately.
+				if (!exceptionContext.includes('__missing_elk_fragment_1__')) {
+					exceptions.push(details.text ?? 'browser runtime exception');
+				}
 			}
 			for (const listener of events.get(message.method) ?? []) listener(message.params);
 		}
@@ -319,7 +332,10 @@ async function evaluate(expression) {
 		userGesture: true
 	});
 	if (response.exceptionDetails) {
-		throw new Error(response.exceptionDetails.text ?? 'browser evaluation failed');
+		const detail = response.exceptionDetails;
+		throw new Error(
+			`${detail.text ?? 'browser evaluation failed'}${detail.exception?.description ? `\n${detail.exception.description}` : ''}`
+		);
 	}
 	return response.result?.value;
 }
@@ -342,6 +358,215 @@ async function waitForPageText(text, timeoutMs = 20000) {
 		})`).catch(() => ({ url: 'unavailable', title: '', body: '' }));
 		throw new Error(`${error.message}; page=${JSON.stringify(pageState)}`);
 	}
+}
+
+async function verifyDeferredElkWorker(devOrigin) {
+	await cdp.send('Page.navigate', { url: devOrigin });
+	await waitFor(
+		async () => (await evaluate('location.origin')) === devOrigin,
+		'ELK dev browser origin'
+	);
+	const result = await evaluate(`(async () => {
+		const mod = await import('/src/lib/vendor/elk-web-worker.ts');
+		const algorithmIds = [
+			'org.eclipse.elk.fixed',
+			'org.eclipse.elk.box',
+			'org.eclipse.elk.random',
+			'org.eclipse.elk.layered',
+			'org.eclipse.elk.stress',
+			'org.eclipse.elk.mrtree',
+			'org.eclipse.elk.radial',
+			'org.eclipse.elk.force',
+			'org.eclipse.elk.disco',
+			'org.eclipse.elk.sporeOverlap',
+			'org.eclipse.elk.sporeCompaction',
+			'org.eclipse.elk.rectpacking'
+		];
+		const loadedFragments = [];
+		const workerErrors = [];
+		const elk = new mod.default({
+			workerFactory: (url) => {
+				const worker = mod.createElkWorker(url);
+				worker.addEventListener('message', (event) => {
+					if (Number.isInteger(event.data?.__elkFragmentLoaded)) {
+						loadedFragments.push(event.data.__elkFragmentLoaded);
+					}
+				});
+				worker.addEventListener('error', (event) => {
+					workerErrors.push({
+						message: event.message,
+						filename: event.filename,
+						line: event.lineno,
+						column: event.colno
+					});
+				});
+				return worker;
+			}
+		});
+		await elk.ready;
+		const fragmentsLoadedBeforeLayout = new Set(loadedFragments).size;
+		const layoutResults = [];
+		const algorithmFailures = [];
+		for (const algorithm of algorithmIds) {
+			try {
+				layoutResults.push(await elk.layout({
+					id: 'browser-root',
+					layoutOptions: { 'elk.algorithm': algorithm, 'elk.randomSeed': '1' },
+					children: [
+						{ id: 'browser-a', width: 30, height: 20 },
+						{ id: 'browser-b', width: 40, height: 30 }
+					],
+					edges: [{ id: 'browser-edge', sources: ['browser-a'], targets: ['browser-b'] }]
+				}));
+			} catch (error) {
+				algorithmFailures.push({ algorithm, error: String(error) });
+				break;
+			}
+		}
+		const mixedHierarchyCases = [];
+		for (const primitiveEdgeFormat of [false, true]) {
+			const edge = primitiveEdgeFormat
+				? { id: 'a1:0', source: 'a1', target: 'A' }
+				: { id: 'a1:0', sources: ['a1'], targets: ['A'] };
+			const graph = {
+				id: 'root',
+				children: [
+					{
+						id: 'A',
+						children: [{ id: 'a1' }, { id: 'a2' }, { id: '$generated_A_initial_0' }],
+						edges: [edge]
+					},
+					{ id: '$generated_root_initial_0' }
+				]
+			};
+			const included = await elk.layout(structuredClone(graph), {
+				layoutOptions: {
+					'elk.algorithm': 'org.eclipse.elk.layered',
+					'elk.hierarchyHandling': 'INCLUDE_CHILDREN'
+				}
+			});
+			const sections = included.children[0].edges[0].sections ?? [];
+			let separateFailure = '';
+			try {
+				await elk.layout(structuredClone(graph), {
+					layoutOptions: {
+						'elk.algorithm': 'org.eclipse.elk.layered',
+						'elk.hierarchyHandling': 'SEPARATE_CHILDREN'
+					}
+				});
+			} catch (error) {
+				separateFailure = String(error);
+			}
+			mixedHierarchyCases.push({
+				edgeFormat: primitiveEdgeFormat ? 'primitive' : 'structured',
+				sectionCount: sections.length,
+				hasEndpoints: Boolean(sections[0]?.startPoint && sections[0]?.endPoint),
+				separateFailure
+			});
+		}
+		let algorithms = [];
+		let options = [];
+		let categories = [];
+		let metadataFailure = '';
+		try {
+			algorithms = await elk.knownLayoutAlgorithms();
+			options = await elk.knownLayoutOptions();
+			categories = await elk.knownLayoutCategories();
+		} catch (error) {
+			metadataFailure = String(error);
+		}
+		const loadedFragmentIds = [...new Set(loadedFragments)].sort((a, b) => a - b);
+		elk.terminateWorker();
+
+		const broken = { ...mod.elkWorkerFragmentAssets };
+		const brokenFragmentId = 1;
+		const brokenFragment = Object.keys(broken).find((key) =>
+			key.includes('elk-worker-fragment-' + brokenFragmentId + '.min.js')
+		);
+		if (!brokenFragment) throw new Error('The layered algorithm fragment was not emitted');
+		broken[brokenFragment] = new URL(
+			'/__missing_elk_fragment_' + brokenFragmentId + '__.js',
+			location.href
+		).href;
+		const brokenElk = new mod.default({
+			workerFactory: (url) => mod.createElkWorker(url, broken)
+		});
+		let fragmentFailure = null;
+		try {
+			await brokenElk.ready;
+			await brokenElk.layout({
+				id: 'broken-root',
+				layoutOptions: { 'elk.algorithm': 'org.eclipse.elk.layered' },
+				children: [
+					{ id: 'broken-a', width: 30, height: 20 },
+					{ id: 'broken-b', width: 40, height: 30 }
+				],
+				edges: [{ id: 'broken-edge', sources: ['broken-a'], targets: ['broken-b'] }]
+			});
+		} catch (error) {
+			fragmentFailure = String(error);
+		} finally {
+			brokenElk.terminateWorker();
+		}
+
+		return {
+			algorithmCount: algorithms.length,
+			algorithmIds: algorithms.map((algorithm) => algorithm.id).sort(),
+			layoutCount: layoutResults.length,
+			algorithmFailures,
+			workerErrors,
+			metadataFailure,
+			geometryValid: layoutResults.every((graph) =>
+				graph.children?.length === 2 &&
+				graph.children.every((node) => Number.isFinite(node.x) && Number.isFinite(node.y))
+			),
+			mixedHierarchyCases,
+			fragmentAssetCount: Object.keys(mod.elkWorkerFragmentAssets).length,
+			fragmentsLoadedBeforeLayout,
+			loadedFragmentIds,
+			optionCount: options.length,
+			categoryCount: categories.length,
+			fragmentFailure
+		};
+	})()`);
+	assert(result.algorithmCount === 12, `ELK browser worker registered ${result.algorithmCount} algorithms`);
+	assert(
+		result.algorithmFailures.length === 0,
+		`ELK browser layout failed: ${JSON.stringify(result.algorithmFailures)}; worker errors=${JSON.stringify(result.workerErrors)}`
+	);
+	assert(
+		!result.metadataFailure,
+		`ELK browser metadata failed: ${result.metadataFailure}; worker errors=${JSON.stringify(result.workerErrors)}`
+	);
+	assert(result.layoutCount === 12, `ELK browser worker laid out ${result.layoutCount} algorithms`);
+	assert(result.fragmentAssetCount >= 3, 'ELK browser worker did not map multiple split fragments');
+	assert(result.geometryValid, 'ELK browser worker did not return finite geometry for every algorithm');
+	assert(
+		result.mixedHierarchyCases.length === 2 &&
+			result.mixedHierarchyCases.every(
+				(item) =>
+					item.sectionCount === 1 &&
+					item.hasEndpoints &&
+					item.separateFailure.includes('UnsupportedGraphException')
+			),
+		`ELK browser worker changed mixed-hierarchy semantics: ${JSON.stringify(result.mixedHierarchyCases)}`
+	);
+	assert(
+		result.fragmentsLoadedBeforeLayout === 0,
+		'ELK browser worker loaded deferred fragments before a layout request'
+	);
+	assert(
+		result.loadedFragmentIds.length === result.fragmentAssetCount,
+		`ELK browser worker loaded ${result.loadedFragmentIds.length} of ${result.fragmentAssetCount} deferred fragments`
+	);
+	assert(result.optionCount > 0 && result.categoryCount > 0, 'ELK browser metadata APIs returned empty results');
+	assert(
+		typeof result.fragmentFailure === 'string' && result.fragmentFailure.length > 0,
+		'ELK browser worker did not reject a missing deferred fragment'
+	);
+	console.log(
+		`ELK browser-worker checks passed: ${result.algorithmCount} algorithms, ${result.loadedFragmentIds.length} deferred fragments, metadata APIs, missing-fragment rejection`
+	);
 }
 
 function makeTrafficEvent(suffix, clientLabel = 'Qualification Browser') {
@@ -548,6 +773,19 @@ async function main() {
 	await authenticateBrowser(origin, credentials.sessionToken);
 	await verifyAuthorizationAndTraffic(credentials);
 	await verifyRestartRecovery(origin, credentials);
+	const elkDevPort = await freePort();
+	const elkDevOrigin = `http://127.0.0.1:${elkDevPort}`;
+	start(process.execPath, [
+		frontendVite,
+		'dev',
+		'--host',
+		'127.0.0.1',
+		'--port',
+		String(elkDevPort),
+		'--strictPort'
+	], { cwd: frontendRoot });
+	await waitForHttp(elkDevOrigin);
+	await verifyDeferredElkWorker(elkDevOrigin);
 	assert(
 		cdp.exceptions.length === 0,
 		`browser raised runtime exceptions: ${cdp.exceptions.join('; ')}`

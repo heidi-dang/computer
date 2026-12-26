@@ -3,6 +3,9 @@ FROM --platform=$BUILDPLATFORM node:22-slim@sha256:83f487e0a63425e5b4d146fb5e5be
 
 WORKDIR /build/frontend
 COPY cptr/frontend/package.json cptr/frontend/package-lock.json ./
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends git openjdk-17-jdk-headless && \
+    rm -rf /var/lib/apt/lists/*
 RUN npm ci
 COPY cptr/frontend/ ./
 RUN npm run build:clean

@@ -7,8 +7,11 @@ permissions:
 jobs:
   engine:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: kieler/elkjs
@@ -21,6 +24,12 @@ jobs:
           ref: b00ee8ada86fbb0ee19b107a4f26c81886d9da44
           path: elk
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: eclipse/elk
+          ref: d0303ed4c6b79d23134b6073045ad1e7c55638c8
+          path: elk-mrtree-base
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: zulu
@@ -28,105 +37,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Verify npm provenance
-        working-directory: elkjs
+      - name: Verify exact source pins and npm provenance
         run: |
           set -euo pipefail
-          test "$(node -p "require('./package.json').version")" = 0.12.2
-          test "$(npm view elkjs@0.12.2 gitHead)" = "$(git rev-parse HEAD)"
-          npm view elkjs@0.12.2 dist.integrity
-          git -C ../elk rev-parse HEAD
-      - name: Restore release-compatible MrTree source
-        working-directory: elk
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = b00ee8ada86fbb0ee19b107a4f26c81886d9da44
-          git fetch --no-tags --depth=1 origin d0303ed4c6b79d23134b6073045ad1e7c55638c8
-          base=plugins/org.eclipse.elk.alg.mrtree/src/org/eclipse/elk/alg/mrtree
-          test "$(git hash-object "$base/Tree.melk")" = ccc8441c5114a47d6595a1893f5ef912a4aa1adc
-          test "$(git hash-object "$base/p4route/EdgeRouter.java")" = b8f09527da4911d0281e243ddb6d275453279a9f
-          git restore --source=d0303ed4c6b79d23134b6073045ad1e7c55638c8 -- "$base/Tree.melk" "$base/p4route/EdgeRouter.java"
-          test "$(git hash-object "$base/Tree.melk")" = dbdec759f52e65a7818a8bf587618383569e9744
-          test "$(git hash-object "$base/p4route/EdgeRouter.java")" = 08da886b362bd5db5d78fb08811f4b5c1d146cd2
-          test "$(git diff --name-only | wc -l)" -eq 2
-      - name: Compile all algorithms
-        working-directory: elkjs
-        run: |
-          set -euo pipefail
-          chmod +x gradlew
-          sed -i 's/jcenter()/mavenCentral()/' build.gradle
-          npm install --ignore-scripts
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("build.gradle")
-          source = p.read_text()
-          old = 'args = [ gwtModule, \'-war\', "$buildDir/distMinified" ]'
-          new = old[:-2] + ', "-optimize", "9", "-compileReport", "-extra", "$buildDir/gwt-extra" ]'
-          assert source.count(old) == 1, "unexpected upstream compiler arguments"
-          p.write_text(source.replace(old, new))
-          PY
-          npm run build
-          npm test
-      - name: Measure and optimize engine
-        working-directory: elkjs
-        run: |
-          set -euo pipefail
-          wc -c lib/*.js
-          npm exec --yes --package=terser@5.44.1 -- terser lib/elk-worker.min.js --compress passes=3 --mangle --output lib/elk-worker.optimized.js
-          npm exec --yes --package=terser@5.44.1 -- terser lib/elk-worker.min.js --compress passes=10 --mangle --output lib/elk-worker.extra-passes.js
-          if [ "$(wc -c < lib/elk-worker.extra-passes.js)" -lt "$(wc -c < lib/elk-worker.optimized.js)" ]; then
-            cp lib/elk-worker.extra-passes.js lib/elk-worker.optimized.js
-          fi
-          wc -c lib/elk-worker.min.js lib/elk-worker.optimized.js lib/elk-worker.extra-passes.js
-          mkdir -p "$RUNNER_TEMP/reference"
-          npm pack elkjs@0.12.2 --pack-destination "$RUNNER_TEMP/reference"
-          tar -xzf "$RUNNER_TEMP/reference/elkjs-0.12.2.tgz" -C "$RUNNER_TEMP/reference"
-          node <<'NODE'
-          const assert = require('node:assert/strict');
-          const path = require('node:path');
-          const ELK = require('./lib/elk-api.js');
-          const Worker = require('web-worker');
-          const reference = new ELK({workerFactory: () => new Worker(path.join(process.env.RUNNER_TEMP,'reference/package/lib/elk-worker.min.js'))});
-          const candidate = new ELK({workerFactory: () => new Worker(path.resolve('lib/elk-worker.optimized.js'))});
-          (async () => {
-            try {
-              const algorithms = await reference.knownLayoutAlgorithms();
-              assert.deepEqual(await candidate.knownLayoutAlgorithms(), algorithms);
-              assert.deepEqual(await candidate.knownLayoutOptions(), await reference.knownLayoutOptions());
-              for (const {id} of algorithms) {
-                const graph = {id:'root',layoutOptions:{'elk.algorithm':id,'elk.randomSeed':'1'},children:[{id:'a',width:30,height:20},{id:'b',width:40,height:30}],edges:[{id:'e',sources:['a'],targets:['b']}]};
-                const expected = await reference.layout(structuredClone(graph));
-                assert.deepEqual(await candidate.layout(structuredClone(graph)),expected,id);
-                console.log('Layout parity:',id);
-              }
-              for (const direction of ['DOWN','UP','LEFT','RIGHT']) {
-                for (const length of [0,7,20,100]) {
-                  for (const spacing of [5,50]) {
-                    const graph = {id:'root',layoutOptions:{'elk.algorithm':'mrtree','elk.direction':direction,'elk.randomSeed':'1','elk.spacing.nodeNode':String(spacing),'elk.mrtree.edgeEndTextureLength':String(length),'elk.mrtree.edgeRoutingMode':'AVOID_OVERLAP'},children:[{id:'a',width:30,height:20},{id:'b',width:40,height:30},{id:'c',width:70,height:15},{id:'d',width:20,height:50}],edges:[{id:'ab',sources:['a'],targets:['b']},{id:'ac',sources:['a'],targets:['c']},{id:'bd',sources:['b'],targets:['d']}]};
-                    assert.deepEqual(await candidate.layout(structuredClone(graph)),await reference.layout(structuredClone(graph)),`MrTree ${direction}/${length}/${spacing}`);
-                  }
-                }
-              }
-              console.log('MrTree edge-end geometry parity: 32 cases');
-            } finally { reference.terminateWorker(); candidate.terminateWorker(); }
-          })().catch(error => {console.error(error);process.exitCode=1;});
-          NODE
-          test "$(wc -c < lib/elk-worker.optimized.js)" -lt "$(wc -c < lib/elk-worker.min.js)"
-          test "$(wc -c < lib/elk-worker.optimized.js)" -le 921600
-      - name: Preserve compiler size attribution
+          test "$(git -C elkjs rev-parse HEAD)" = 4ef2a1def157aab8a5ba6ae0807f888c982f8f7d
+          test "$(git -C elk rev-parse HEAD)" = b00ee8ada86fbb0ee19b107a4f26c81886d9da44
+          test "$(node -p "require('./elkjs/package.json').version")" = 0.12.2
+          test "$(npm view elkjs@0.12.2 gitHead)" = "$(git -C elkjs rev-parse HEAD)"
+      - name: Install locked frontend dependencies
+        working-directory: cptr/frontend
+        run: npm ci
+      - name: Build split worker and run regressions
+        working-directory: cptr/frontend
+        env:
+          CPTR_ELKJS_SOURCE: ${{ github.workspace }}/elkjs
+          CPTR_ELK_SOURCE: ${{ github.workspace }}/elk
+          CPTR_ELK_MRTREE_BASE: ${{ github.workspace }}/elk-mrtree-base
+        run: node scripts/build-elk-worker.mjs --verify --keep
+      - name: Preserve compiler attribution and size evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: elk-compiler-size-report
+          name: elk-source-split-qualification
           path: |
-            elkjs/build/gwt-extra/**
-            elkjs/build/distMinified/**/soycReport/**
-            elkjs/build/distMinified/**/soyc/**
-            elkjs/build/**/compile-report/**
-            elkjs/build/**/symbolMaps/**
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: elk-source-engine
-          path: elkjs/lib/elk-worker.optimized.js
+            cptr/frontend/.cache/elk-worker-size-report.json
+            cptr/frontend/.cache/elk-source-build/elkjs/build/gwt-extra/**
+            cptr/frontend/.cache/elk-source-build/elkjs/build/distMinified/elk/**
+            cptr/frontend/.cache/elk-source-build/elkjs/lib/elk-worker*.min.js
+          include-hidden-files: true
           if-no-files-found: error

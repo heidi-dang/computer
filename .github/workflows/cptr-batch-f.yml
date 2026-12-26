@@ -16,6 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
       - uses: actions/upload-artifact@v4
         with:
           name: batch-f-lockfiles
@@ -49,6 +53,7 @@ jobs:
             cptr/frontend/.svelte-kit/output/client/.vite/manifest.json
             cptr/frontend/.svelte-kit/generated
             cptr/frontend/audit-report.json
+            cptr/frontend/.cache/elk-worker-size-report.json
           include-hidden-files: true
           if-no-files-found: error
   backend-independent:

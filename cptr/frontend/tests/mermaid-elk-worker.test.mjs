@@ -11,14 +11,26 @@ test('Mermaid keeps its lazy full-featured renderer and strict SVG security', as
 	assert.match(source, /mermaid\.render\(/);
 });
 
-test('ELK uses the upstream worker API instead of a monolithic client chunk', async () => {
+test('ELK uses the upstream worker API and maps every deferred fragment', async () => {
 	const config = await read('../vite.config.ts');
 	const shim = await read('../src/lib/vendor/elk-web-worker.ts');
 	assert.match(config, /find: \/\^elkjs\\\/lib\\\/elk\\\.bundled\\\.js\$\//);
 	assert.match(config, /elk-web-worker\.ts/);
 	assert.match(shim, /from 'elkjs\/lib\/elk-api\.js'/);
-	assert.match(shim, /from 'elkjs\/lib\/elk-worker\.min\.js\?url'/);
+	assert.match(shim, /new URL\('\.\/elk-worker-chunks\/elk-worker\.min\.js', import\.meta\.url\)/);
 	assert.match(shim, /extends ELK/);
-	assert.match(shim, /super\(\{ \.\.\.options, workerUrl \}\)/);
+	assert.match(shim, /import\.meta\.glob\(/);
+	assert.match(shim, /elk-worker-fragment-\*\.min\.js/);
+	assert.match(shim, /searchParams\.set\(`__gwtFragment\$\{id\}`/);
+	assert.match(shim, /sort\(\(left, right\) => left\.id - right\.id\)/);
+	assert.match(shim, /new Worker\(workerUrl\)/);
+	assert.match(shim, /options\.workerFactory \?\?/);
 	assert.doesNotMatch(shim, /fallback|stub|unavailable/);
+});
+
+test('ELK can exercise a deliberately broken deferred-fragment URL', async () => {
+	const shim = await read('../src/lib/vendor/elk-web-worker.ts');
+	assert.match(shim, /export const elkWorkerFragmentAssets/);
+	assert.match(shim, /fragments: Record<string, string>/);
+	assert.match(shim, /export function createElkWorker/);
 });

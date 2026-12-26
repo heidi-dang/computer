@@ -6,6 +6,9 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+/src/lib/vendor/elk-worker-chunks/*
+!/src/lib/vendor/elk-worker-chunks/.gitkeep
+/.cache/
 
 # OS
 .DS_Store

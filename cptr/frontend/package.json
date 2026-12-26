@@ -8,7 +8,9 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
+		"predev": "node scripts/build-elk-worker.mjs",
 		"dev": "vite dev",
+		"prebuild": "node scripts/build-elk-worker.mjs",
 		"build": "vite build",
 		"build:clean": "node scripts/check-production-build.mjs",
 		"preview": "vite preview",
