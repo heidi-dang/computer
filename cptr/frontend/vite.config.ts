@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
 	plugins: [sveltekit({
 			adapter: adapter({ fallback: 'index.html' }),
+			alias: { '$lib': 'src/lib' },
 			compilerOptions: {
 				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
