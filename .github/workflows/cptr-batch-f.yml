@@ -1,0 +1,37 @@
+name: Batch F dependency qualification
+on:
+  push:
+    branches: [feat/cptr-batch-f-security]
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: cptr/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Resolve patched dependencies
+        run: |
+          node --version
+          npm --version
+          npm pkg set devDependencies.vite=8.2.6
+          npm install --package-lock-only --ignore-scripts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: batch-f-lockfiles
+          path: |
+            cptr/frontend/package.json
+            cptr/frontend/package-lock.json
+          if-no-files-found: error
+      - name: Clean installation
+        run: npm ci
+      - name: Audit
+        run: npm audit --audit-level=high
+      - name: Application checks
+        run: npm run check && npm run build
