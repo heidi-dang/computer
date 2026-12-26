@@ -16,7 +16,7 @@
 	} from '$lib/apis/search';
 	import { getFileMatches, type ContentMatch, type FileMatch } from '$lib/apis/files';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Modal from './Modal.svelte';
 	import Icon from './Icon.svelte';
 	import KeyPill from './KeyPill.svelte';
@@ -60,7 +60,7 @@
 	// When on /scheduled or other non-workspace pages, $currentWorkspace
 	// retains the last workspace but we should search across all.
 	const hasWorkspaceRoute = $derived(
-		Boolean($page.url.searchParams.get('workspaceId') || $page.url.searchParams.get('workspace'))
+		Boolean(page.url.searchParams.get('workspaceId') || page.url.searchParams.get('workspace'))
 	);
 	const effectiveWorkspace = $derived(hasWorkspaceRoute ? $currentWorkspace : null);
 

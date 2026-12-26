@@ -3,7 +3,7 @@
 	import '@xterm/xterm/css/xterm.css';
 
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import ShortcutBar from '$lib/components/ShortcutBar.svelte';

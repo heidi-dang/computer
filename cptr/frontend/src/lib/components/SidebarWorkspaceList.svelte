@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import {
 		workspaceList,
 		stateLoaded,
@@ -79,7 +79,7 @@
 	const WS_CHATS_PAGE_SIZE = 5;
 
 	$effect(() => {
-		const workspaceId = $page.url.searchParams.get(WORKSPACE_CENTER_ID_PARAM)?.trim() || '';
+		const workspaceId = page.url.searchParams.get(WORKSPACE_CENTER_ID_PARAM)?.trim() || '';
 		if (!workspaceId) {
 			workspaceSettingsTarget = null;
 			return;
@@ -88,7 +88,7 @@
 		if (!target) {
 			if ($stateLoaded) {
 				workspaceSettingsTarget = null;
-				const params = clearWorkspaceCenterRoute($page.url.searchParams);
+				const params = clearWorkspaceCenterRoute(page.url.searchParams);
 				void goto(`/?${params.toString()}`, {
 					replaceState: true,
 					noScroll: true,
@@ -97,11 +97,11 @@
 			}
 			return;
 		}
-		const requestedTab = $page.url.searchParams.get(WORKSPACE_CENTER_TAB_PARAM);
+		const requestedTab = page.url.searchParams.get(WORKSPACE_CENTER_TAB_PARAM);
 		const normalizedTab = normalizeWorkspaceCenterTab(requestedTab);
 		workspaceSettingsInitialTab = normalizedTab;
 		if (requestedTab !== normalizedTab) {
-			const params = setWorkspaceCenterRoute($page.url.searchParams, workspaceId, normalizedTab);
+			const params = setWorkspaceCenterRoute(page.url.searchParams, workspaceId, normalizedTab);
 			void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
 		}
 		workspaceSettingsTarget = {
@@ -246,14 +246,14 @@
 		closeWsMenu();
 		if (!target?.workspace_id) return;
 		void ensureWorkspaceSettingsModal();
-		const params = setWorkspaceCenterRoute($page.url.searchParams, target.workspace_id, tab);
+		const params = setWorkspaceCenterRoute(page.url.searchParams, target.workspace_id, tab);
 		void goto(`/?${params.toString()}`);
 	}
 
 	function updateWorkspaceSettingsTab(tab: string) {
 		if (!workspaceSettingsTarget) return;
 		const params = setWorkspaceCenterRoute(
-			$page.url.searchParams,
+			page.url.searchParams,
 			workspaceSettingsTarget.workspace_id,
 			tab
 		);
@@ -262,7 +262,7 @@
 
 	function closeWorkspaceSettings() {
 		workspaceSettingsTarget = null;
-		const params = clearWorkspaceCenterRoute($page.url.searchParams);
+		const params = clearWorkspaceCenterRoute(page.url.searchParams);
 		void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
 	}
 

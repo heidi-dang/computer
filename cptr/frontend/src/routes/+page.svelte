@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import {
 		currentWorkspace,
@@ -430,7 +430,7 @@
 	}
 
 	async function processIntentParams() {
-		const url = new URL($page.url);
+		const url = new URL(page.url);
 		const parsed = urlIntent(url);
 		if (parsed) history.replaceState(history.state, '', clearIntentUrl(url));
 		if (!parsed) return;
@@ -608,7 +608,7 @@
 	}
 
 	$effect(() => {
-		const params = $page.url.searchParams;
+		const params = page.url.searchParams;
 		const resolution = resolveWorkspaceRoute(params, $workspaceList);
 		if (resolution.unresolvedId) {
 			if (!$stateLoaded) return;
@@ -640,12 +640,12 @@
 				if (resolution.workspaceId && loaded.workspace_id !== resolution.workspaceId) {
 					lastLoadedPath = null;
 					clearCurrentWorkspace();
-					const next = clearWorkspaceRoute($page.url.searchParams);
+					const next = clearWorkspaceRoute(page.url.searchParams);
 					await goto(`/?${next.toString()}`, { replaceState: true });
 					return;
 				}
 				if (resolution.source === 'path' && loaded.path !== workspacePath) {
-					const next = new URLSearchParams($page.url.searchParams);
+					const next = new URLSearchParams(page.url.searchParams);
 					next.set('workspace', loaded.path);
 					lastLoadedPath = loaded.path;
 					await goto(`/?${next.toString()}`, { replaceState: true });
@@ -892,7 +892,7 @@
 		addWorkspace(path);
 		// Internal navigation prefers the durable Workspace UUID; unknown paths keep legacy compatibility.
 		const params = setWorkspaceRouteForPath(
-			new URLSearchParams($page.url.searchParams),
+			new URLSearchParams(page.url.searchParams),
 			path,
 			$workspaceList
 		);
