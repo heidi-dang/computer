@@ -8,7 +8,7 @@
 	}
 	let { id, content, onsendnow, onedit, ondelete }: Props = $props();
 
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 </script>
 
 <div class="flex items-center gap-2 px-2 py-1">

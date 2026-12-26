@@ -2,9 +2,9 @@
 	import Modal from '../Modal.svelte';
 	import DropdownMenu from '../DropdownMenu.svelte';
 	import Icon from '../Icon.svelte';
-	import type { ContextUsage } from '$lib/apis/chat';
-	import type { CommandSession } from '$lib/apis/terminal';
-	import { t } from '$lib/i18n';
+	import type { ContextUsage } from '#lib/apis/chat.js';
+	import type { CommandSession } from '#lib/apis/terminal.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		chatId: string | null;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { onDestroy, tick } from 'svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 	import { basicSetup, EditorView } from 'codemirror';
 	import { keymap } from '@codemirror/view';
 	import { Compartment, EditorState } from '@codemirror/state';

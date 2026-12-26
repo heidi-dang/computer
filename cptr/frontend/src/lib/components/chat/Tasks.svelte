@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Icon from '../Icon.svelte';
-	import { t } from '$lib/i18n';
-	import type { ChatTask } from '$lib/apis/chat';
+	import { t } from '#lib/i18n/index.js';
+	import type { ChatTask } from '#lib/apis/chat.js';
 
 	interface Props {
 		tasks: ChatTask[];

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
-	import Icon from '$lib/components/Icon.svelte';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
+	import Icon from '#lib/components/Icon.svelte';
+	import { t } from '#lib/i18n/index.js';
+	import { tooltip } from '#lib/tooltip.js';
 
 	interface SuggestionItem {
 		id: string;

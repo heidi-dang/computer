@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip.js';
 
 	interface Props {
 		createdAt?: number | null;

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { fromAction } from 'svelte/attachments';
 	import { onMount } from 'svelte';
-	import type { ToolApprovalMode } from '$lib/apis/chat';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import type { ToolApprovalMode } from '#lib/apis/chat.js';
+	import { tooltip } from '#lib/tooltip.js';
+	import { t } from '#lib/i18n/index.js';
 	import Icon from '../Icon.svelte';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 

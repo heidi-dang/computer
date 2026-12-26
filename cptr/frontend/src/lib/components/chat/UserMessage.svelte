@@ -2,12 +2,12 @@
 	import { fromAction } from 'svelte/attachments';
 	import { tick } from 'svelte';
 	import Icon from '../Icon.svelte';
-	import MarkdownRenderer from '$lib/components/markdown/MarkdownRenderer.svelte';
+	import MarkdownRenderer from '#lib/components/markdown/MarkdownRenderer.svelte';
 	import MessageTimestamp from './MessageTimestamp.svelte';
-	import { fileIconName } from '$lib/utils/fileIcon';
-	import { openFileTab, setFileBrowserCwd, setActiveTab } from '$lib/stores';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import { fileIconName } from '#lib/utils/fileIcon.js';
+	import { openFileTab, setFileBrowserCwd, setActiveTab } from '#lib/stores.js';
+	import { tooltip } from '#lib/tooltip.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		content: string;
