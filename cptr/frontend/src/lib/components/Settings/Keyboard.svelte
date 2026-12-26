@@ -121,9 +121,9 @@
 
 	<div class="flex flex-col">
 		{#each ACTION_IDS as actionId}
-			{@const chord = $keybindings[actionId]}
-			{@const isRecording = recordingAction === actionId}
-			{@const conflict = getConflict(actionId, chord)}
+			{const chord = $derived($keybindings[actionId])}
+			{const isRecording = $derived(recordingAction === actionId)}
+			{const conflict = $derived(getConflict(actionId, chord))}
 
 			<div class="shortcut-row">
 				<div class="flex-1 min-w-0">
