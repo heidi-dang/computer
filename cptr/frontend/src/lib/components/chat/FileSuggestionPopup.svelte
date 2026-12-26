@@ -56,7 +56,7 @@
 						onselect(i);
 					}}
 					onmouseenter={() => (selectedIndex = i)}
-					{@attach fromAction(tooltip, () => ({ content: item.id, placement: 'top' }))}
+					{@attach fromAction(tooltip, () => ({ content: item.id, placement: 'top' as const }))}
 				>
 					<span class="app-icon-muted flex items-center justify-center w-4 shrink-0">
 						<Icon name={fileIconName(item.label, item.type)} size={14} />

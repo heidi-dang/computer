@@ -1285,7 +1285,7 @@
 					aria-label={`${$t('chat.commandCompact')}: ${$t('chat.commandCompactDesc')}`}
 					{@attach fromAction(tooltip, () => ({
 						content: $t('chat.commandCompactDesc'),
-						placement: 'top'
+						placement: 'top' as const
 					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('compact') ? 'app-interactive-active' : ''} disabled:opacity-50"
@@ -1334,7 +1334,7 @@
 					aria-label={`${$t('chat.commandPlan')}: ${$t('chat.commandPlanDesc')}`}
 					{@attach fromAction(tooltip, () => ({
 						content: $t('chat.commandPlanDesc'),
-						placement: 'top'
+						placement: 'top' as const
 					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('plan') ? 'app-interactive-active' : ''}"
@@ -1375,7 +1375,7 @@
 					aria-label={`${$t('chat.commandFork')}: ${$t('chat.commandForkDesc')}`}
 					{@attach fromAction(tooltip, () => ({
 						content: $t('chat.commandForkDesc'),
-						placement: 'top'
+						placement: 'top' as const
 					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('fork') ? 'app-interactive-active' : ''} disabled:opacity-50"
@@ -1403,7 +1403,7 @@
 					aria-label={`${$t('chat.commandStatus')}: ${$t('chat.commandStatusDesc')}`}
 					{@attach fromAction(tooltip, () => ({
 						content: $t('chat.commandStatusDesc'),
-						placement: 'top'
+						placement: 'top' as const
 					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('status') ? 'app-interactive-active' : ''}"
@@ -1442,7 +1442,7 @@
 					aria-label={`${$t('chat.commandModel')}: ${$t('chat.commandModelDesc')}`}
 					{@attach fromAction(tooltip, () => ({
 						content: $t('chat.commandModelDesc'),
-						placement: 'top'
+						placement: 'top' as const
 					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('model') ? 'app-interactive-active' : ''}"
@@ -1467,7 +1467,7 @@
 					aria-label={`${$t('chat.commandListSkills')}: ${$t('chat.commandListSkillsDesc')}`}
 					{@attach fromAction(tooltip, () => ({
 						content: $t('chat.commandListSkillsDesc'),
-						placement: 'top'
+						placement: 'top' as const
 					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('skills:list') ? 'app-interactive-active' : ''}"
@@ -1492,7 +1492,7 @@
 					aria-label={`${$t('chat.commandCreateSkill')}: ${$t('chat.commandCreateSkillDesc')}`}
 					{@attach fromAction(tooltip, () => ({
 						content: $t('chat.commandCreateSkillDesc'),
-						placement: 'top'
+						placement: 'top' as const
 					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('skills:create') ? 'app-interactive-active' : ''}"
@@ -1521,7 +1521,7 @@
 						aria-label={`${$t('chat.useSkill')}: ${skill.label}`}
 						{@attach fromAction(tooltip, () => ({
 							content: skill.label,
-							placement: 'top'
+							placement: 'top' as const
 						}))}
 						class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 							{selectedSlashSkill(skill.id) ? 'app-interactive-active' : ''}"

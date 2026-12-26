@@ -49,7 +49,7 @@
 						onselect(i);
 					}}
 					onmouseenter={() => (selectedIndex = i)}
-					{@attach fromAction(tooltip, () => ({ content: item.label, placement: 'top' }))}
+					{@attach fromAction(tooltip, () => ({ content: item.label, placement: 'top' as const }))}
 				>
 					<span class="app-icon-muted flex items-center justify-center w-4 shrink-0">
 						<Icon name="spark" size={13} strokeWidth={1.7} />

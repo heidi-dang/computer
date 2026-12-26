@@ -415,7 +415,7 @@
 					>
 						<button
 							class="touch-target flex items-center gap-2.5 min-w-0 flex-1 h-full px-2.5 text-inherit"
-							{@attach fromAction(tooltip, () => item.tooltip ? { content: item.tooltip, placement: 'top' } : null)}
+							{@attach fromAction(tooltip, () => item.tooltip ? { content: item.tooltip, placement: 'top' as const } : null)}
 							onclick={() => {
 								item.onclick();
 								onclose();
