@@ -244,8 +244,7 @@
 			{:else}
 				{#each filteredTasks as task (task.id)}
 					<button
-						class="task-list-item"
-						class:selected={task.id === selectedTaskId}
+						class={['task-list-item', { 'selected': task.id === selectedTaskId }]}
 						onclick={() => void selectTask(task.id)}
 					>
 						<div class="flex items-center justify-between gap-2">
@@ -310,8 +309,7 @@
 					<div class="status-actions">
 						{#each ['OPEN', 'IN_PROGRESS', 'VERIFIED', 'INTEGRATED', 'CLOSED', 'FAILED'] as status}
 							<button
-								class="secondary compact"
-								class:active-status={selectedTask.status === status}
+								class={['secondary compact', { 'active-status': selectedTask.status === status }]}
 								disabled={Boolean(busy) ||
 									selectedTask.status === status ||
 									(status === 'INTEGRATED' &&

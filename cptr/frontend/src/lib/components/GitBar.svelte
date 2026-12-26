@@ -1449,7 +1449,7 @@
 		<!-- Resize handle (top edge, styled like sidebar) -->
 		{#if expanded}
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div class="git-resize-handle" class:active={resizing} onpointerdown={onResizeStart}></div>
+			<div class={['git-resize-handle', { 'active': resizing }]} onpointerdown={onResizeStart}></div>
 		{/if}
 
 		<!-- Collapsed bar (entire bar is clickable to expand) -->
@@ -2560,8 +2560,7 @@
 												</div>
 											{:else if fileDiff.length}
 												<div
-													class="diff-content"
-													class:diff-content-split={$diffDisplayMode === 'split'}
+													class={['diff-content', { 'diff-content-split': $diffDisplayMode === 'split' }]}
 												>
 													{#each fileDiff as df}
 														{#if fileDiff.length > 1}
@@ -2768,8 +2767,7 @@
 													class="overflow-hidden rounded-lg border border-gray-200 font-mono text-[0.6875rem] leading-[1.125rem] dark:border-white/8"
 												>
 													<div
-														class="diff-content"
-														class:diff-content-split={$diffDisplayMode === 'split'}
+														class={['diff-content', { 'diff-content-split': $diffDisplayMode === 'split' }]}
 													>
 														{#each prCreateDiff as df}
 															{#if prCreateDiff.length > 1}
@@ -2816,7 +2814,7 @@
 								>
 							</div>
 							<div class="flex-1 overflow-auto">
-								<div class="diff-content" class:diff-content-split={$diffDisplayMode === 'split'}>
+								<div class={['diff-content', { 'diff-content-split': $diffDisplayMode === 'split' }]}>
 									{#each fileDiff as df}
 										{#if fileDiff.length > 1}
 											<div

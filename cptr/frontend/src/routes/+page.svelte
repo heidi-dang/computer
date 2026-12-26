@@ -1179,7 +1179,7 @@
 			/>
 			<div class="pane-content">
 				{#each homePane.tabs.filter((tab) => tab.type === 'chat') as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== homePane.activeTabId }]}>
 						{#if LazyChatPanel}
 							<LazyChatPanel
 								chatId={tab.path?.startsWith('new-') || tab.path?.startsWith('pending-')
@@ -1197,7 +1197,7 @@
 					</div>
 				{/each}
 				{#each homePane.tabs.filter((tab) => tab.type === 'file' && tab.filePath) as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== homePane.activeTabId }]}>
 						{#if LazyFileEditor}
 							<LazyFileEditor
 								filePath={tab.filePath!}
@@ -1211,7 +1211,7 @@
 					</div>
 				{/each}
 				{#each homePane.tabs.filter((tab) => tab.type === 'terminal' && tab.sessionId) as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== homePane.activeTabId }]}>
 						{#if LazyTerminal}
 							<LazyTerminal sessionId={tab.sessionId!} />
 						{:else}
@@ -1220,7 +1220,7 @@
 					</div>
 				{/each}
 				{#each homePane.tabs.filter((tab) => tab.type === 'browser' && tab.browserSessionId) as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== homePane.activeTabId }]}>
 						{#if LazyBrowserPreview}
 							<LazyBrowserPreview
 								sessionId={tab.browserSessionId!}
@@ -1477,18 +1477,14 @@
 			{#if group}{@render renderHomePane(group)}{/if}
 		{:else}
 			<div
-				class="split-branch"
-				class:split-branch-horizontal={node.direction === 'horizontal'}
-				class:split-branch-vertical={node.direction === 'vertical'}
+				class={['split-branch', { 'split-branch-horizontal': node.direction === 'horizontal', 'split-branch-vertical': node.direction === 'vertical' }]}
 			>
 				<div class="split-branch-child" style={`flex: ${node.ratio} 1 0%;`}>
 					{@render renderHomeLayout(node.first)}
 				</div>
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div
-					class="split-divider"
-					class:split-divider-h={node.direction === 'horizontal'}
-					class:split-divider-v={node.direction === 'vertical'}
+					class={['split-divider', { 'split-divider-h': node.direction === 'horizontal', 'split-divider-v': node.direction === 'vertical' }]}
 					onpointerdown={(event) => handleDividerPointerDown(event, node)}
 					onpointermove={handleDividerPointerMove}
 					onpointerup={handleDividerPointerUp}
@@ -1501,7 +1497,7 @@
 		{/if}
 	{/snippet}
 
-	<div class="split-container" class:is-dragging={resizingSplit !== null} role="presentation">
+	<div class={['split-container', { 'is-dragging': resizingSplit !== null }]} role="presentation">
 		{#if isWideScreen}
 			{@render renderHomeLayout($homeState.layout)}
 		{:else if activeHomeGroup}
@@ -1510,7 +1506,7 @@
 	</div>
 {:else}
 	<!-- Editor groups layout -->
-	<div class="split-container" class:is-dragging={resizingSplit !== null} role="presentation">
+	<div class={['split-container', { 'is-dragging': resizingSplit !== null }]} role="presentation">
 		{#if isWideScreen && layout}
 			{@render renderLayout(layout)}
 		{:else if activeGroup}
@@ -1525,18 +1521,14 @@
 		{#if group}{@render renderPane(group)}{/if}
 	{:else}
 		<div
-			class="split-branch"
-			class:split-branch-horizontal={node.direction === 'horizontal'}
-			class:split-branch-vertical={node.direction === 'vertical'}
+			class={['split-branch', { 'split-branch-horizontal': node.direction === 'horizontal', 'split-branch-vertical': node.direction === 'vertical' }]}
 		>
 			<div class="split-branch-child" style={`flex: ${node.ratio} 1 0%;`}>
 				{@render renderLayout(node.first)}
 			</div>
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
-				class="split-divider"
-				class:split-divider-h={node.direction === 'horizontal'}
-				class:split-divider-v={node.direction === 'vertical'}
+				class={['split-divider', { 'split-divider-h': node.direction === 'horizontal', 'split-divider-v': node.direction === 'vertical' }]}
 				onpointerdown={(event) => handleDividerPointerDown(event, node)}
 				onpointermove={handleDividerPointerMove}
 				onpointerup={handleDividerPointerUp}
@@ -1570,7 +1562,7 @@
 		/>
 		<div class="pane-content">
 			{#each group.tabs.filter((tab) => tab.type === 'files') as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== group.activeTabId }]}>
 					{#if LazyFileBrowser}
 						<LazyFileBrowser />
 					{:else}
@@ -1579,7 +1571,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'file' && tab.filePath) as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== group.activeTabId }]}>
 					{#if LazyFileEditor}
 						<LazyFileEditor
 							filePath={tab.filePath!}
@@ -1593,7 +1585,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'chat') as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== group.activeTabId }]}>
 					{#if LazyChatPanel}
 						<LazyChatPanel
 							workspace={$currentWorkspace!.path}
@@ -1611,7 +1603,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'terminal' && tab.sessionId) as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== group.activeTabId }]}>
 					{#if LazyTerminal}
 						<LazyTerminal sessionId={tab.sessionId!} />
 					{:else}
@@ -1620,7 +1612,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'browser' && tab.browserSessionId) as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', { 'persisted-tab-hidden': tab.id !== group.activeTabId }]}>
 					{#if LazyBrowserPreview}
 						<LazyBrowserPreview
 							sessionId={tab.browserSessionId!}

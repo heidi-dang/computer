@@ -75,8 +75,7 @@
 	<aside class="sidebar" style="--sw: {$sidebarWidth}px;">
 		<!-- Resize handle (md+ only) -->
 		<div
-			class="resize-handle"
-			class:active={isResizing}
+			class={['resize-handle', { 'active': isResizing }]}
 			role="separator"
 			aria-orientation="vertical"
 			onpointerdown={startResize}

@@ -448,8 +448,7 @@
 <div
 	id="workspace-list"
 	bind:this={wsListEl}
-	class="flex-1 overflow-y-auto px-1.5"
-	class:invisible={!workspacesExpanded}
+	class={['flex-1 overflow-y-auto px-1.5', { 'invisible': !workspacesExpanded }]}
 >
 	{#each $workspaceList as ws (ws.path)}
 		{@const isExpanded = expandedWorkspaces.has(ws.path)}

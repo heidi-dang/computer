@@ -375,8 +375,7 @@
 						<div class="version-list">
 							{#each versions[profile.profile_id] as version (version.version_id)}
 								<div
-									class="version-row"
-									class:active={profile.active_version_id === version.version_id}
+									class={['version-row', { 'active': profile.active_version_id === version.version_id }]}
 								>
 									<div class="min-w-0">
 										<div class="flex flex-wrap items-center gap-2">

@@ -249,8 +249,7 @@
 		</g>
 
 		<g
-			class="infrastructure-node connector-node"
-			class:node-selected={selected('node', 'mcp-connector')}
+			class={['infrastructure-node connector-node', { 'node-selected': selected('node', 'mcp-connector') }]}
 			role="button"
 			tabindex="0"
 			aria-label={`${nodeLabel('mcp-connector', 'MCP Connector')} transport node`}
@@ -271,8 +270,7 @@
 		<circle cx={centerX} cy={centerY} r="98" class="center-glow" />
 		{#if anyActive}<circle cx={centerX} cy={centerY} r="59" class="center-ripple" />{/if}
 		<g
-			class="center-node"
-			class:node-selected={selected('node', 'cptr-mcp')}
+			class={['center-node', { 'node-selected': selected('node', 'cptr-mcp') }]}
 			role="button"
 			tabindex="0"
 			aria-label={`${nodeLabel('cptr-mcp', 'CPTR MCP')} server node`}
@@ -289,8 +287,7 @@
 		</g>
 
 		<g
-			class="infrastructure-node backend-node"
-			class:node-selected={selected('node', 'cptr-backend')}
+			class={['infrastructure-node backend-node', { 'node-selected': selected('node', 'cptr-backend') }]}
 			role="button"
 			tabindex="0"
 			aria-label={`${nodeLabel('cptr-backend', 'CPTR Backend')} control API node`}
@@ -323,11 +320,7 @@
 
 		{#each nodes as node (node.id)}
 			<g
-				class="client-node"
-				class:client-connected={node.connected}
-				class:client-active={node.active || pulseClientIds.has(node.id)}
-				class:client-error={errorClientIds.has(node.id)}
-				class:client-selected={selected('client', node.id)}
+				class={['client-node', { 'client-connected': node.connected, 'client-active': node.active || pulseClientIds.has(node.id), 'client-error': errorClientIds.has(node.id), 'client-selected': selected('client', node.id) }]}
 				role="button"
 				tabindex="0"
 				aria-label={clientAriaLabel(node)}

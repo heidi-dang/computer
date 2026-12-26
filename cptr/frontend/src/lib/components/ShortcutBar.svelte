@@ -142,8 +142,7 @@
 {#if visible}
 	<div class="shortcut-bar">
 		<button
-			class="key inline-flex items-center justify-center"
-			class:active={dictating}
+			class={['key inline-flex items-center justify-center', { 'active': dictating }]}
 			aria-label={i18next.t('terminal.dictateInput')}
 			title={i18next.t('terminal.dictateInput')}
 			onmousedown={(e) => e.preventDefault()}
@@ -178,8 +177,7 @@
 		{#each keys as key}
 			{#if key.value === '__ctrl__'}
 				<button
-					class="key"
-					class:active={ctrlHeld}
+					class={['key', { 'active': ctrlHeld }]}
 					onmousedown={(e) => e.preventDefault()}
 					ontouchstart={(e) => {
 						e.preventDefault();

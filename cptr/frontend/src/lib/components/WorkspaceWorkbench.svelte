@@ -183,8 +183,7 @@
 			{:else}
 				{#each sessions as session (session.session_id)}
 					<button
-						class="session-row"
-						class:selected={session.session_id === selectedSessionId}
+						class={['session-row', { 'selected': session.session_id === selectedSessionId }]}
 						aria-pressed={session.session_id === selectedSessionId}
 						onclick={() => void selectSession(session.session_id)}
 					>

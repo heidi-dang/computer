@@ -310,8 +310,7 @@
 		<div class="mt-3">
 			<button
 				type="button"
-				class="nightowl-preset group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all duration-150"
-				class:active={nightOwlActive}
+				class={['nightowl-preset group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all duration-150', { 'active': nightOwlActive }]}
 				onclick={applyNightOwlPreset}
 			>
 				<span class="nightowl-swatch" aria-hidden="true">
