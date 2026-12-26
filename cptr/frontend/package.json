@@ -17,9 +17,9 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --diagnostic-sources \"js,svelte\" --watch"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-auto": "^7.0.1",
-		"@sveltejs/adapter-static": "^3.0.10",
-		"@sveltejs/kit": "^2.57.0",
+		"@sveltejs/adapter-auto": "^10.0.0",
+		"@sveltejs/adapter-static": "^4.0.2",
+		"@sveltejs/kit": "3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.0.0",
 		"@types/node": "^26.4.1",
 		"@types/sortablejs": "^1.15.9",
@@ -29,7 +29,7 @@
 		"svelte": "^5.55.2",
 		"svelte-check": "^4.4.6",
 		"typescript": "^6.0.2",
-		"vite": "^8.0.7"
+		"vite": "8.2.6"
 	},
 	"dependencies": {
 		"@codemirror/lang-cpp": "^6.0.3",
@@ -81,11 +81,11 @@
 		"i18next-browser-languagedetector": "^8.2.1",
 		"iconoir": "^7.11.0",
 		"jszip": "^3.10.1",
-		"katex": "^0.17.0",
+		"katex": "0.19.2",
 		"lowlight": "^3.3.0",
 		"mammoth": "^1.12.0",
 		"marked": "^17.0.6",
-		"mermaid": "^11.15.0",
+		"mermaid": "^12.1.1",
 		"panzoom": "^9.4.3",
 		"pdfjs-dist": "^6.3.289",
 		"shiki": "^4.2.0",
@@ -98,6 +98,8 @@
 		"xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
 	},
 	"overrides": {
-		"cookie": "0.7.2"
+		"@tailwindcss/typography": {
+			"postcss-selector-parser": "6.1.6"
+		}
 	}
 }
