@@ -8,7 +8,7 @@
 		renameWorkbenchSession,
 		type WorkbenchSessionEventView,
 		type WorkbenchSessionView
-	} from '$lib/apis/workbench';
+	} from '#lib/apis/workbench.js';
 
 	interface Props {
 		workspaceId: string;

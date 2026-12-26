@@ -7,8 +7,8 @@
 		updateMemory,
 		type MemorySnippet,
 		type MemoryState
-	} from '$lib/apis/memory';
-	import { getWorkspaceContext, type WorkspaceContextView } from '$lib/apis/workspace-os';
+	} from '#lib/apis/memory.js';
+	import { getWorkspaceContext, type WorkspaceContextView } from '#lib/apis/workspace-os.js';
 
 	interface Props {
 		workspaceId: string;

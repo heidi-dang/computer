@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import Modal from '$lib/components/Modal.svelte';
-	import WorkspaceActivity from '$lib/components/WorkspaceActivity.svelte';
-	import WorkspaceAdminPrivilege from '$lib/components/WorkspaceAdminPrivilege.svelte';
-	import WorkspaceCheckpoints from '$lib/components/WorkspaceCheckpoints.svelte';
-	import WorkspaceContextMemory from '$lib/components/WorkspaceContextMemory.svelte';
-	import WorkspaceEnvironment from '$lib/components/WorkspaceEnvironment.svelte';
-	import WorkspaceGroups from '$lib/components/WorkspaceGroups.svelte';
-	import WorkspaceHealth from '$lib/components/WorkspaceHealth.svelte';
-	import WorkspaceInstructions from '$lib/components/WorkspaceInstructions.svelte';
-	import WorkspaceOverview from '$lib/components/WorkspaceOverview.svelte';
-	import WorkspaceRepositoryTopology from '$lib/components/WorkspaceRepositoryTopology.svelte';
-	import WorkspaceTasks from '$lib/components/WorkspaceTasks.svelte';
-	import WorkspaceWorkbench from '$lib/components/WorkspaceWorkbench.svelte';
+	import Modal from '#lib/components/Modal.svelte';
+	import WorkspaceActivity from '#lib/components/WorkspaceActivity.svelte';
+	import WorkspaceAdminPrivilege from '#lib/components/WorkspaceAdminPrivilege.svelte';
+	import WorkspaceCheckpoints from '#lib/components/WorkspaceCheckpoints.svelte';
+	import WorkspaceContextMemory from '#lib/components/WorkspaceContextMemory.svelte';
+	import WorkspaceEnvironment from '#lib/components/WorkspaceEnvironment.svelte';
+	import WorkspaceGroups from '#lib/components/WorkspaceGroups.svelte';
+	import WorkspaceHealth from '#lib/components/WorkspaceHealth.svelte';
+	import WorkspaceInstructions from '#lib/components/WorkspaceInstructions.svelte';
+	import WorkspaceOverview from '#lib/components/WorkspaceOverview.svelte';
+	import WorkspaceRepositoryTopology from '#lib/components/WorkspaceRepositoryTopology.svelte';
+	import WorkspaceTasks from '#lib/components/WorkspaceTasks.svelte';
+	import WorkspaceWorkbench from '#lib/components/WorkspaceWorkbench.svelte';
 	import {
 		addWorkspaceRepository,
 		getRepositoryCatalog,
@@ -35,10 +35,10 @@
 		type WorkspaceInstruction,
 		type WorkspaceProjection,
 		type WorkspaceRepositorySummary
-	} from '$lib/apis/workspace-os';
-	import { currentWorkspace, loadWorkspaceList } from '$lib/stores';
-	import { workspaceOsStore } from '$lib/stores/workspace-os.svelte';
-	import type { WorkspaceOsDomain } from '$lib/stores/workspace-os-state';
+	} from '#lib/apis/workspace-os.js';
+	import { currentWorkspace, loadWorkspaceList } from '#lib/stores.js';
+	import { workspaceOsStore } from '#lib/stores/workspace-os.sveltejs';
+	import type { WorkspaceOsDomain } from '#lib/stores/workspace-os-state.js';
 
 	type TabId =
 		| 'overview'

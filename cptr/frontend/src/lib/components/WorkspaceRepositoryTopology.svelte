@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WorkspaceRepositorySummary } from '$lib/apis/workspace-os';
+	import type { WorkspaceRepositorySummary } from '#lib/apis/workspace-os.js';
 
 	interface Props {
 		workspaceName: string;

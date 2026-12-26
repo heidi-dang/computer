@@ -8,7 +8,7 @@
 		setWorkspaceEnvironmentTarget,
 		type EnvironmentProfileView,
 		type EnvironmentVersionView
-	} from '$lib/apis/workspace-os';
+	} from '#lib/apis/workspace-os.js';
 
 	interface Props {
 		workspaceId: string;

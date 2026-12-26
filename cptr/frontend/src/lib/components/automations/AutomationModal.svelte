@@ -8,13 +8,13 @@
 	import DropdownMenu from '../DropdownMenu.svelte';
 	import ModelSelector from '../common/ModelSelector.svelte';
 	import ScheduleDropdown from './ScheduleDropdown.svelte';
-	import { workspaceList } from '$lib/stores';
-	import { defaultModel } from '$lib/stores/chat';
-	import { getPathDisplayName } from '$lib/utils/paths';
-	import type { AutomationData, AutomationForm } from '$lib/apis/automations';
-	import { createAutomation, updateAutomation } from '$lib/apis/automations';
+	import { workspaceList } from '#lib/stores.js';
+	import { defaultModel } from '#lib/stores/chat.js';
+	import { getPathDisplayName } from '#lib/utils/paths.js';
+	import type { AutomationData, AutomationForm } from '#lib/apis/automations.js';
+	import { createAutomation, updateAutomation } from '#lib/apis/automations.js';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		automation?: AutomationData | null;

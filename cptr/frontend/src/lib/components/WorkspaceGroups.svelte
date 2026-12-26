@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { getWorkspaceList, type WorkspaceListItem } from '$lib/apis/state';
+	import { getWorkspaceList, type WorkspaceListItem } from '#lib/apis/state.js';
 	import {
 		addWorkspaceGroupMember,
 		createWorkspaceGroup,
@@ -13,8 +13,8 @@
 		updateWorkspaceGroupMember,
 		type WorkspaceGroup,
 		type WorkspaceGroupMember
-	} from '$lib/apis/workspace-os';
-	import { requestConfirm } from '$lib/stores/confirm';
+	} from '#lib/apis/workspace-os.js';
+	import { requestConfirm } from '#lib/stores/confirm.js';
 
 	interface Props {
 		workspaceId: string;

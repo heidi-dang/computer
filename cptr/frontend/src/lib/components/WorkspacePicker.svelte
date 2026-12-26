@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Modal from './Modal.svelte';
-	import type { LaunchIntent, ShareBehavior } from '$lib/intents/types';
-	import { t } from '$lib/i18n';
+	import type { LaunchIntent, ShareBehavior } from '#lib/intents/types.js';
+	import { t } from '#lib/i18n/index.js';
 
 	interface Props {
 		intent: LaunchIntent;

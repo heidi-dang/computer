@@ -6,7 +6,7 @@
 		saveWorkspaceInstructions,
 		type WorkspaceInstruction,
 		type WorkspaceInstructionPreview
-	} from '$lib/apis/workspace-os';
+	} from '#lib/apis/workspace-os.js';
 
 	interface Props {
 		workspaceId: string;
