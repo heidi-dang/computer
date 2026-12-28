@@ -65,6 +65,27 @@ def _managed_browser_startup_timeout_seconds() -> float:
     return min(60.0, max(5.0, value))
 
 
+def _managed_profile_temp_dir(chrome_path: str) -> str | None:
+    """Return a snap-accessible temp parent for browser profiles when needed.
+
+    Snap-confined Chromium cannot create ``SingletonLock`` under ``/dev/shm``
+    because its AppArmor profile denies writes there. If the host temp dir is
+    ``/dev/shm`` or a descendant, keep profiles under ``/tmp`` instead of changing confinement.
+    """
+    if not chrome_path.startswith("/snap/"):
+        return None
+    try:
+        temp_dir = Path(tempfile.gettempdir()).resolve(strict=False)
+    except OSError:
+        return None
+    if not temp_dir.is_relative_to(Path("/dev/shm")):
+        return None
+    fallback = Path("/tmp")
+    if fallback.is_dir() and os.access(fallback, os.W_OK | os.X_OK):
+        return str(fallback)
+    return None
+
+
 def _configured_browser_executable() -> str | None:
     """Return the operator-configured browser executable, failing closed on drift."""
     raw = os.environ.get("CPTR_BROWSER_EXECUTABLE", "").strip()
@@ -168,7 +189,10 @@ async def ensure_browser(port: int = 9222) -> str:
         )
 
     # 3. Launch headless with debug port
-    _user_data_dir = tempfile.mkdtemp(prefix="cptr-browser-")
+    _user_data_dir = tempfile.mkdtemp(
+        prefix="cptr-browser-",
+        dir=_managed_profile_temp_dir(chrome_path),
+    )
 
     args = [
         chrome_path,
@@ -181,10 +205,8 @@ async def ensure_browser(port: int = 9222) -> str:
         "--disable-translate",
         "--disable-extensions",
         f"--user-data-dir={_user_data_dir}",
+        "about:blank",
     ]
-    if Path("/.dockerenv").exists():
-        args.append("--no-sandbox")
-    args.append("about:blank")
 
     logger.info("Launching Chrome: %s", " ".join(args[:3]))
 
@@ -251,7 +273,10 @@ async def ensure_managed_browser() -> str:
             sock.bind(("127.0.0.1", 0))
             port = int(sock.getsockname()[1])
         base_url = f"http://127.0.0.1:{port}"
-        _managed_user_data_dir = tempfile.mkdtemp(prefix="cptr-managed-browser-")
+        _managed_user_data_dir = tempfile.mkdtemp(
+            prefix="cptr-managed-browser-",
+            dir=_managed_profile_temp_dir(chrome_path),
+        )
         args = [
             chrome_path,
             f"--remote-debugging-port={port}",
@@ -266,8 +291,6 @@ async def ensure_managed_browser() -> str:
             f"--user-data-dir={_managed_user_data_dir}",
             "about:blank",
         ]
-        if Path("/.dockerenv").exists():
-            args.insert(-1, "--no-sandbox")
 
         _managed_process = await asyncio.create_subprocess_exec(
             *args,
