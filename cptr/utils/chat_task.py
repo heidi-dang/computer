@@ -588,6 +588,21 @@ def schedule_control_interrupt_after_setup(
     )
 
 
+async def shutdown_control_readiness_watchers(timeout: float = 5.0) -> None:
+    """Quiesce owned readiness watchers before the database pool is closed."""
+    tasks = tuple(task for task in _control_readiness_watchers.values() if not task.done())
+    if not tasks:
+        return
+    for task in tasks:
+        task.cancel()
+    done, pending = await asyncio.wait(tasks, timeout=max(0.1, timeout))
+    for task in done:
+        if not task.cancelled():
+            task.result()
+    if pending:
+        raise RuntimeError("Control readiness watchers did not stop before shutdown")
+
+
 def get_active_chat_ids() -> set[str]:
     """Return the set of chat_ids that currently have a running task."""
     return {cid for mid, cid in _task_chat.items() if mid in _tasks and not _tasks[mid].done()}

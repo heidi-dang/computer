@@ -96,6 +96,23 @@ def get_session_factory() -> async_sessionmaker[AsyncSession]:
     return _async_session
 
 
+async def close_db() -> None:
+    """Dispose application-owned async connections before the event loop closes.
+
+    The application lifespan has already quiesced request/background workers.
+    Reset the session factory so a later startup creates a fresh pool.
+    """
+    global _engine, _async_session
+    engine = _engine
+    if engine is None:
+        _async_session = None
+        return
+    await engine.dispose()
+    if _engine is engine:
+        _engine = None
+        _async_session = None
+
+
 async def get_db() -> AsyncSession:
     """Get an async DB session. Use as: async with await get_db() as db:"""
     factory = get_session_factory()
