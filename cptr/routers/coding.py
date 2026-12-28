@@ -277,7 +277,7 @@ class FdxIntelligenceRequest(WorkerTargetRequest):
     pattern: str | None = Field(default=None, max_length=10_000)
     symbol: str | None = Field(default=None, max_length=2_000)
     target: str | None = Field(default=None, max_length=2_000)
-    mode: Literal["auto", "raw", "prototype", "deep"] = "auto"
+    mode: Literal["auto", "raw", "prototype", "deep", "compact"] = "auto"
     kind: str | None = Field(default=None, max_length=120)
     direction: Literal["in", "out", "both"] = "both"
     depth: int | None = Field(default=None, ge=1, le=20)
@@ -285,6 +285,7 @@ class FdxIntelligenceRequest(WorkerTargetRequest):
     head: str | None = Field(default=None, max_length=300)
     limit: int | None = Field(default=None, ge=1, le=20_000)
     offset: int | None = Field(default=None, ge=1, le=10_000_000)
+    snapshot: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     max_matches: int = Field(default=50, ge=1, le=1_000)
     max_files: int = Field(default=20, ge=1, le=100)
     limit_per_file: int | None = Field(default=None, ge=1, le=20_000)
