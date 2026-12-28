@@ -277,6 +277,7 @@ class DurableCommandIdempotencyTests(unittest.IsolatedAsyncioTestCase):
             )
             with (
                 patch("cptr.routers.coding.get_db", new=AsyncMock(side_effect=self._db)),
+                patch("cptr.services.guard_controls.get_db", new=AsyncMock(side_effect=self._db)),
                 patch("cptr.routers.coding._user", new=AsyncMock(return_value="user-1")),
                 patch("cptr.routers.coding._workspace", new=AsyncMock(return_value=workspace)),
                 patch(
