@@ -3,7 +3,7 @@ import type {
 	McpActivityPhase,
 	McpActivitySnapshot,
 	McpContentItem
-} from '$lib/apis/mcp';
+} from '#lib/apis/mcp';
 
 export type McpActivitySource = 'plugin' | 'console';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { getWorkspaceList, type WorkspaceListItem } from '$lib/apis/state';
+	import { getWorkspaceList, type WorkspaceListItem } from '#lib/apis/state';
 	import {
 		addWorkspaceGroupMember,
 		createWorkspaceGroup,
@@ -13,8 +13,8 @@
 		updateWorkspaceGroupMember,
 		type WorkspaceGroup,
 		type WorkspaceGroupMember
-	} from '$lib/apis/workspace-os';
-	import { requestConfirm } from '$lib/stores/confirm';
+	} from '#lib/apis/workspace-os';
+	import { requestConfirm } from '#lib/stores/confirm';
 
 	interface Props {
 		workspaceId: string;
@@ -402,7 +402,7 @@
 
 						<div class="member-list">
 							{#each [...group.members].sort((a, b) => a.sort_order - b.sort_order) as member, index (member.id)}
-								<div class="member-row" class:disabled={!member.enabled}>
+								<div class={['member-row', !member.enabled && 'disabled']}>
 									<div class="member-identity">
 										<div class="flex flex-wrap items-center gap-2">
 											<strong>{member.workspace?.name ?? member.workspace_id}</strong>

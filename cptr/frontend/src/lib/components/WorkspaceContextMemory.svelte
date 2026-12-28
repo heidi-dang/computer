@@ -7,8 +7,8 @@
 		updateMemory,
 		type MemorySnippet,
 		type MemoryState
-	} from '$lib/apis/memory';
-	import { getWorkspaceContext, type WorkspaceContextView } from '$lib/apis/workspace-os';
+	} from '#lib/apis/memory';
+	import { getWorkspaceContext, type WorkspaceContextView } from '#lib/apis/workspace-os';
 
 	interface Props {
 		workspaceId: string;
@@ -207,8 +207,7 @@
 			<textarea
 				class="memory-editor"
 				placeholder="Add a durable Workspace-specific fact, convention or procedure…"
-				bind:value={memoryDraft}
-			></textarea>
+				bind:value={memoryDraft}></textarea>
 			<div class="compose-footer">
 				<span>{memoryDraft.trim().length} characters</span>
 				<button

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import Modal from '../Modal.svelte';
-	import { createConnection } from '$lib/apis/admin';
-	import { ApiError } from '$lib/apis';
-	import { refreshChatState } from '$lib/stores/chat';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { createConnection } from '#lib/apis/admin';
+	import { ApiError } from '#lib/apis';
+	import { refreshChatState } from '#lib/stores/chat';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		onclose: () => void;
@@ -84,9 +84,12 @@
 
 		<div class="flex gap-3">
 			<div class="flex-1">
-				<label for="create-connection-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-					>{$t('connections.name')}</label
+				<label
+					for="create-connection-name"
+					class="text-[0.625rem] text-gray-400 dark:text-gray-600"
 				>
+					{$t('connections.name')}
+				</label>
 				<input
 					id="create-connection-name"
 					bind:this={nameInput}
@@ -151,8 +154,9 @@
 		<label
 			for="create-connection-base-url"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.baseUrl')}</label
 		>
+			{$t('connections.baseUrl')}
+		</label>
 		<input
 			id="create-connection-base-url"
 			type="text"
@@ -173,8 +177,9 @@
 		<label
 			for="create-connection-api-key"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.apiKey')}</label
 		>
+			{$t('connections.apiKey')}
+		</label>
 		<input
 			id="create-connection-api-key"
 			type="password"
@@ -187,8 +192,9 @@
 		<label
 			for="create-connection-prefix-id"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.prefixId')}</label
 		>
+			{$t('connections.prefixId')}
+		</label>
 		<input
 			id="create-connection-prefix-id"
 			type="text"
@@ -202,8 +208,9 @@
 		<label
 			for="create-connection-models"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.models')}</label
 		>
+			{$t('connections.models')}
+		</label>
 		<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 			{$t('connections.modelsHint')}
 		</p>

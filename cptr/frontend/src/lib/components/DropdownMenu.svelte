@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onMount, tick, type Snippet } from 'svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip';
 	import Icon from './Icon.svelte';
 	import KeyPill from './KeyPill.svelte';
 
@@ -352,7 +354,7 @@
 <button
 	type="button"
 	tabindex="-1"
-	use:portal={!inlineAbove}
+	{@attach cptrFromAction(portal, () => !inlineAbove)}
 	class="fixed inset-0 z-[1000] cursor-default border-0 bg-transparent p-0"
 	onclick={onclose}
 	aria-label="Close menu"
@@ -363,7 +365,7 @@
 ></button>
 
 <div
-	use:portal={!inlineAbove}
+	{@attach cptrFromAction(portal, () => !inlineAbove)}
 	bind:this={menuEl}
 	class="dropdown-surface {inlineAbove
 		? `absolute bottom-full mb-1 ${align === 'end' ? 'right-0' : 'left-0'}`
@@ -414,7 +416,9 @@
 					>
 						<button
 							class="touch-target flex items-center gap-2.5 min-w-0 flex-1 h-full px-2.5 text-inherit"
-							use:tooltip={item.tooltip ? { content: item.tooltip, placement: 'top' } : null}
+							{@attach cptrFromAction(tooltip, () =>
+								item.tooltip ? { content: item.tooltip, placement: 'top' as const } : null
+							)}
 							onclick={() => {
 								item.onclick();
 								onclose();
@@ -428,8 +432,10 @@
 							<span
 								class="flex-1 text-left {item.wrapLabel
 									? 'whitespace-normal break-words leading-snug py-1 text-sm sm:text-xs'
-									: 'truncate'}">{item.label}</span
+									: 'truncate'}"
 							>
+								{item.label}
+							</span>
 							{#if item.shortcut}
 								<KeyPill text={item.shortcut} class="ml-auto shrink-0" />
 							{/if}

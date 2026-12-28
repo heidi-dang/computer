@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import type { Editor } from '@tiptap/core';
 	import Icon from '../Icon.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import { tooltip } from '#lib/tooltip';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		editor: Editor;
@@ -73,117 +75,133 @@
 	<div class="toolbar-scroll">
 		<!-- Text formatting -->
 		<button
-			class="tb-btn"
-			class:active={active.bold}
+			class={['tb-btn', active.bold && 'active']}
 			onclick={() => editor.chain().focus().toggleBold().run()}
-			use:tooltip={$t('markdown.boldShortcut')}><strong>B</strong></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.boldShortcut'))}
 		>
+			<strong>B</strong>
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.italic}
+			class={['tb-btn', active.italic && 'active']}
 			onclick={() => editor.chain().focus().toggleItalic().run()}
-			use:tooltip={$t('markdown.italicShortcut')}><em>I</em></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.italicShortcut'))}
 		>
+			<em>I</em>
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.underline}
+			class={['tb-btn', active.underline && 'active']}
 			onclick={() => editor.chain().focus().toggleUnderline().run()}
-			use:tooltip={$t('markdown.underlineShortcut')}><u>U</u></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.underlineShortcut'))}
 		>
+			<u>U</u>
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.strike}
+			class={['tb-btn', active.strike && 'active']}
 			onclick={() => editor.chain().focus().toggleStrike().run()}
-			use:tooltip={$t('markdown.strikethrough')}><s>S</s></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.strikethrough'))}
 		>
+			<s>S</s>
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.code}
+			class={['tb-btn', active.code && 'active']}
 			onclick={() => editor.chain().focus().toggleCode().run()}
-			use:tooltip={$t('markdown.inlineCode')}><Icon name="code" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.inlineCode'))}
 		>
+			<Icon name="code" size={12} />
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.highlight}
+			class={['tb-btn', active.highlight && 'active']}
 			onclick={() => editor.chain().focus().toggleHighlight().run()}
-			use:tooltip={$t('markdown.highlight')}><span class="highlight-icon">H</span></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.highlight'))}
 		>
+			<span class="highlight-icon">H</span>
+		</button>
 
 		<span class="tb-divider"></span>
 
 		<!-- Headings -->
 		<button
-			class="tb-btn heading-btn"
-			class:active={active.h1}
+			class={['tb-btn heading-btn', active.h1 && 'active']}
 			onclick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-			use:tooltip={$t('markdown.heading1')}>H1</button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.heading1'))}
 		>
+			H1
+		</button>
 
 		<button
-			class="tb-btn heading-btn"
-			class:active={active.h2}
+			class={['tb-btn heading-btn', active.h2 && 'active']}
 			onclick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-			use:tooltip={$t('markdown.heading2')}>H2</button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.heading2'))}
 		>
+			H2
+		</button>
 
 		<button
-			class="tb-btn heading-btn"
-			class:active={active.h3}
+			class={['tb-btn heading-btn', active.h3 && 'active']}
 			onclick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-			use:tooltip={$t('markdown.heading3')}>H3</button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.heading3'))}
 		>
+			H3
+		</button>
 
 		<span class="tb-divider"></span>
 
 		<!-- Lists -->
 		<button
-			class="tb-btn"
-			class:active={active.bulletList}
+			class={['tb-btn', active.bulletList && 'active']}
 			onclick={() => editor.chain().focus().toggleBulletList().run()}
-			use:tooltip={$t('markdown.bulletList')}><Icon name="list" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.bulletList'))}
 		>
+			<Icon name="list" size={12} />
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.orderedList}
+			class={['tb-btn', active.orderedList && 'active']}
 			onclick={() => editor.chain().focus().toggleOrderedList().run()}
-			use:tooltip={$t('markdown.numberedList')}><Icon name="list-ordered" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.numberedList'))}
 		>
+			<Icon name="list-ordered" size={12} />
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.taskList}
+			class={['tb-btn', active.taskList && 'active']}
 			onclick={() => editor.chain().focus().toggleTaskList().run()}
-			use:tooltip={$t('markdown.taskList')}><Icon name="check-square" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.taskList'))}
 		>
+			<Icon name="check-square" size={12} />
+		</button>
 
 		<span class="tb-divider"></span>
 
 		<!-- Block elements -->
 		<button
-			class="tb-btn"
-			class:active={active.blockquote}
+			class={['tb-btn', active.blockquote && 'active']}
 			onclick={() => editor.chain().focus().toggleBlockquote().run()}
-			use:tooltip={$t('markdown.quote')}><Icon name="quote" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.quote'))}
 		>
+			<Icon name="quote" size={12} />
+		</button>
 
 		<button
-			class="tb-btn"
-			class:active={active.codeBlock}
+			class={['tb-btn', active.codeBlock && 'active']}
 			onclick={() => editor.chain().focus().toggleCodeBlock().run()}
-			use:tooltip={$t('markdown.codeBlock')}>{'{ }'}</button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.codeBlock'))}
 		>
+			{'{ }'}
+		</button>
 
 		<button
 			class="tb-btn"
 			onclick={() => editor.chain().focus().setHorizontalRule().run()}
-			use:tooltip={$t('markdown.horizontalRule')}>──</button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.horizontalRule'))}
 		>
+			──
+		</button>
 
 		<span class="tb-divider"></span>
 
@@ -192,8 +210,10 @@
 			class="tb-btn"
 			onclick={() =>
 				editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
-			use:tooltip={$t('markdown.insertTable')}><Icon name="table" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.insertTable'))}
 		>
+			<Icon name="table" size={12} />
+		</button>
 
 		<!-- Undo/Redo -->
 		<span class="tb-divider"></span>
@@ -202,15 +222,19 @@
 			class="tb-btn"
 			onclick={() => editor.chain().focus().undo().run()}
 			disabled={!editor.can().undo()}
-			use:tooltip={$t('markdown.undoShortcut')}><Icon name="undo" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.undoShortcut'))}
 		>
+			<Icon name="undo" size={12} />
+		</button>
 
 		<button
 			class="tb-btn"
 			onclick={() => editor.chain().focus().redo().run()}
 			disabled={!editor.can().redo()}
-			use:tooltip={$t('markdown.redoShortcut')}><Icon name="redo" size={12} /></button
+			{@attach cptrFromAction(tooltip, () => $t('markdown.redoShortcut'))}
 		>
+			<Icon name="redo" size={12} />
+		</button>
 	</div>
 </div>
 

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -42,9 +42,9 @@
 	{:else}
 		<div class="flex flex-col gap-2.5">
 			<label class="flex items-center justify-between cursor-pointer">
-				<span class="text-xs text-gray-600 dark:text-gray-400"
-					>{$t('admin.workspaceAutoGitignoreDotCptr')}</span
-				>
+				<span class="text-xs text-gray-600 dark:text-gray-400">
+					{$t('admin.workspaceAutoGitignoreDotCptr')}
+				</span>
 				<ToggleSwitch
 					value={autoGitignoreDotCptr}
 					onchange={(value) => {
@@ -62,8 +62,10 @@
 			<button
 				class="text-[0.8125rem] text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-100 disabled:opacity-50"
 				onclick={save}
-				disabled={saving}>{$t('settings.save')}</button
+				disabled={saving}
 			>
+				{$t('settings.save')}
+			</button>
 		</div>
 	{/if}
 </div>

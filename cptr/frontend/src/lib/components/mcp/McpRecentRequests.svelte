@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { McpFailureState } from '$lib/stores/mcp-diagnostics';
-	import type { McpRecentRequestRow } from '$lib/stores/mcp-traffic';
+	import type { McpFailureState } from '#lib/stores/mcp-diagnostics';
+	import type { McpRecentRequestRow } from '#lib/stores/mcp-traffic';
 	import McpDiagnosticDetail from './McpDiagnosticDetail.svelte';
 
 	type Props = {
@@ -76,8 +76,9 @@
 		</div>
 		<span
 			class="app-subtle-surface rounded-full border px-2 py-1 text-[0.65rem] tabular-nums app-muted"
-			>{visibleRows.length}</span
 		>
+			{visibleRows.length}
+		</span>
 	</div>
 
 	<!-- Compact mobile list: no horizontal table overflow. -->
@@ -113,12 +114,12 @@
 						</div>
 					{/if}
 					<div class="mt-1 flex min-w-0 items-center justify-between gap-3 text-[0.68rem]">
-						<span class="min-w-0 truncate font-mono app-muted" title={methodTool(row)}
-							>{methodTool(row)}</span
-						>
-						<span class="shrink-0 font-mono tabular-nums app-muted"
-							>{bytes(row.requestBytes)} / {bytes(row.responseBytes)}</span
-						>
+						<span class="min-w-0 truncate font-mono app-muted" title={methodTool(row)}>
+							{methodTool(row)}
+						</span>
+						<span class="shrink-0 font-mono tabular-nums app-muted">
+							{bytes(row.requestBytes)} / {bytes(row.responseBytes)}
+						</span>
 					</div>
 				</button>
 			{/each}
@@ -141,11 +142,11 @@
 			</thead>
 			<tbody class="divide-y">
 				{#if visibleRows.length === 0}
-					<tr
-						><td colspan="5" class="px-4 py-10 text-center text-xs app-muted"
-							>No MCP requests observed yet.</td
-						></tr
-					>
+					<tr>
+						<td colspan="5" class="px-4 py-10 text-center text-xs app-muted">
+							No MCP requests observed yet.
+						</td>
+					</tr>
 				{:else}
 					{#each visibleRows as row (row.requestId)}
 						<tr
@@ -174,9 +175,9 @@
 										{row.method}
 									</div>{/if}
 							</td>
-							<td class="px-3 py-2.5 font-mono text-[0.68rem] tabular-nums app-muted"
-								>{bytes(row.requestBytes)} / {bytes(row.responseBytes)}</td
-							>
+							<td class="px-3 py-2.5 font-mono text-[0.68rem] tabular-nums app-muted">
+								{bytes(row.requestBytes)} / {bytes(row.responseBytes)}
+							</td>
 							<td class="px-3 py-2.5">
 								<span
 									class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[0.65rem] font-medium {row.status ===
@@ -196,9 +197,9 @@
 									{row.status}
 								</span>
 							</td>
-							<td class="px-3 py-2.5 text-right text-[0.68rem] tabular-nums app-muted"
-								>{when(row.completedAt ?? row.startedAt)}</td
-							>
+							<td class="px-3 py-2.5 text-right text-[0.68rem] tabular-nums app-muted">
+								{when(row.completedAt ?? row.startedAt)}
+							</td>
 						</tr>
 					{/each}
 				{/if}
@@ -217,8 +218,10 @@
 				</div>
 				<button
 					class="app-interactive min-h-11 rounded-lg px-3 text-xs app-muted sm:min-h-0 sm:py-1.5"
-					onclick={() => (selectedRequestId = null)}>Close</button
+					onclick={() => (selectedRequestId = null)}
 				>
+					Close
+				</button>
 			</div>
 			<dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-[0.7rem] sm:grid-cols-3">
 				<div>

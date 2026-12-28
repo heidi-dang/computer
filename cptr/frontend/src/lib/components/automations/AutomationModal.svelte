@@ -8,13 +8,13 @@
 	import DropdownMenu from '../DropdownMenu.svelte';
 	import ModelSelector from '../common/ModelSelector.svelte';
 	import ScheduleDropdown from './ScheduleDropdown.svelte';
-	import { workspaceList } from '$lib/stores';
-	import { defaultModel } from '$lib/stores/chat';
-	import { getPathDisplayName } from '$lib/utils/paths';
-	import type { AutomationData, AutomationForm } from '$lib/apis/automations';
-	import { createAutomation, updateAutomation } from '$lib/apis/automations';
+	import { workspaceList } from '#lib/stores';
+	import { defaultModel } from '#lib/stores/chat';
+	import { getPathDisplayName } from '#lib/utils/paths';
+	import type { AutomationData, AutomationForm } from '#lib/apis/automations';
+	import { createAutomation, updateAutomation } from '#lib/apis/automations';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		automation?: AutomationData | null;
@@ -118,8 +118,7 @@
 				bind:value={prompt}
 				rows={8}
 				style="min-height: 12rem;"
-				placeholder={$t('automationModal.promptPlaceholder')}
-			></textarea>
+				placeholder={$t('automationModal.promptPlaceholder')}></textarea>
 		</div>
 
 		<!-- Bottom toolbar -->

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import { login, setup, signup } from '$lib/apis/auth';
-	import { ApiError } from '$lib/apis';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { login, setup, signup } from '#lib/apis/auth';
+	import { ApiError } from '#lib/apis';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		mode: 'password' | 'pam';
@@ -142,8 +142,10 @@
 						onclick={() => {
 							isSignup = false;
 							password = '';
-						}}>{$t('auth.signInLink')}</button
+						}}
 					>
+						{$t('auth.signInLink')}
+					</button>
 				{:else}
 					{$t('auth.dontHaveAccount')}
 					<button
@@ -152,8 +154,10 @@
 						onclick={() => {
 							isSignup = true;
 							password = '';
-						}}>{$t('auth.signUpLink')}</button
+						}}
 					>
+						{$t('auth.signUpLink')}
+					</button>
 				{/if}
 			</p>
 		{/if}

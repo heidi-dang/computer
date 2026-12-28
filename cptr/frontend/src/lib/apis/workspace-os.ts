@@ -1,4 +1,4 @@
-import { fetchJSON, jsonBody } from '$lib/apis';
+import { fetchJSON, jsonBody } from '#lib/apis';
 
 export type WorkspaceOsAction =
 	| 'resolve'

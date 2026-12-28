@@ -1,0 +1,405 @@
+diff --git a/src/java/org/eclipse/elk/js/ElkJs.java b/src/java/org/eclipse/elk/js/ElkJs.java
+--- a/src/java/org/eclipse/elk/js/ElkJs.java
++++ b/src/java/org/eclipse/elk/js/ElkJs.java
+@@ -17,2 +17,8 @@
+ import java.util.Collection;
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
+ 
+@@ -45,2 +51,10 @@
+     private static final LayoutMetaDataService SERVICE = LayoutMetaDataService.getInstance();
++    private static final Set<String> REGISTERED_ALGORITHMS = new HashSet<String>();
++    private static final Map<String, List<RegistrationCallback>> PENDING_REGISTRATIONS =
++            new HashMap<String, List<RegistrationCallback>>();
++
++    private interface RegistrationCallback {
++        void onSuccess();
++        void onFailure(Throwable reason);
++    }
+ 
+@@ -63,12 +77,9 @@
+                     case 'algorithms':
+-                        var algs = @org.eclipse.elk.js.ElkJs::getLayoutAlgorithms(*)()
+-                        worker.postMessage({ id: data.id, data: algs })
++                        @org.eclipse.elk.js.ElkJs::registerAllLayoutMetadata(*)(worker, data.id, 'algorithms')
+                         break
+                     case 'categories':
+-                        var cats = @org.eclipse.elk.js.ElkJs::getLayoutCategories(*)()
+-                        worker.postMessage({ id: data.id, data: cats })
++                        @org.eclipse.elk.js.ElkJs::registerAllLayoutMetadata(*)(worker, data.id, 'categories')
+                         break
+                     case 'options':
+-                        var opts = @org.eclipse.elk.js.ElkJs::getLayoutOptions(*)()
+-                        worker.postMessage({ id: data.id, data: opts })
++                        @org.eclipse.elk.js.ElkJs::registerAllLayoutMetadata(*)(worker, data.id, 'options')
+                         break
+@@ -135,5 +146,5 @@
+         // it is necessary to manually register the core options as well. 
++        setRequestedAlgorithms(worker, arrayObj);
+         SERVICE.registerLayoutMetaDataProviders(new CoreOptions());
+-
+-        registerNextAlgorithm(new JSONArray(arrayObj), 0, worker, id);
++        postMessage(worker, id);
+     }
+@@ -149,6 +160,22 @@
+ 
++    private static void registerAllLayoutMetadata(final JavaScriptObject worker, final double id,
++            final String command) {
++        JSONArray algorithms = new JSONArray(getRequestedAlgorithms(worker));
++        registerNextAlgorithm(algorithms, 0, worker, new RegistrationCallback() {
++            @Override
++            public void onSuccess() {
++                postLayoutMetadata(worker, id, command);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
+     private static void registerNextAlgorithm(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++            final JavaScriptObject worker, final RegistrationCallback completion) {
+         if (index >= algorithms.size()) {
+-            postMessage(worker, id);
++            completion.onSuccess();
+             return;
+@@ -157,21 +184,42 @@
+         String algorithm = algorithms.get(index).isString().stringValue();
+-        if (algorithm.equals("layered")) {
+-            registerLayered(algorithms, index, worker, id);
+-        } else if (algorithm.equals("force")) {
+-            registerForce(algorithms, index, worker, id);
+-        } else if (algorithm.equals("stress")) {
+-            registerStress(algorithms, index, worker, id);
+-        } else if (algorithm.equals("mrtree")) {
+-            registerMrTree(algorithms, index, worker, id);
+-        } else if (algorithm.equals("radial")) {
+-            registerRadial(algorithms, index, worker, id);
+-        } else if (algorithm.equals("disco")) {
+-            registerDisCo(algorithms, index, worker, id);
+-        } else if (algorithm.equals("sporeOverlap") || algorithm.equals("sporeCompaction")) {
+-            registerSpore(algorithms, index, worker, id);
+-        } else if (algorithm.equals("rectpacking")) {
+-            registerRectPacking(algorithms, index, worker, id);
++        registerAlgorithm(algorithm, algorithms, new RegistrationCallback() {
++            @Override
++            public void onSuccess() {
++                registerNextAlgorithm(algorithms, index + 1, worker, completion);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                completion.onFailure(reason);
++            }
++        });
++    }
++
++    private static void registerAlgorithm(final String algorithm, final JSONArray requestedAlgorithms,
++            final RegistrationCallback completion) {
++        final String algorithmName = normalizeAlgorithm(algorithm);
++        if (!isRequestedAlgorithm(algorithmName, requestedAlgorithms)) {
++            completion.onSuccess();
++            return;
++        }
++
++        if (algorithmName.equals("layered")) {
++            registerLayered(completion);
++        } else if (algorithmName.equals("force")) {
++            registerForce(completion);
++        } else if (algorithmName.equals("stress")) {
++            registerStress(completion);
++        } else if (algorithmName.equals("mrtree")) {
++            registerMrTree(completion);
++        } else if (algorithmName.equals("radial")) {
++            registerRadial(completion);
++        } else if (algorithmName.equals("disco")) {
++            registerDisCo(completion);
++        } else if (algorithmName.equals("sporeOverlap") || algorithmName.equals("sporeCompaction")) {
++            registerSpore(completion);
++        } else if (algorithmName.equals("rectpacking")) {
++            registerRectPacking(completion);
+         } else {
+             // Match the upstream behavior: unknown algorithm names are ignored.
+-            registerNextAlgorithm(algorithms, index + 1, worker, id);
++            completion.onSuccess();
+         }
+@@ -179,4 +227,54 @@
+ 
+-    private static void registerLayered(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static String normalizeAlgorithm(final String algorithm) {
++        int separator = algorithm.lastIndexOf('.');
++        return separator < 0 ? algorithm : algorithm.substring(separator + 1);
++    }
++
++    private static boolean beginRegistration(final String algorithm,
++            final RegistrationCallback completion) {
++        if (REGISTERED_ALGORITHMS.contains(algorithm)) {
++            completion.onSuccess();
++            return false;
++        }
++        List<RegistrationCallback> waiters = PENDING_REGISTRATIONS.get(algorithm);
++        if (waiters != null) {
++            waiters.add(completion);
++            return false;
++        }
++        waiters = new ArrayList<RegistrationCallback>();
++        waiters.add(completion);
++        PENDING_REGISTRATIONS.put(algorithm, waiters);
++        return true;
++    }
++
++    private static void finishRegistration(final String algorithm, final Throwable reason) {
++        List<RegistrationCallback> waiters = PENDING_REGISTRATIONS.remove(algorithm);
++        if (reason == null) {
++            REGISTERED_ALGORITHMS.add(algorithm);
++        }
++        if (waiters == null) {
++            return;
++        }
++        for (RegistrationCallback waiter : waiters) {
++            if (reason == null) {
++                waiter.onSuccess();
++            } else {
++                waiter.onFailure(reason);
++            }
++        }
++    }
++
++    private static boolean isRequestedAlgorithm(final String algorithm, final JSONArray requestedAlgorithms) {
++        for (int i = 0; i < requestedAlgorithms.size(); i++) {
++            if (algorithm.equals(requestedAlgorithms.get(i).isString().stringValue())) {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    private static void registerLayered(final RegistrationCallback completion) {
++        if (!beginRegistration("layered", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -185,3 +283,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new LayeredMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("layered", null);
+             }
+@@ -190,3 +288,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("layered", reason);
+             }
+@@ -195,4 +293,6 @@
+ 
+-    private static void registerForce(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static void registerForce(final RegistrationCallback completion) {
++        if (!beginRegistration("force", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -201,3 +301,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new ForceMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("force", null);
+             }
+@@ -206,3 +306,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("force", reason);
+             }
+@@ -211,4 +311,6 @@
+ 
+-    private static void registerStress(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static void registerStress(final RegistrationCallback completion) {
++        if (!beginRegistration("stress", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -217,3 +319,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new StressMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("stress", null);
+             }
+@@ -222,3 +324,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("stress", reason);
+             }
+@@ -227,4 +329,6 @@
+ 
+-    private static void registerMrTree(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static void registerMrTree(final RegistrationCallback completion) {
++        if (!beginRegistration("mrtree", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -233,3 +337,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new MrTreeMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("mrtree", null);
+             }
+@@ -238,3 +342,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("mrtree", reason);
+             }
+@@ -243,4 +347,6 @@
+ 
+-    private static void registerRadial(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static void registerRadial(final RegistrationCallback completion) {
++        if (!beginRegistration("radial", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -249,3 +355,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new RadialMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("radial", null);
+             }
+@@ -254,3 +360,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("radial", reason);
+             }
+@@ -259,4 +365,6 @@
+ 
+-    private static void registerDisCo(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static void registerDisCo(final RegistrationCallback completion) {
++        if (!beginRegistration("disco", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -265,3 +373,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new PolyominoOptions(), new DisCoMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("disco", null);
+             }
+@@ -270,3 +378,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("disco", reason);
+             }
+@@ -275,4 +383,6 @@
+ 
+-    private static void registerSpore(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static void registerSpore(final RegistrationCallback completion) {
++        if (!beginRegistration("spore", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -281,3 +391,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new SporeMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("spore", null);
+             }
+@@ -286,3 +396,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("spore", reason);
+             }
+@@ -291,4 +401,6 @@
+ 
+-    private static void registerRectPacking(final JSONArray algorithms, final int index,
+-            final JavaScriptObject worker, final double id) {
++    private static void registerRectPacking(final RegistrationCallback completion) {
++        if (!beginRegistration("rectpacking", completion)) {
++            return;
++        }
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -297,3 +409,3 @@
+                 SERVICE.registerLayoutMetaDataProviders(new RectPackingMetaDataProvider());
+-                registerNextAlgorithm(algorithms, index + 1, worker, id);
++                finishRegistration("rectpacking", null);
+             }
+@@ -302,3 +414,3 @@
+             public void onFailure(Throwable reason) {
+-                postError(worker, id, reason);
++                finishRegistration("rectpacking", reason);
+             }
+@@ -307,2 +419,24 @@
+ 
++    private static native void postLayoutMetadata(JavaScriptObject worker, double id,
++            String command) /*-{
++        var data;
++        if (command === "algorithms") {
++            data = @org.eclipse.elk.js.ElkJs::getLayoutAlgorithms(*)();
++        } else if (command === "options") {
++            data = @org.eclipse.elk.js.ElkJs::getLayoutOptions(*)();
++        } else {
++            data = @org.eclipse.elk.js.ElkJs::getLayoutCategories(*)();
++        }
++        worker.postMessage({ id: id, data: data });
++    }-*/;
++
++    private static native void setRequestedAlgorithms(JavaScriptObject worker,
++            JavaScriptObject algorithms) /*-{
++        worker.__elkRequestedAlgorithms = Array.isArray(algorithms) ? algorithms.slice() : [];
++    }-*/;
++
++    private static native JavaScriptObject getRequestedAlgorithms(JavaScriptObject worker) /*-{
++        return worker.__elkRequestedAlgorithms || [];
++    }-*/;
++
+     private static native void postMessage(JavaScriptObject worker, double id) /*-{
+@@ -328,2 +462,20 @@
+             final JavaScriptObject worker, final double id) {
++        final String algorithm = getLayoutAlgorithm(graphObj, layoutOptionsObj);
++        JSONArray requestedAlgorithms = new JSONArray(getRequestedAlgorithms(worker));
++        registerAlgorithm(algorithm, requestedAlgorithms, new RegistrationCallback() {
++            @Override
++            public void onSuccess() {
++                runLayoutAsync(graphObj, layoutOptionsObj, optionsObj, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void runLayoutAsync(final JavaScriptObject graphObj,
++            final JavaScriptObject layoutOptionsObj, final JavaScriptObject optionsObj,
++            final JavaScriptObject worker, final double id) {
+         GWT.runAsync(new RunAsyncCallback() {
+@@ -346,2 +498,18 @@
+ 
++    private static native String getLayoutAlgorithm(JavaScriptObject graph,
++            JavaScriptObject options) /*-{
++        var candidates = [
++            options,
++            graph && graph.layoutOptions,
++            graph && graph.properties
++        ];
++        for (var i = 0; i < candidates.length; i++) {
++            var candidate = candidates[i];
++            if (!candidate) continue;
++            if (typeof candidate["elk.algorithm"] === "string") return candidate["elk.algorithm"];
++            if (typeof candidate.algorithm === "string") return candidate.algorithm;
++        }
++        return "layered";
++    }-*/;
++
+     public static void layout(final JavaScriptObject graphObj,
+diff --git a/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java b/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
+--- a/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
++++ b/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
+@@ -117,2 +117,4 @@
+         out.newline();
++        out.print("            if (typeof __elkWorkerGlobal.postMessage === 'function') __elkWorkerGlobal.postMessage({ __elkFragmentLoaded: fragment });");
++        out.newline();
+         out.print("        } catch (error) {");

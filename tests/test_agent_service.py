@@ -7,6 +7,13 @@ from cptr.services.agent_service import AgentService
 
 
 class AgentServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncTearDown(self):
+        # Some cases exercise durable control records through the real global
+        # engine. Close its worker threads before unittest closes this loop.
+        from cptr.utils.db import close_db
+
+        await close_db()
+
     async def test_start_existing_task_uses_shared_chat_task_boundary(self):
         service = AgentService()
         with patch("cptr.utils.chat_task.start_task") as start_task:
@@ -321,6 +328,8 @@ class AgentServiceTests(unittest.IsolatedAsyncioTestCase):
             patch.object(service.store, "get", new=AsyncMock(return_value=task)),
             patch.object(service.store, "enqueue_message", new=AsyncMock(return_value=queued)),
             patch("cptr.utils.chat_task.is_running", return_value=True),
+            patch("cptr.utils.chat_task.control_setup_ready", return_value=False),
+            patch("cptr.utils.chat_task.schedule_control_interrupt_after_setup") as schedule,
             patch("cptr.utils.chat_task.process_pending_chat_inputs", new=AsyncMock()) as process,
         ):
             result = await service.send_message(
@@ -332,6 +341,9 @@ class AgentServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["status"], "QUEUED")
         self.assertEqual(result["delivery_status"], "QUEUED")
+        schedule.assert_called_once_with(
+            "message-1", control_message_id="control-message-1", timeout=ANY
+        )
         process.assert_not_awaited()
 
     async def test_send_message_does_not_interrupt_before_execution_setup_is_ready(self):

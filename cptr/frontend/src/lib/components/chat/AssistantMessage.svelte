@@ -1,19 +1,21 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { tick } from 'svelte';
 	import { get } from 'svelte/store';
-	import MarkdownRenderer from '$lib/components/markdown/MarkdownRenderer.svelte';
+	import MarkdownRenderer from '#lib/components/markdown/MarkdownRenderer.svelte';
 	import OutputEditView from './OutputEditView.svelte';
 	import ChatFilePreview from './ChatFilePreview.svelte';
 	import ConsecutiveActivityGroup from './ConsecutiveActivityGroup.svelte';
 	import MessageTimestamp from './MessageTimestamp.svelte';
 	import ReasoningCollapsible from './ReasoningCollapsible.svelte';
 	import ToolCallCollapsible from './ToolCallCollapsible.svelte';
-	import { currentWorkspace, openFileTab } from '$lib/stores';
-	import { ttsConfigured, ttsEnabled } from '$lib/stores/audio';
-	import { tooltip } from '$lib/tooltip';
-	import { fileIconName } from '$lib/utils/fileIcon';
+	import { currentWorkspace, openFileTab } from '#lib/stores';
+	import { ttsConfigured, ttsEnabled } from '#lib/stores/audio';
+	import { tooltip } from '#lib/tooltip';
+	import { fileIconName } from '#lib/utils/fileIcon';
 	import Icon from '../Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		content: string;
@@ -428,24 +430,29 @@
 						class="w-full bg-transparent outline-none resize-none text-[0.8125rem] leading-relaxed text-gray-900 dark:text-gray-200"
 						oninput={autoResize}
 						onkeydown={handleKeydown}
-						rows="1"
-					></textarea>
+						rows="1"></textarea>
 				{/if}
 			</div>
 			<div class="flex justify-between mt-2 text-[0.75rem] font-medium">
 				<button
 					class="px-3 py-1 rounded-lg text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
-					onclick={saveAsCopy}>{$t('chat.saveAs')}</button
+					onclick={saveAsCopy}
 				>
+					{$t('chat.saveAs')}
+				</button>
 				<div class="flex gap-1.5">
 					<button
 						class="px-3 py-1 rounded-lg text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
-						onclick={cancelEdit}>{$t('common.cancel')}</button
+						onclick={cancelEdit}
 					>
+						{$t('common.cancel')}
+					</button>
 					<button
 						class="px-3 py-1 rounded-lg bg-gray-900 dark:bg-white text-white dark:text-black hover:bg-gray-700 dark:hover:bg-white/90 transition-colors duration-100"
-						onclick={saveEdit}>{$t('common.save')}</button
+						onclick={saveEdit}
 					>
+						{$t('common.save')}
+					</button>
 				</div>
 			</div>
 		</div>
@@ -462,13 +469,15 @@
 				{/if}
 				{#each displayItems as displayItem, groupIdx}
 					{#if displayItem.type === 'message_item'}
-						{@const messageText = stripStructuredImageMarkdown(messageItemText(displayItem.item))}
+						{const messageText = $derived(
+							stripStructuredImageMarkdown(messageItemText(displayItem.item))
+						)}
 						{#if messageText}
 							<MarkdownRenderer content={messageText} />
 						{/if}
 					{:else if displayItem.type === 'artifact_item'}
-						{@const artifact = displayItem.item}
-						{@const preview = (artifact.content || '').replace(/^#.*\n*/m, '').trim()}
+						{const artifact = $derived(displayItem.item)}
+						{const preview = $derived((artifact.content || '').replace(/^#.*\n*/m, '').trim())}
 						<button
 							class="block w-full min-w-0 overflow-hidden text-left my-2 rounded-xl cursor-pointer
 						border border-gray-200 dark:border-white/8
@@ -512,10 +521,10 @@
 							{/each}
 						</div>
 					{:else if displayItem.type === 'file_item'}
-						{@const file = displayItem.item}
-						{@const filePath = resolvedFilePath(file)}
-						{@const fileKey = filePath || file.path || `file-${displayItem.index}`}
-						{@const collapsed = Boolean(collapsedFiles[fileKey])}
+						{const file = $derived(displayItem.item)}
+						{const filePath = $derived(resolvedFilePath(file))}
+						{const fileKey = $derived(filePath || file.path || `file-${displayItem.index}`)}
+						{const collapsed = $derived(Boolean(collapsedFiles[fileKey]))}
 						<div
 							class="my-2 w-full max-w-2xl overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-white/8 dark:bg-gray-950/20"
 						>
@@ -549,7 +558,7 @@
 										if (filePath) openFileTab(filePath);
 									}}
 									aria-label={$t('directory.open', { name: file.name || shortPath(file.path) })}
-									use:tooltip={$t('chat.openAsTab')}
+									{@attach cptrFromAction(tooltip, () => $t('chat.openAsTab'))}
 								>
 									<Icon name="external-link" size={13} />
 								</button>
@@ -560,7 +569,7 @@
 						</div>
 					{:else if displayItem.type === 'activity_group'}
 						{#if displayItem.entries.length === 1}
-							{@const item = displayItem.entries[0]}
+							{const item = $derived(displayItem.entries[0])}
 							{#if item.type === 'reasoning'}
 								<ReasoningCollapsible {item} fallbackId={`reasoning-${groupIdx}-0`} />
 							{:else}
@@ -591,12 +600,12 @@
 					{/if}
 				{/each}
 				{#if done && unrenderedContent && displayItems.length > 0}
-					{@const leftoverText = stripStructuredImageMarkdown(unrenderedContent)}
+					{const leftoverText = $derived(stripStructuredImageMarkdown(unrenderedContent))}
 					{#if leftoverText}
 						<MarkdownRenderer content={leftoverText} />
 					{/if}
 				{:else if !done}
-					{@const leftoverText = stripStructuredImageMarkdown(unrenderedContent)}
+					{const leftoverText = $derived(stripStructuredImageMarkdown(unrenderedContent))}
 					{#if leftoverText}
 						<MarkdownRenderer content={leftoverText} />
 					{/if}
@@ -616,35 +625,35 @@
 						disabled={siblingIndex === 0}
 						onclick={() => onnavigate?.(-1)}
 						aria-label={$t('chat.prevResponse')}
-						use:tooltip={$t('chat.prevResponse')}
+						{@attach cptrFromAction(tooltip, () => $t('chat.prevResponse'))}
 					>
-						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-							><path
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
 								stroke-width="2"
 								d="M15 19l-7-7 7-7"
-							/></svg
-						>
+							/>
+						</svg>
 					</button>
-					<span class="text-[0.6875rem] tabular-nums text-gray-400 dark:text-gray-600 select-none"
-						>{siblingIndex + 1}/{siblingTotal}</span
-					>
+					<span class="text-[0.6875rem] tabular-nums text-gray-400 dark:text-gray-600 select-none">
+						{siblingIndex + 1}/{siblingTotal}
+					</span>
 					<button
 						class="p-0.5 rounded text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 disabled:opacity-30 disabled:cursor-default transition-colors duration-100"
 						disabled={siblingIndex === siblingTotal - 1}
 						onclick={() => onnavigate?.(1)}
 						aria-label={$t('chat.nextResponse')}
-						use:tooltip={$t('chat.nextResponse')}
+						{@attach cptrFromAction(tooltip, () => $t('chat.nextResponse'))}
 					>
-						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-							><path
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
 								stroke-width="2"
 								d="M9 5l7 7-7 7"
-							/></svg
-						>
+							/>
+						</svg>
 					</button>
 				{/if}
 				{#if done && onedit}
@@ -652,7 +661,7 @@
 						class="p-0.5 rounded text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 						onclick={startEdit}
 						aria-label={$t('chat.editResponse')}
-						use:tooltip={$t('chat.editResponse')}
+						{@attach cptrFromAction(tooltip, () => $t('chat.editResponse'))}
 					>
 						<svg
 							class="w-3.5 h-3.5"
@@ -660,12 +669,13 @@
 							stroke="currentColor"
 							viewBox="0 0 24 24"
 							stroke-width="2"
-							><path
+						>
+							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
 								d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"
-							/></svg
-						>
+							/>
+						</svg>
 					</button>
 				{/if}
 				{#if done}
@@ -673,7 +683,9 @@
 						class="p-0.5 rounded text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 						onclick={copyContent}
 						aria-label={$t('chat.copyResponse')}
-						use:tooltip={copied ? $t('about.copied') : $t('chat.copyResponse')}
+						{@attach cptrFromAction(tooltip, () =>
+							copied ? $t('about.copied') : $t('chat.copyResponse')
+						)}
 					>
 						{#if copied}
 							<svg
@@ -683,12 +695,9 @@
 								stroke-width="2.5"
 								stroke="currentColor"
 								class="w-3.5 h-3.5"
-								><path
-									stroke-linecap="round"
-									stroke-linejoin="round"
-									d="M4.5 12.75l6 6 9-13.5"
-								/></svg
 							>
+								<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+							</svg>
 						{:else}
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -697,12 +706,13 @@
 								stroke-width="2"
 								stroke="currentColor"
 								class="w-3.5 h-3.5"
-								><path
+							>
+								<path
 									stroke-linecap="round"
 									stroke-linejoin="round"
 									d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"
-								/></svg
-							>
+								/>
+							</svg>
 						{/if}
 					</button>
 				{/if}
@@ -714,7 +724,9 @@
 							: 'text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300'}"
 						onclick={onspeak}
 						aria-label={speaking ? $t('chat.stopSpeaking') : $t('chat.speakResponses')}
-						use:tooltip={speaking ? $t('chat.stopSpeaking') : $t('chat.speakResponses')}
+						{@attach cptrFromAction(tooltip, () =>
+							speaking ? $t('chat.stopSpeaking') : $t('chat.speakResponses')
+						)}
 					>
 						<Icon name="speaker" size={14} />
 					</button>
@@ -724,16 +736,16 @@
 						class="p-0.5 rounded text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 						onclick={onregenerate}
 						aria-label={$t('chat.regenerateResponse')}
-						use:tooltip={$t('chat.regenerateResponse')}
+						{@attach cptrFromAction(tooltip, () => $t('chat.regenerateResponse'))}
 					>
-						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-							><path
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
 								stroke-width="2"
 								d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-							/></svg
-						>
+							/>
+						</svg>
 					</button>
 				{/if}
 				{#if done && onfork}
@@ -741,7 +753,7 @@
 						class="p-0.5 rounded text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 						onclick={onfork}
 						aria-label={$t('chat.forkResponse')}
-						use:tooltip={$t('chat.forkResponse')}
+						{@attach cptrFromAction(tooltip, () => $t('chat.forkResponse'))}
 					>
 						<Icon name="chat-fork" size={14} strokeWidth={1.8} />
 					</button>
@@ -754,7 +766,9 @@
 							onmouseenter={() => (showUsageTooltip = true)}
 							onmouseleave={() => (showUsageTooltip = false)}
 							aria-label={$t('chat.usageInfo')}
-							use:tooltip={showUsageTooltip ? null : $t('chat.usageInfo')}
+							{@attach cptrFromAction(tooltip, () =>
+								showUsageTooltip ? null : $t('chat.usageInfo')
+							)}
 						>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
@@ -803,16 +817,16 @@
 						class="p-0.5 rounded text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 						onclick={shareContent}
 						aria-label={$t('chat.share')}
-						use:tooltip={$t('chat.share')}
+						{@attach cptrFromAction(tooltip, () => $t('chat.share'))}
 					>
-						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-							><path
+						<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
 								stroke-width="2"
 								d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12M12 4l-4 4M12 4l4 4"
-							/></svg
-						>
+							/>
+						</svg>
 					</button>
 				{/if}
 				<MessageTimestamp {createdAt} />

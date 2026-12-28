@@ -1,0 +1,5 @@
+# These upstream unified patches carry byte-exact context lines, including
+# the required single-space blank line prefix. Do not trim patch context.
+cptr/frontend/patches/elkjs-browser-global-scope.patch whitespace=-blank-at-eol,-blank-at-eof
+cptr/frontend/patches/elkjs-deferred-layout.patch whitespace=-blank-at-eol,-blank-at-eof
+cptr/frontend/patches/elkjs-release-split.patch whitespace=-blank-at-eol,-blank-at-eof

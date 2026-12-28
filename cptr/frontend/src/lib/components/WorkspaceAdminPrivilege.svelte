@@ -8,7 +8,7 @@
 		revokeWorkbenchAdmin,
 		type WorkbenchPrivilegeView,
 		type WorkbenchSessionView
-	} from '$lib/apis/workbench';
+	} from '#lib/apis/workbench';
 
 	interface Props {
 		workspaceId: string;
@@ -202,9 +202,9 @@
 
 		<div class="privilege-card">
 			<span>Effective privilege</span>
-			<strong data-level={privilege?.privilege ?? 'NORMAL'}
-				>{privilege?.privilege ?? 'NORMAL'}</strong
-			>
+			<strong data-level={privilege?.privilege ?? 'NORMAL'}>
+				{privilege?.privilege ?? 'NORMAL'}
+			</strong>
 			<small>
 				{privilege?.local_root_grant_active
 					? 'A separate local ROOT grant is currently active.'

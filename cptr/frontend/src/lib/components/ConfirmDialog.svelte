@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { confirmDialog, settleConfirm } from '$lib/stores/confirm';
+	import { confirmDialog, settleConfirm } from '#lib/stores/confirm';
 
 	let confirmButton: HTMLButtonElement | undefined = $state();
 

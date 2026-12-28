@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -78,9 +78,9 @@
 
 			{#if enabled}
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-concurrent"
-						>{$t('admin.subagentsMaxConcurrent')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-concurrent">
+						{$t('admin.subagentsMaxConcurrent')}
+					</label>
 					<div class="flex items-center gap-1.5 mt-1">
 						<input
 							id="sa-concurrent"
@@ -89,17 +89,17 @@
 							min="-1"
 							class="w-16 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
 						/>
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-							>{$t('admin.subagentsMaxConcurrentHint')}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+							{$t('admin.subagentsMaxConcurrentHint')}
+						</span>
 					</div>
 				</div>
 
 				<div>
 					<label class="flex items-center justify-between cursor-pointer">
-						<span class="text-xs text-gray-600 dark:text-gray-400"
-							>{$t('admin.subagentsBackgroundEnabled')}</span
-						>
+						<span class="text-xs text-gray-600 dark:text-gray-400">
+							{$t('admin.subagentsBackgroundEnabled')}
+						</span>
 						<ToggleSwitch
 							value={backgroundEnabled}
 							onchange={(v) => {
@@ -114,9 +114,9 @@
 
 				{#if backgroundEnabled}
 					<div>
-						<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-async"
-							>{$t('admin.subagentsMaxAsync')}</label
-						>
+						<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-async">
+							{$t('admin.subagentsMaxAsync')}
+						</label>
 						<div class="flex items-center gap-1.5 mt-1">
 							<input
 								id="sa-async"
@@ -125,17 +125,17 @@
 								min="-1"
 								class="w-16 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
 							/>
-							<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-								>{$t('admin.subagentsMaxAsyncHint')}</span
-							>
+							<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+								{$t('admin.subagentsMaxAsyncHint')}
+							</span>
 						</div>
 					</div>
 				{/if}
 
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-iterations"
-						>{$t('admin.subagentsMaxIterations')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-iterations">
+						{$t('admin.subagentsMaxIterations')}
+					</label>
 					<div class="flex items-center gap-1.5 mt-1">
 						<input
 							id="sa-iterations"
@@ -145,16 +145,16 @@
 							max="100"
 							class="w-16 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
 						/>
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-							>{$t('admin.subagentsMaxIterationsHint')}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+							{$t('admin.subagentsMaxIterationsHint')}
+						</span>
 					</div>
 				</div>
 
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-output"
-						>{$t('admin.subagentsMaxOutput')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-output">
+						{$t('admin.subagentsMaxOutput')}
+					</label>
 					<div class="flex items-center gap-1.5 mt-1">
 						<input
 							id="sa-output"
@@ -165,16 +165,16 @@
 							step="1000"
 							class="w-20 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
 						/>
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-							>{$t('admin.chars')}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+							{$t('admin.chars')}
+						</span>
 					</div>
 				</div>
 
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-prompt"
-						>{$t('admin.subagentsSystemPrompt')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="sa-prompt">
+						{$t('admin.subagentsSystemPrompt')}
+					</label>
 					<textarea
 						id="sa-prompt"
 						bind:value={systemPrompt}
@@ -194,8 +194,10 @@
 			<button
 				class="text-[0.8125rem] text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-100 disabled:opacity-50"
 				onclick={() => save()}
-				disabled={saving}>{$t('settings.save')}</button
+				disabled={saving}
 			>
+				{$t('settings.save')}
+			</button>
 		</div>
 	{/if}
 </div>

@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import {
 		listMcpServers,
 		listServerTools,
 		reconnectMcpServer,
 		type McpServer,
 		type McpToolSpec
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp';
 	import { toast } from 'svelte-sonner';
 
 	interface Props {
@@ -131,17 +131,17 @@
 		{:else if servers.length === 0}
 			<div class="px-3 py-6 text-center text-xs app-muted">
 				<p>No MCP servers configured.</p>
-				<a href="/admin" class="app-accent mt-1 block hover:underline"
-					>Configure in Admin → Tool Servers</a
-				>
+				<a href="/admin" class="app-accent mt-1 block hover:underline">
+					Configure in Admin → Tool Servers
+				</a>
 			</div>
 		{:else}
 			{#each servers as server (server.id)}
-				{@const expanded = expandedServers.has(server.id)}
-				{@const isMcp = server.type === 'mcp' || server.type === 'mcp_stdio'}
-				{@const tools = toolsByServer[server.id] ?? []}
-				{@const isLoadingTools = loadingTools.has(server.id)}
-				{@const isReconnecting = reconnecting.has(server.id)}
+				{const expanded = $derived(expandedServers.has(server.id))}
+				{const isMcp = $derived(server.type === 'mcp' || server.type === 'mcp_stdio')}
+				{const tools = $derived(toolsByServer[server.id] ?? [])}
+				{const isLoadingTools = $derived(loadingTools.has(server.id))}
+				{const isReconnecting = $derived(reconnecting.has(server.id))}
 
 				<div class="mb-0.5">
 					<!-- Server row (div not button to allow nested interactive elements) -->

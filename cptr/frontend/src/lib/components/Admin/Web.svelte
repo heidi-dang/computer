@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin';
 	import {
 		clearManagedChromeProfile,
 		connectPersonalChrome,
@@ -9,12 +11,12 @@
 		getPersonalChrome,
 		testBrowserCdp,
 		type PersonalChromeStatus
-	} from '$lib/apis/browser';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
-	import Collapsible from '$lib/components/Collapsible.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	} from '#lib/apis/browser';
+	import { t } from '#lib/i18n';
+	import { tooltip } from '#lib/tooltip';
+	import Collapsible from '#lib/components/Collapsible.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -262,9 +264,9 @@
 
 				{#if webEnabled}
 					<div class="flex items-center justify-between">
-						<span class="text-xs text-gray-600 dark:text-gray-400"
-							>{$t('admin.webSearchProvider')}</span
-						>
+						<span class="text-xs text-gray-600 dark:text-gray-400">
+							{$t('admin.webSearchProvider')}
+						</span>
 						<select
 							bind:value={searchProvider}
 							class="bg-transparent text-xs text-gray-600 dark:text-gray-400 outline-none cursor-pointer"
@@ -290,9 +292,9 @@
 
 					{#if searchProvider === 'exa'}
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="exa-key"
-								>{$t('admin.webExaKey')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="exa-key">
+								{$t('admin.webExaKey')}
+							</label>
 							<input
 								id="exa-key"
 								type="password"
@@ -306,9 +308,9 @@
 						</div>
 					{:else if searchProvider === 'tavily'}
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="tavily-key"
-								>{$t('admin.webTavilyKey')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="tavily-key">
+								{$t('admin.webTavilyKey')}
+							</label>
 							<input
 								id="tavily-key"
 								type="password"
@@ -322,9 +324,9 @@
 						</div>
 					{:else if searchProvider === 'brave'}
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="brave-key"
-								>{$t('admin.webBraveKey')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="brave-key">
+								{$t('admin.webBraveKey')}
+							</label>
 							<input
 								id="brave-key"
 								type="password"
@@ -338,9 +340,9 @@
 						</div>
 					{:else if searchProvider === 'firecrawl'}
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="web-fc-key"
-								>{$t('admin.webFirecrawlKey')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="web-fc-key">
+								{$t('admin.webFirecrawlKey')}
+							</label>
 							<input
 								id="web-fc-key"
 								type="password"
@@ -353,9 +355,9 @@
 							</p>
 						</div>
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="web-fc-url"
-								>{$t('admin.webFirecrawlBaseUrl')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="web-fc-url">
+								{$t('admin.webFirecrawlBaseUrl')}
+							</label>
 							<input
 								id="web-fc-url"
 								type="text"
@@ -369,9 +371,9 @@
 						</div>
 					{:else if searchProvider === 'searxng'}
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="searxng-base-url"
-								>{$t('admin.webSearxngBaseUrl')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="searxng-base-url">
+								{$t('admin.webSearxngBaseUrl')}
+							</label>
 							<input
 								id="searxng-base-url"
 								type="text"
@@ -385,9 +387,9 @@
 						</div>
 					{:else if searchProvider === 'perplexity'}
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="pplx-key"
-								>{$t('admin.webPerplexityKey')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="pplx-key">
+								{$t('admin.webPerplexityKey')}
+							</label>
 							<input
 								id="pplx-key"
 								type="password"
@@ -400,9 +402,9 @@
 							</p>
 						</div>
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="pplx-base-url"
-								>{$t('admin.webPerplexityBaseUrl')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="pplx-base-url">
+								{$t('admin.webPerplexityBaseUrl')}
+							</label>
 							<input
 								id="pplx-base-url"
 								type="text"
@@ -416,9 +418,9 @@
 						</div>
 					{:else if searchProvider === 'chat_completions'}
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="cc-base-url"
-								>{$t('admin.webCcBaseUrl')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="cc-base-url">
+								{$t('admin.webCcBaseUrl')}
+							</label>
 							<input
 								id="cc-base-url"
 								type="text"
@@ -428,9 +430,9 @@
 							/>
 						</div>
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="cc-key"
-								>{$t('admin.webCcKey')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="cc-key">
+								{$t('admin.webCcKey')}
+							</label>
 							<input
 								id="cc-key"
 								type="password"
@@ -440,9 +442,9 @@
 							/>
 						</div>
 						<div>
-							<label class="text-xs text-gray-600 dark:text-gray-400" for="cc-model"
-								>{$t('admin.webCcModel')}</label
-							>
+							<label class="text-xs text-gray-600 dark:text-gray-400" for="cc-model">
+								{$t('admin.webCcModel')}
+							</label>
 							<input
 								id="cc-model"
 								type="text"
@@ -468,9 +470,9 @@
 				<div class="flex flex-col gap-2.5">
 					<div class="flex items-center justify-between">
 						<div>
-							<span class="text-xs text-gray-600 dark:text-gray-400"
-								>{$t('admin.browserTabDefault')}</span
-							>
+							<span class="text-xs text-gray-600 dark:text-gray-400">
+								{$t('admin.browserTabDefault')}
+							</span>
 							<p class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 								{$t('admin.browserTabDefaultHint')}
 							</p>
@@ -487,9 +489,9 @@
 					{#if browserTabDefaultMode === 'chrome'}
 						<div class="flex items-center justify-between">
 							<div>
-								<span class="text-xs text-gray-600 dark:text-gray-400"
-									>{$t('admin.chromeProfile')}</span
-								>
+								<span class="text-xs text-gray-600 dark:text-gray-400">
+									{$t('admin.chromeProfile')}
+								</span>
 								<p class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 									{browserTabChromeSource === 'personal'
 										? $t('admin.personalChromeHint')
@@ -508,23 +510,25 @@
 						{#if browserTabChromeSource === 'managed'}
 							<div class="flex items-center justify-between gap-4">
 								<div>
-									<span class="text-xs text-gray-600 dark:text-gray-400"
-										>{$t('admin.managedChromeData')}</span
-									>
+									<span class="text-xs text-gray-600 dark:text-gray-400">
+										{$t('admin.managedChromeData')}
+									</span>
 									<p class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 										{$t('admin.managedChromeDataHint')}
 									</p>
 								</div>
 								<button
 									class="shrink-0 text-xs text-gray-500 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400"
-									onclick={clearManagedProfile}>{$t('admin.managedChromeClear')}</button
+									onclick={clearManagedProfile}
 								>
+									{$t('admin.managedChromeClear')}
+								</button>
 							</div>
 							<div class="flex items-center justify-between gap-4">
 								<div>
-									<span class="text-xs text-gray-600 dark:text-gray-400"
-										>{$t('admin.browserQuality')}</span
-									>
+									<span class="text-xs text-gray-600 dark:text-gray-400">
+										{$t('admin.browserQuality')}
+									</span>
 									<p class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 										{$t('admin.browserQualityHintV2')}
 									</p>
@@ -542,8 +546,9 @@
 								<div class="flex flex-col gap-2.5">
 									{#each ['low', 'balanced', 'crisp'] as name}
 										<div class="flex items-center justify-between gap-4">
-											<span class="text-xs capitalize text-gray-600 dark:text-gray-400">{name}</span
-											>
+											<span class="text-xs capitalize text-gray-600 dark:text-gray-400">
+												{name}
+											</span>
 											<div class="flex items-center gap-1.5">
 												<input
 													type="number"
@@ -551,7 +556,9 @@
 													max="12000000"
 													step="1000000"
 													aria-label={`${name} ${$t('admin.browserQualityMaxBitrate')}`}
-													use:tooltip={$t('admin.browserQualityMaxBitrate')}
+													{@attach cptrFromAction(tooltip, () =>
+														$t('admin.browserQualityMaxBitrate')
+													)}
 													bind:value={
 														browserQualityProfiles[name as 'low' | 'balanced' | 'crisp'].bitrate
 													}
@@ -562,7 +569,9 @@
 													min="1"
 													max="60"
 													aria-label={`${name} ${$t('admin.browserQualityFrameRate')}`}
-													use:tooltip={$t('admin.browserQualityFrameRate')}
+													{@attach cptrFromAction(tooltip, () =>
+														$t('admin.browserQualityFrameRate')
+													)}
 													bind:value={
 														browserQualityProfiles[name as 'low' | 'balanced' | 'crisp'].frame_rate
 													}
@@ -572,9 +581,9 @@
 										</div>
 									{/each}
 									<div class="flex items-center justify-between gap-4">
-										<span class="text-xs text-gray-600 dark:text-gray-400"
-											>{$t('admin.browserQualityMaxHeight')}</span
-										>
+										<span class="text-xs text-gray-600 dark:text-gray-400">
+											{$t('admin.browserQualityMaxHeight')}
+										</span>
 										<input
 											type="number"
 											min="240"
@@ -590,9 +599,9 @@
 										</datalist>
 									</div>
 									<div class="flex items-center justify-between gap-4">
-										<span class="text-xs text-gray-600 dark:text-gray-400"
-											>{$t('admin.browserQualityMaxBitrate')}</span
-										>
+										<span class="text-xs text-gray-600 dark:text-gray-400">
+											{$t('admin.browserQualityMaxBitrate')}
+										</span>
 										<input
 											type="number"
 											min="1000000"
@@ -604,9 +613,9 @@
 									</div>
 									<div class="flex items-center justify-between gap-4">
 										<div>
-											<span class="text-xs text-gray-600 dark:text-gray-400"
-												>{$t('admin.browserEncoderHardwareAcceleration')}</span
-											>
+											<span class="text-xs text-gray-600 dark:text-gray-400">
+												{$t('admin.browserEncoderHardwareAcceleration')}
+											</span>
 											<p class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 												{$t('admin.browserEncoderHardwareAccelerationHint')}
 											</p>
@@ -615,24 +624,24 @@
 											bind:value={browserEncoderHardwareAcceleration}
 											class="cursor-pointer bg-transparent text-xs text-gray-600 outline-none dark:text-gray-400"
 										>
-											<option value="no-preference"
-												>{$t('admin.browserEncoderAccelerationAuto')}</option
-											>
-											<option value="prefer-hardware"
-												>{$t('admin.browserEncoderAccelerationHardware')}</option
-											>
-											<option value="prefer-software"
-												>{$t('admin.browserEncoderAccelerationSoftware')}</option
-											>
+											<option value="no-preference">
+												{$t('admin.browserEncoderAccelerationAuto')}
+											</option>
+											<option value="prefer-hardware">
+												{$t('admin.browserEncoderAccelerationHardware')}
+											</option>
+											<option value="prefer-software">
+												{$t('admin.browserEncoderAccelerationSoftware')}
+											</option>
 										</select>
 									</div>
 								</div>
 							</Collapsible>
 						{:else}
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="tab-cdp-url"
-									>{$t('admin.browserCdpUrl')}</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="tab-cdp-url">
+									{$t('admin.browserCdpUrl')}
+								</label>
 								<div class="mt-1 flex gap-1.5">
 									<input
 										id="tab-cdp-url"
@@ -644,8 +653,10 @@
 									<button
 										class="h-7 rounded-lg bg-gray-200/50 px-2.5 text-xs text-gray-600 transition-colors hover:text-gray-900 disabled:opacity-50 dark:bg-white/8 dark:text-gray-400 dark:hover:text-white"
 										onclick={() => testConnection()}
-										disabled={testing}>{testing ? '...' : $t('admin.browserTest')}</button
+										disabled={testing}
 									>
+										{testing ? '...' : $t('admin.browserTest')}
+									</button>
 								</div>
 								{#if testResult}
 									<p
@@ -661,13 +672,14 @@
 									target="_blank"
 									rel="noopener noreferrer"
 									class="mt-1 inline-block text-[0.6875rem] text-gray-400 hover:text-gray-700 dark:text-gray-600 dark:hover:text-gray-300"
-									>{$t('admin.personalChromeEnableDebugging')} ↗</a
 								>
+									{$t('admin.personalChromeEnableDebugging')} ↗
+								</a>
 								<div class="mt-2 flex items-center justify-between">
 									<div>
-										<span class="text-xs text-gray-600 dark:text-gray-400"
-											>{$t('admin.personalChromeConnection')}</span
-										>
+										<span class="text-xs text-gray-600 dark:text-gray-400">
+											{$t('admin.personalChromeConnection')}
+										</span>
 										<p class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 											{$t('admin.personalChromeConnectionHint')}
 										</p>
@@ -731,9 +743,9 @@
 
 					{#if browserEnabled}
 						<div class="flex items-center justify-between">
-							<span class="text-xs text-gray-600 dark:text-gray-400"
-								>{$t('admin.browserProvider')}</span
-							>
+							<span class="text-xs text-gray-600 dark:text-gray-400">
+								{$t('admin.browserProvider')}
+							</span>
 							<select
 								bind:value={browserProvider}
 								class="bg-transparent text-xs text-gray-600 dark:text-gray-400 outline-none cursor-pointer"
@@ -756,9 +768,9 @@
 						{#if browserProvider === 'local'}
 							<label class="flex items-center justify-between cursor-pointer">
 								<div>
-									<span class="text-xs text-gray-600 dark:text-gray-400"
-										>{$t('admin.browserAutoLaunch')}</span
-									>
+									<span class="text-xs text-gray-600 dark:text-gray-400">
+										{$t('admin.browserAutoLaunch')}
+									</span>
 									<p class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 										{$t('admin.browserAutoLaunchHint')}
 									</p>
@@ -772,9 +784,9 @@
 							</label>
 
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="cdp-url"
-									>{$t('admin.browserCdpUrl')}</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="cdp-url">
+									{$t('admin.browserCdpUrl')}
+								</label>
 								<div class="flex gap-1.5 mt-1">
 									<input
 										id="cdp-url"
@@ -786,8 +798,10 @@
 									<button
 										class="h-7 px-2.5 rounded-lg text-xs bg-gray-200/50 dark:bg-white/8 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors disabled:opacity-50"
 										onclick={() => testConnection()}
-										disabled={testing}>{testing ? '...' : $t('admin.browserTest')}</button
+										disabled={testing}
 									>
+										{testing ? '...' : $t('admin.browserTest')}
+									</button>
 								</div>
 								{#if testResult}
 									<p
@@ -801,9 +815,9 @@
 							</div>
 
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="session-timeout"
-									>{$t('admin.browserSessionTimeout')}</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="session-timeout">
+									{$t('admin.browserSessionTimeout')}
+								</label>
 								<div class="flex items-center gap-1.5 mt-1">
 									<input
 										id="session-timeout"
@@ -813,16 +827,16 @@
 										max="120"
 										class="w-16 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
 									/>
-									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-										>{$t('admin.browserMinutes')}</span
-									>
+									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+										{$t('admin.browserMinutes')}
+									</span>
 								</div>
 							</div>
 						{:else if browserProvider === 'firecrawl'}
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="fc-key"
-									>{$t('admin.browserApiKey')}</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="fc-key">
+									{$t('admin.browserApiKey')}
+								</label>
 								<input
 									id="fc-key"
 									type="password"
@@ -832,9 +846,9 @@
 								/>
 							</div>
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="fc-url"
-									>{$t('admin.browserBaseUrl')}</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="fc-url">
+									{$t('admin.browserBaseUrl')}
+								</label>
 								<input
 									id="fc-url"
 									type="text"
@@ -848,9 +862,9 @@
 							</div>
 						{:else if browserProvider === 'browser_use'}
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="bu-key"
-									>{$t('admin.browserApiKey')}</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="bu-key">
+									{$t('admin.browserApiKey')}
+								</label>
 								<input
 									id="bu-key"
 									type="password"
@@ -860,9 +874,9 @@
 								/>
 							</div>
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="bu-url"
-									>{$t('admin.browserBaseUrl')}</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="bu-url">
+									{$t('admin.browserBaseUrl')}
+								</label>
 								<input
 									id="bu-url"
 									type="text"

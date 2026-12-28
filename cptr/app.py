@@ -56,7 +56,7 @@ from cptr.routers import (
     workbench_router,
 )
 from cptr.utils.config import check_access, load_config, validate_auth_configuration
-from cptr.utils.db import init_db
+from cptr.utils.db import close_db, init_db
 
 START_TIME = time.time()
 
@@ -258,11 +258,17 @@ async def lifespan(app: FastAPI):
         except Exception:
             pass
         try:
-            from cptr.utils.logger import complete_logging
+            from cptr.utils.chat_task import shutdown_control_readiness_watchers
 
-            await complete_logging()
-        except Exception:
-            pass
+            await shutdown_control_readiness_watchers()
+            await close_db()
+        finally:
+            try:
+                from cptr.utils.logger import complete_logging
+
+                await complete_logging()
+            except Exception:
+                pass
 
 
 app = FastAPI(lifespan=lifespan)

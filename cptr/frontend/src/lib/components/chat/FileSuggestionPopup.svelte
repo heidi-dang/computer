@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import Icon from '../Icon.svelte';
-	import { fileIconName } from '$lib/utils/fileIcon';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
+	import { fileIconName } from '#lib/utils/fileIcon';
+	import { t } from '#lib/i18n';
+	import { tooltip } from '#lib/tooltip';
 
 	interface SuggestionItem {
 		id: string;
@@ -55,7 +57,7 @@
 						onselect(i);
 					}}
 					onmouseenter={() => (selectedIndex = i)}
-					use:tooltip={{ content: item.id, placement: 'top' }}
+					{@attach cptrFromAction(tooltip, () => ({ content: item.id, placement: 'top' as const }))}
 				>
 					<span class="app-icon-muted flex items-center justify-center w-4 shrink-0">
 						<Icon name={fileIconName(item.label, item.type)} size={14} />
@@ -63,9 +65,9 @@
 					<span class="flex-1 min-w-0 flex items-baseline gap-1.5 overflow-hidden">
 						<span class="truncate">{item.label}</span>
 						{#if relativePath(item.id)}
-							<span class="app-muted text-[0.625rem] truncate shrink-0"
-								>{relativePath(item.id)}</span
-							>
+							<span class="app-muted text-[0.625rem] truncate shrink-0">
+								{relativePath(item.id)}
+							</span>
 						{/if}
 					</span>
 				</button>

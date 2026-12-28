@@ -1,28 +1,30 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import {
 		workspaceList,
 		currentWorkspace,
 		showSearch,
 		openFileTab,
 		setFileBrowserCwd
-	} from '$lib/stores';
-	import { getPathDisplayName } from '$lib/utils/paths';
-	import { fileIconName } from '$lib/utils/fileIcon';
+	} from '#lib/stores';
+	import { getPathDisplayName } from '#lib/utils/paths';
+	import { fileIconName } from '#lib/utils/fileIcon';
 	import {
 		unifiedSearch,
 		getRecentChats,
 		type ChatSearchResult,
 		type FileSearchResult
-	} from '$lib/apis/search';
-	import { getFileMatches, type ContentMatch, type FileMatch } from '$lib/apis/files';
+	} from '#lib/apis/search';
+	import { getFileMatches, type ContentMatch, type FileMatch } from '#lib/apis/files';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import Modal from './Modal.svelte';
 	import Icon from './Icon.svelte';
 	import KeyPill from './KeyPill.svelte';
 	import Spinner from './common/Spinner.svelte';
-	import { t } from '$lib/i18n';
-	import { setWorkspaceRouteForPath } from '$lib/utils/workspaceRoute';
+	import { t } from '#lib/i18n';
+	import { setWorkspaceRouteForPath } from '#lib/utils/workspaceRoute';
 
 	interface Props {
 		onclose: () => void;
@@ -60,7 +62,7 @@
 	// When on /scheduled or other non-workspace pages, $currentWorkspace
 	// retains the last workspace but we should search across all.
 	const hasWorkspaceRoute = $derived(
-		Boolean($page.url.searchParams.get('workspaceId') || $page.url.searchParams.get('workspace'))
+		Boolean(page.url.searchParams.get('workspaceId') || page.url.searchParams.get('workspace'))
 	);
 	const effectiveWorkspace = $derived(hasWorkspaceRoute ? $currentWorkspace : null);
 
@@ -473,9 +475,9 @@
 								class="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-100"
 							/>
 						{/if}
-						<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0"
-							>{getWorkspaceDisplayName(chat.workspace)}</span
-						>
+						<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0">
+							{getWorkspaceDisplayName(chat.workspace)}
+						</span>
 					</button>
 				{/each}
 			{:else if showingRecents}
@@ -491,7 +493,7 @@
 						{$t('search.chats')}
 					</div>
 					{#each displayedChats as chat, i (chat.id)}
-						{@const idx = i}
+						{const idx = $derived(i)}
 						<button
 							data-idx={idx}
 							class="flex items-start gap-2 w-full px-2 py-1.5 rounded-xl text-left transition-colors duration-75
@@ -504,9 +506,9 @@
 							<div class="flex-1 min-w-0">
 								<div class="flex items-center gap-2">
 									<span class="text-xs font-medium truncate">{chat.title}</span>
-									<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0"
-										>{relativeTime(chat.updated_at)}</span
-									>
+									<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0">
+										{relativeTime(chat.updated_at)}
+									</span>
 								</div>
 								{#if chat.snippet}
 									<div class="text-[0.6875rem] text-gray-400 dark:text-gray-600 truncate mt-0.5">
@@ -514,9 +516,9 @@
 									</div>
 								{/if}
 							</div>
-							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0"
-								>{getWorkspaceDisplayName(chat.workspace)}</span
-							>
+							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0">
+								{getWorkspaceDisplayName(chat.workspace)}
+							</span>
 						</button>
 					{/each}
 				{/if}
@@ -531,7 +533,7 @@
 						{$t('files.filenameMatches')}
 					</div>
 					{#each filenameMatches as match (fileMatchKey(match))}
-						{@const idx = selectedItemIndex('file-match', match.path)}
+						{const idx = $derived(selectedItemIndex('file-match', match.path))}
 						<button
 							data-idx={idx}
 							class={resultButtonClass(
@@ -552,15 +554,16 @@
 							<span class="text-xs font-medium shrink-0">{match.name}</span>
 							<span
 								class="text-[0.6875rem] text-gray-400 overflow-hidden text-ellipsis whitespace-nowrap"
-								>{parentPath(match.relative_path)}</span
 							>
-							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0 ml-auto"
-								>{getWorkspaceDisplayName(effectiveWorkspace!.path)}</span
-							>
+								{parentPath(match.relative_path)}
+							</span>
+							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0 ml-auto">
+								{getWorkspaceDisplayName(effectiveWorkspace!.path)}
+							</span>
 						</button>
 						{#if match.content_matches.length > 0}
-							{@const content = match.content_matches[0]}
-							{@const contentIdx = contentItemIndex(match, content)}
+							{const content = $derived(match.content_matches[0])}
+							{const contentIdx = $derived(contentItemIndex(match, content))}
 							<button
 								data-idx={contentIdx}
 								class={resultButtonClass(
@@ -572,16 +575,18 @@
 							>
 								<span
 									class="w-6 shrink-0 text-right text-[0.625rem] font-mono text-gray-400 dark:text-gray-600"
-									>{content.line}</span
 								>
+									{content.line}
+								</span>
 								<span
 									class="min-w-0 flex-1 truncate text-[0.6875rem] font-mono text-gray-500 dark:text-gray-500"
-									>{content.text}</span
 								>
+									{content.text}
+								</span>
 								{#if match.content_matches.length > 1}
-									<span class="shrink-0 text-[0.625rem] text-gray-400 dark:text-gray-600"
-										>+{match.content_matches.length - 1}</span
-									>
+									<span class="shrink-0 text-[0.625rem] text-gray-400 dark:text-gray-600">
+										+{match.content_matches.length - 1}
+									</span>
 								{/if}
 							</button>
 						{/if}
@@ -598,7 +603,7 @@
 						{$t('files.contentMatches')}
 					</div>
 					{#each contentOnlyMatches as match (fileMatchKey(match))}
-						{@const idx = selectedItemIndex('file-match', match.path)}
+						{const idx = $derived(selectedItemIndex('file-match', match.path))}
 						<button
 							data-idx={idx}
 							class={resultButtonClass(
@@ -617,15 +622,16 @@
 							<span class="text-xs font-medium shrink-0">{match.name}</span>
 							<span
 								class="text-[0.6875rem] text-gray-400 overflow-hidden text-ellipsis whitespace-nowrap"
-								>{displayRelativePath(match.path, effectiveWorkspace!.path)}</span
 							>
-							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0 ml-auto"
-								>{getWorkspaceDisplayName(effectiveWorkspace!.path)}</span
-							>
+								{displayRelativePath(match.path, effectiveWorkspace!.path)}
+							</span>
+							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0 ml-auto">
+								{getWorkspaceDisplayName(effectiveWorkspace!.path)}
+							</span>
 						</button>
 						{#if match.content_matches.length > 0}
-							{@const content = match.content_matches[0]}
-							{@const contentIdx = contentItemIndex(match, content)}
+							{const content = $derived(match.content_matches[0])}
+							{const contentIdx = $derived(contentItemIndex(match, content))}
 							<button
 								data-idx={contentIdx}
 								class={resultButtonClass(
@@ -637,16 +643,18 @@
 							>
 								<span
 									class="w-6 shrink-0 text-right text-[0.625rem] font-mono text-gray-400 dark:text-gray-600"
-									>{content.line}</span
 								>
+									{content.line}
+								</span>
 								<span
 									class="min-w-0 flex-1 truncate text-[0.6875rem] font-mono text-gray-500 dark:text-gray-500"
-									>{content.text}</span
 								>
+									{content.text}
+								</span>
 								{#if match.content_matches.length > 1}
-									<span class="shrink-0 text-[0.625rem] text-gray-400 dark:text-gray-600"
-										>+{match.content_matches.length - 1}</span
-									>
+									<span class="shrink-0 text-[0.625rem] text-gray-400 dark:text-gray-600">
+										+{match.content_matches.length - 1}
+									</span>
 								{/if}
 							</button>
 						{/if}
@@ -664,7 +672,7 @@
 						{$t('search.files')}
 					</div>
 					{#each fileResults as file (file.path)}
-						{@const idx = selectedItemIndex('global-file', file.path)}
+						{const idx = $derived(selectedItemIndex('global-file', file.path))}
 						<button
 							data-idx={idx}
 							class={resultButtonClass(
@@ -682,24 +690,30 @@
 							<span class="text-xs font-medium shrink-0">{file.name}</span>
 							<span
 								class="text-[0.6875rem] text-gray-400 overflow-hidden text-ellipsis whitespace-nowrap"
-								>{relPath(file.path, file.workspace)}</span
 							>
-							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0 ml-auto"
-								>{getWorkspaceDisplayName(file.workspace)}</span
-							>
+								{relPath(file.path, file.workspace)}
+							</span>
+							<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 shrink-0 ml-auto">
+								{getWorkspaceDisplayName(file.workspace)}
+							</span>
 						</button>
 					{/each}
 				{/if}
 
 				{#if usingRichFileSearch && fileSearchNextOffset !== null}
-					<div use:loadMoreOnVisible class="flex h-8 items-center justify-center">
+					<div
+						{@attach cptrFromAction(loadMoreOnVisible)}
+						class="flex h-8 items-center justify-center"
+					>
 						{#if fileSearchLoadingMore}
 							<Spinner size={12} />
 						{:else if fileSearchLoadMoreError}
 							<button
 								class="text-[0.6875rem] text-gray-400 hover:text-gray-600 dark:text-gray-600 dark:hover:text-gray-400 transition-colors duration-75"
-								onclick={retryMoreFileMatches}>{$t('files.retry')}</button
+								onclick={retryMoreFileMatches}
 							>
+								{$t('files.retry')}
+							</button>
 						{/if}
 					</div>
 				{/if}

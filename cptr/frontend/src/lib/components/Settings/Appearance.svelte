@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import Icon from '../Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 	import {
 		borderContrast,
 		expandToolDetails,
@@ -9,9 +9,9 @@
 		theme,
 		themeConfig,
 		widescreenMode
-	} from '$lib/stores';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import type { Theme, ThemeConfig } from '$lib/stores';
+	} from '#lib/stores';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import type { Theme, ThemeConfig } from '#lib/stores';
 	import {
 		DEFAULT_BORDER_CONTRAST,
 		MAX_BORDER_CONTRAST,
@@ -21,7 +21,7 @@
 		resolveThemeMode,
 		resolveThemeConfig,
 		sanitizeThemeConfig
-	} from '$lib/utils/appearance';
+	} from '#lib/utils/appearance';
 
 	const minTextScale = 1;
 	const maxTextScale = 1.5;
@@ -310,8 +310,10 @@
 		<div class="mt-3">
 			<button
 				type="button"
-				class="nightowl-preset group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all duration-150"
-				class:active={nightOwlActive}
+				class={[
+					'nightowl-preset group flex w-full items-center gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all duration-150',
+					nightOwlActive && 'active'
+				]}
 				onclick={applyNightOwlPreset}
 			>
 				<span class="nightowl-swatch" aria-hidden="true">
@@ -423,15 +425,16 @@
 		</div>
 
 		<label class="flex items-center justify-between gap-3 mt-3">
-			<span class="text-xs text-gray-600 dark:text-gray-400">{$t('appearance.widescreenMode')}</span
-			>
+			<span class="text-xs text-gray-600 dark:text-gray-400">
+				{$t('appearance.widescreenMode')}
+			</span>
 			<ToggleSwitch value={$widescreenMode} onchange={(value) => widescreenMode.set(value)} />
 		</label>
 
 		<label class="flex items-center justify-between gap-3 mt-3">
-			<span class="text-xs text-gray-600 dark:text-gray-400"
-				>{$t('appearance.expandToolDetails')}</span
-			>
+			<span class="text-xs text-gray-600 dark:text-gray-400">
+				{$t('appearance.expandToolDetails')}
+			</span>
 			<ToggleSwitch value={$expandToolDetails} onchange={(value) => expandToolDetails.set(value)} />
 		</label>
 

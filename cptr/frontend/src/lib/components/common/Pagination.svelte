@@ -5,7 +5,7 @@
 		onpagechange: (page: number) => void;
 	}
 	let { page, totalPages, onpagechange }: Props = $props();
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	// Build page numbers with ellipsis for large page counts
 	const pages = $derived.by((): (number | 'ellipsis')[] => {
@@ -50,8 +50,7 @@
 				<span class="pagination-ellipsis">…</span>
 			{:else}
 				<button
-					class="pagination-btn"
-					class:active={item === page}
+					class={['pagination-btn', item === page && 'active']}
 					onclick={() => onpagechange(item)}
 					aria-label={$t('a11y.page', { page: item })}
 					aria-current={item === page ? 'page' : undefined}

@@ -2,8 +2,8 @@
 	import { toast } from 'svelte-sonner';
 	import Icon from '../Icon.svelte';
 	import Modal from '../Modal.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 	import { onMount } from 'svelte';
 	import {
 		listToolServers,
@@ -12,8 +12,8 @@
 		deleteToolServer,
 		verifyToolServer,
 		type ToolServer
-	} from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
+	} from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
 
 	let servers = $state<ToolServer[]>([]);
 	let loading = $state(true);
@@ -326,9 +326,9 @@
 			<!-- ID + Type -->
 			<div class="flex gap-3">
 				<div class="flex-1">
-					<label for="tool-server-id" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>{$t('toolServers.id')}</label
-					>
+					<label for="tool-server-id" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+						{$t('toolServers.id')}
+					</label>
 					<input
 						id="tool-server-id"
 						bind:this={idInput}
@@ -342,9 +342,9 @@
 					/>
 				</div>
 				<div class="w-28 shrink-0">
-					<label for="tool-server-type" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>{$t('toolServers.type')}</label
-					>
+					<label for="tool-server-type" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+						{$t('toolServers.type')}
+					</label>
 					<select
 						id="tool-server-type"
 						bind:value={formType}
@@ -358,9 +358,9 @@
 			</div>
 
 			<!-- Name -->
-			<label for="tool-server-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-				>{$t('toolServers.name')}</label
-			>
+			<label for="tool-server-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+				{$t('toolServers.name')}
+			</label>
 			<input
 				id="tool-server-name"
 				type="text"
@@ -373,9 +373,9 @@
 
 			<!-- URL (openapi/mcp only) -->
 			{#if formType !== 'mcp_stdio'}
-				<label for="tool-server-url" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.url')}</label
-				>
+				<label for="tool-server-url" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+					{$t('toolServers.url')}
+				</label>
 				<input
 					id="tool-server-url"
 					type="text"
@@ -394,8 +394,9 @@
 				<label
 					for="tool-server-command"
 					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.command')}</label
 				>
+					{$t('toolServers.command')}
+				</label>
 				<input
 					id="tool-server-command"
 					type="text"
@@ -405,9 +406,9 @@
 					spellcheck="false"
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 				/>
-				<label for="tool-server-args" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.args')}</label
-				>
+				<label for="tool-server-args" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+					{$t('toolServers.args')}
+				</label>
 				<input
 					id="tool-server-args"
 					type="text"
@@ -417,9 +418,9 @@
 					spellcheck="false"
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 				/>
-				<label for="tool-server-cwd" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.cwd')}</label
-				>
+				<label for="tool-server-cwd" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+					{$t('toolServers.cwd')}
+				</label>
 				<input
 					id="tool-server-cwd"
 					type="text"
@@ -429,9 +430,9 @@
 					spellcheck="false"
 					class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5 font-mono"
 				/>
-				<label for="tool-server-env" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.env')}</label
-				>
+				<label for="tool-server-env" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2">
+					{$t('toolServers.env')}
+				</label>
 				<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 					{$t('toolServers.envHint')}
 				</p>
@@ -451,8 +452,9 @@
 				<label
 					for="tool-server-spec-path"
 					class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-					>{$t('toolServers.specPath')}</label
 				>
+					{$t('toolServers.specPath')}
+				</label>
 				<input
 					id="tool-server-spec-path"
 					type="text"
@@ -468,9 +470,9 @@
 			{#if formType !== 'mcp_stdio'}
 				<div class="flex gap-3 mt-2">
 					<div class="w-28 shrink-0">
-						<label for="tool-server-auth" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-							>{$t('toolServers.auth')}</label
-						>
+						<label for="tool-server-auth" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+							{$t('toolServers.auth')}
+						</label>
 						<select
 							id="tool-server-auth"
 							bind:value={formAuthType}
@@ -485,8 +487,9 @@
 							<label
 								for="tool-server-api-key"
 								class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-								>{$t('toolServers.apiKey')}</label
 							>
+								{$t('toolServers.apiKey')}
+							</label>
 							<input
 								id="tool-server-api-key"
 								type="password"
@@ -504,8 +507,9 @@
 			<label
 				for="tool-server-description"
 				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-				>{$t('toolServers.description')}</label
 			>
+				{$t('toolServers.description')}
+			</label>
 			<input
 				id="tool-server-description"
 				type="text"
@@ -517,9 +521,12 @@
 			/>
 
 			<!-- Headers -->
-			<label for="tool-server-headers" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-				>{$t('toolServers.headers')}</label
+			<label
+				for="tool-server-headers"
+				class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
 			>
+				{$t('toolServers.headers')}
+			</label>
 			<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 				{$t('toolServers.headersHint')}
 			</p>
@@ -538,9 +545,9 @@
 				<div class="mt-2 text-[0.6875rem] text-gray-500 dark:text-gray-400">
 					{verifyResult.tools.length}
 					{$t('toolServers.toolsFound')}:
-					<span class="text-gray-400 dark:text-gray-500"
-						>{verifyResult.tools.map((t) => t.name).join(', ')}</span
-					>
+					<span class="text-gray-400 dark:text-gray-500">
+						{verifyResult.tools.map((t) => t.name).join(', ')}
+					</span>
 				</div>
 			{/if}
 
@@ -550,8 +557,10 @@
 					{#if editServer}
 						<button
 							class="text-[0.8125rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
-							onclick={handleDelete}>{$t('toolServers.delete')}</button
+							onclick={handleDelete}
 						>
+							{$t('toolServers.delete')}
+						</button>
 						<button
 							class="text-[0.8125rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 disabled:opacity-30"
 							disabled={verifying}

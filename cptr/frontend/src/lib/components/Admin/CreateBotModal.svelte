@@ -7,13 +7,13 @@
 	import Icon from '../Icon.svelte';
 	import DropdownMenu from '../DropdownMenu.svelte';
 	import ModelSelector from '../common/ModelSelector.svelte';
-	import { workspaceList } from '$lib/stores';
-	import { defaultModel } from '$lib/stores/chat';
-	import { getPathDisplayName } from '$lib/utils/paths';
-	import { createBot, updateBot, verifyBotToken, type BotData, type BotForm } from '$lib/apis/bots';
+	import { workspaceList } from '#lib/stores';
+	import { defaultModel } from '#lib/stores/chat';
+	import { getPathDisplayName } from '#lib/utils/paths';
+	import { createBot, updateBot, verifyBotToken, type BotData, type BotForm } from '#lib/apis/bots';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		bot?: BotData | null;
@@ -149,9 +149,9 @@
 			<!-- Platform + Name on same row -->
 			<div class="flex gap-3">
 				<div class="flex-1">
-					<label for="bot-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>{$t('messaging.name')}</label
-					>
+					<label for="bot-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+						{$t('messaging.name')}
+					</label>
 					<input
 						id="bot-name"
 						bind:this={nameInput}
@@ -164,9 +164,9 @@
 					/>
 				</div>
 				<div class="w-28 shrink-0">
-					<label for="bot-platform" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>{$t('messaging.platform')}</label
-					>
+					<label for="bot-platform" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+						{$t('messaging.platform')}
+					</label>
 					<select
 						id="bot-platform"
 						bind:value={platform}
@@ -185,9 +185,9 @@
 			</div>
 		{:else}
 			<!-- Edit mode: just name -->
-			<label for="bot-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-				>{$t('messaging.name')}</label
-			>
+			<label for="bot-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+				{$t('messaging.name')}
+			</label>
 			<input
 				id="bot-name"
 				bind:this={nameInput}
@@ -245,9 +245,9 @@
 		{/if}
 
 		<!-- Allowed senders -->
-		<label for="bot-allowed-senders" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('messaging.allowedSenders')}</label
-		>
+		<label for="bot-allowed-senders" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			{$t('messaging.allowedSenders')}
+		</label>
 		<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 			{$t('messaging.allowedSendersHint')}
 		</p>

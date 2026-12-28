@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ChatInfo } from '$lib/apis/chat';
-	import { t } from '$lib/i18n';
+	import type { ChatInfo } from '#lib/apis/chat';
+	import { t } from '#lib/i18n';
 	import ChatItem from '../common/ChatItem.svelte';
 	import DropdownMenu from '../DropdownMenu.svelte';
 	import Pagination from '../common/Pagination.svelte';

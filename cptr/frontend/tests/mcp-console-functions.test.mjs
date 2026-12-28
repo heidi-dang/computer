@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 const root = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
 const utilitiesUrl = new URL('../src/lib/utils/mcp-console.ts', import.meta.url);
 
 test('server list loads, renders health, caches tools, refreshes safely, reconnects, selects tools, and keeps Admin links', async () => {
@@ -30,7 +30,7 @@ test('server list loads, renders health, caches tools, refreshes safely, reconne
 });
 
 test('tool argument coercion produces enum, boolean, number, object, array, and string values and preserves them for raw JSON', async () => {
-	const { coerceMcpToolArguments, formatMcpToolArguments } = await import(utilitiesUrl);
+	const { coerceMcpToolArguments, formatMcpToolArguments } = await import(utilitiesUrl.href);
 	const properties = {
 		mode: { type: 'string', enum: ['fast', 'safe'] },
 		enabled: { type: 'boolean' },
@@ -71,7 +71,7 @@ test('tool argument coercion produces enum, boolean, number, object, array, and 
 });
 
 test('invalid raw or structured JSON blocks invocation with a visible error contract', async () => {
-	const { coerceMcpToolArguments } = await import(utilitiesUrl);
+	const { coerceMcpToolArguments } = await import(utilitiesUrl.href);
 	const invalidRaw = coerceMcpToolArguments({
 		rawJsonMode: true,
 		rawJson: '{bad json',
@@ -133,7 +133,7 @@ test('streaming Console invocation appends chunks, completes, fails with toast, 
 });
 
 test('SSE parser retains partial frames and flushes a final frame without a trailing blank line', async () => {
-	const { consumeMcpSseBuffer } = await import(utilitiesUrl);
+	const { consumeMcpSseBuffer } = await import(utilitiesUrl.href);
 	const first = consumeMcpSseBuffer(
 		'event: tool_chunk\r\ndata: {"type":"text","text":"hello"}\r\n\r\nevent: tool_done\ndata: {"result":[]}',
 		false

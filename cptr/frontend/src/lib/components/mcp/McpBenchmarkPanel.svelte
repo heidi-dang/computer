@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { McpBenchmarkLeaderboard, McpEngineeringSessionsResponse } from '$lib/apis/mcp';
+	import type { McpBenchmarkLeaderboard, McpEngineeringSessionsResponse } from '#lib/apis/mcp';
 
 	type Props = {
 		benchmark: McpBenchmarkLeaderboard | null;
@@ -50,9 +50,9 @@
 						Server-owned hidden grader · same suite/version
 					</p>
 				</div>
-				<span class="rounded-full bg-emerald-500/10 px-2 py-1 text-[0.6rem] text-emerald-500"
-					>Leaderboard</span
-				>
+				<span class="rounded-full bg-emerald-500/10 px-2 py-1 text-[0.6rem] text-emerald-500">
+					Leaderboard
+				</span>
 			</div>
 			{#if leader}
 				<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -102,9 +102,9 @@
 						Operational telemetry · not comparable across different tasks
 					</p>
 				</div>
-				<span class="app-subtle-surface rounded-full border px-2 py-1 text-[0.6rem] app-muted"
-					>{sessionCount} sessions</span
-				>
+				<span class="app-subtle-surface rounded-full border px-2 py-1 text-[0.6rem] app-muted">
+					{sessionCount} sessions
+				</span>
 			</div>
 			{#if latestSession}
 				<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">

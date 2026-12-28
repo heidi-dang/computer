@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { sidebarOpen, showSearch } from '$lib/stores';
-	import { chatEnabled } from '$lib/stores/chat';
-	import { keybindings, formatChord } from '$lib/stores/keybindings';
-	import { t } from '$lib/i18n';
+	import { sidebarOpen, showSearch } from '#lib/stores';
+	import { chatEnabled } from '#lib/stores/chat';
+	import { keybindings, formatChord } from '#lib/stores/keybindings';
+	import { t } from '#lib/i18n';
 	import Icon from './Icon.svelte';
 	import KeyPill from './KeyPill.svelte';
 
@@ -28,9 +28,9 @@
 		onclick={() => showSearch.set(true)}
 	>
 		<Icon name="search" size={14} />
-		<span class="flex-1 text-left overflow-hidden text-ellipsis whitespace-nowrap"
-			>{$t('search.search')}</span
-		>
+		<span class="flex-1 text-left overflow-hidden text-ellipsis whitespace-nowrap">
+			{$t('search.search')}
+		</span>
 		<KeyPill
 			text={searchShortcut}
 			class="ml-auto shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-100"
@@ -46,9 +46,9 @@
 			onclick={openAutomations}
 		>
 			<Icon name="clock" size={14} />
-			<span class="flex-1 text-left overflow-hidden text-ellipsis whitespace-nowrap"
-				>{$t('automations.title')}</span
-			>
+			<span class="flex-1 text-left overflow-hidden text-ellipsis whitespace-nowrap">
+				{$t('automations.title')}
+			</span>
 		</a>
 	</div>
 {/if}

@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import AsyncMock, patch
 
 from cptr.utils.tools import _control_execution_policy_violation, execute_tool, get_tool_list
 
@@ -91,15 +92,18 @@ class ControlExecutionPolicyTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("denies external tool servers", external)
 
     async def test_policy_removes_disallowed_tools_from_model_schema(self):
-        tools = await get_tool_list(
-            workspace="/tmp/cptr-policy-test",
-            execution_policy={
-                "allow_file_writes": False,
-                "allow_commands": False,
-                "allow_network": False,
-                "allow_package_install": False,
-            },
-        )
+        # Test policy against enabled optional capabilities without touching
+        # the application-global database from an isolated asyncio test loop.
+        with patch("cptr.models.Config.get", new=AsyncMock(return_value=True)):
+            tools = await get_tool_list(
+                workspace="/tmp/cptr-policy-test",
+                execution_policy={
+                    "allow_file_writes": False,
+                    "allow_commands": False,
+                    "allow_network": False,
+                    "allow_package_install": False,
+                },
+            )
         names = {tool["name"] for tool in tools}
         self.assertNotIn("write_file", names)
         self.assertNotIn("edit_file", names)

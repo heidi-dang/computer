@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { slide } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	import { t } from '$lib/i18n';
-	import { expandToolDetails } from '$lib/stores';
+	import { t } from '#lib/i18n';
+	import { expandToolDetails } from '#lib/stores';
 
 	interface Props {
 		item: any;
@@ -190,8 +190,10 @@
 						onclick={(e) => {
 							e.stopPropagation();
 							onapprove(messageId, item.call_id, true);
-						}}>{$t('chat.allow')}</button
+						}}
 					>
+						{$t('chat.allow')}
+					</button>
 					<button
 						class="text-[0.6875rem] px-2 py-0.5 rounded-md
 						text-gray-400 dark:text-gray-500
@@ -200,8 +202,10 @@
 						onclick={(e) => {
 							e.stopPropagation();
 							onapprove(messageId, item.call_id, false);
-						}}>{$t('chat.deny')}</button
+						}}
 					>
+						{$t('chat.deny')}
+					</button>
 				</span>
 			{:else}
 				<div class="flex shrink-0 items-center gap-1 self-center">
@@ -231,7 +235,7 @@
 			>
 				{#if isAskUser}
 					{#each askUserQuestions as question}
-						{@const answer = askUserAnswers[question.id]?.answers?.join(', ')}
+						{const answer = $derived(askUserAnswers[question.id]?.answers?.join(', '))}
 						<div>
 							<div class="text-gray-600 dark:text-gray-300">{question.question}</div>
 							<div class="text-gray-400 dark:text-gray-500">
@@ -282,8 +286,9 @@
 							{:else if toolName === 'run_command'}
 								<code
 									class="block text-xs font-mono text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-900 rounded-lg px-2.5 py-1.5 overflow-x-auto break-all whitespace-pre-wrap"
-									>{args.command}</code
 								>
+									{args.command}
+								</code>
 							{:else}
 								<div class="px-1 space-y-0.5">
 									{#each Object.entries(args) as [key, value]}

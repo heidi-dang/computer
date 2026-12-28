@@ -238,7 +238,9 @@ class FdxIntelligenceServiceTests(unittest.IsolatedAsyncioTestCase):
                         action="impact_v2",
                         options={"base": "HEAD", "depth": 3},
                     )
-                self.assertEqual(result["status"], "ok")
+                self.assertEqual(result["status"], "degraded")
+                self.assertTrue(result["truncated"])
+                self.assertTrue(result["fallback_recommended"])
                 self.assertEqual(result["assurance"], "EXACT")
                 self.assertTrue(result["data"]["payload"].startswith("x" * 1000))
                 self.assertIn("[FDX string truncated by CPTR]", result["data"]["payload"])
@@ -576,6 +578,191 @@ class FdxIntelligenceServiceTests(unittest.IsolatedAsyncioTestCase):
                 ],
             ],
         )
+
+    def test_structured_semantic_status_not_mistaken_for_available(self):
+        self.assertTrue(FdxIntelligenceService._semantic_requires_refresh({"providers": []}))
+        self.assertTrue(
+            FdxIntelligenceService._semantic_requires_refresh(
+                {"providers": [{"health": "available", "freshness": "stale", "generation": 1}]}
+            )
+        )
+        self.assertFalse(
+            FdxIntelligenceService._semantic_requires_refresh(
+                {"providers": [{"health": "available", "freshness": "fresh", "generation": 1}]}
+            )
+        )
+
+    async def test_rust_only_refresh_avoids_ts_inference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Cargo.toml").write_text("[package]")
+            (root / "Cargo.lock").write_text("")
+            service = FdxIntelligenceService()
+            cli = AsyncMock(return_value={"text": "SEMANTIC no providers"})
+            with patch.object(service, "_run_cli", new=cli):
+                await service._prepare_repository_intelligence(
+                    action="semantic_status", root=root, identity=_identity(temp)
+                )
+            self.assertIn(
+                ["semantic", "refresh", "--provider", "scip-rust"],
+                [c.kwargs["argv"] for c in cli.await_args_list],
+            )
+            self.assertFalse((root / "tsconfig.json").exists())
+
+    @staticmethod
+    def _scale_page(count, total, offset=1):
+        paths = [f"py/consumer_{i}.py" for i in range(offset, offset + count)]
+        return {
+            "format": "impact_paths_v1",
+            "assurance": "DEGRADED",
+            "targets": [
+                {
+                    "target": "py/root.py",
+                    "inbound_total": total,
+                    "outbound_total": 0,
+                    "unresolved_total": 0,
+                    "inbound_paths": paths,
+                    "outbound_paths": [],
+                    "unresolved_imports": [],
+                }
+            ],
+            "pagination": {
+                "offset": offset,
+                "limit": 1000,
+                "returned": count,
+                "total": total,
+                "has_more": offset + count <= total,
+                "next_offset": offset + count if offset + count <= total else None,
+                "snapshot_sha256": "a" * 64,
+            },
+        }
+
+    async def test_large_dependency_page_keeps_every_path_without_generic_preview(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / ".git").mkdir()
+            page = self._scale_page(996, 996)
+            daemon = SimpleNamespace(request=AsyncMock(return_value=page))
+            service = FdxIntelligenceService()
+            with patch.object(service, "_daemon", new=AsyncMock(return_value=daemon)):
+                result = await service.execute(
+                    user_id="u",
+                    workspace_id="w",
+                    root=root,
+                    identity=_identity(temp),
+                    action="impact",
+                    options={"paths": ["py/root.py"], "mode": "compact"},
+                )
+            self.assertEqual(len(result["data"]["targets"][0]["inbound_paths"]), 996)
+            self.assertFalse(result["truncated"])
+            self.assertEqual(result["pagination"]["total"], 996)
+            self.assertTrue(result["fallback_recommended"])  # statically inferred evidence
+            self.assertTrue(daemon.request.call_args.args[1]["compact"])
+
+    async def test_partial_page_top_level_truncation_and_continuation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / ".git").mkdir()
+            daemon = SimpleNamespace(request=AsyncMock(return_value=self._scale_page(150, 996)))
+            service = FdxIntelligenceService()
+            with patch.object(service, "_daemon", new=AsyncMock(return_value=daemon)):
+                result = await service.execute(
+                    user_id="u",
+                    workspace_id="w",
+                    root=root,
+                    identity=_identity(temp),
+                    action="impact",
+                    options={
+                        "paths": ["py/root.py"],
+                        "limit": 150,
+                        "offset": 1,
+                        "snapshot": "a" * 64,
+                    },
+                )
+            self.assertTrue(result["truncated"])
+            self.assertEqual(result["pagination"]["next_offset"], 151)
+            self.assertIn("next_offset", result["reason"])
+            self.assertEqual(daemon.request.call_args.args[1]["snapshot"], "a" * 64)
+
+    def test_nested_preview_truncation_is_not_reported_complete(self):
+        data = [{"target": "a.py", "inbound": [{"path": f"f{i}.py"} for i in range(249)]}]
+        bounded, truncated = FdxIntelligenceService._bound_result(data, Path("/tmp/repo"))
+        self.assertTrue(truncated)
+        self.assertEqual(bounded[0]["inbound"][-1], {"truncated_items": 149})
+        malformed = self._scale_page(150, 996)
+        malformed["pagination"]["returned"] = 149
+        _, truncated = FdxIntelligenceService._bound_result(malformed, Path("/tmp/repo"))
+        self.assertTrue(truncated)
+
+    async def test_nested_semantic_discovery_explicit_safe_provider_flags(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "ts").mkdir()
+            (root / "ts" / "tsconfig.json").write_text("{}")
+            (root / "rust").mkdir()
+            (root / "rust" / "Cargo.toml").write_text("[package]")
+            (root / "rust" / "Cargo.lock").write_text("")
+            service = FdxIntelligenceService()
+            cli = AsyncMock(return_value={"text": "SEMANTIC no providers"})
+            with patch.object(service, "_run_cli", new=cli):
+                await service._prepare_repository_intelligence(
+                    action="semantic_status", root=root, identity=_identity(temp)
+                )
+            args = [c.kwargs["argv"] for c in cli.await_args_list]
+            self.assertIn(
+                ["semantic", "refresh", "--provider", "scip-typescript", "--read-only-projects"],
+                args,
+            )
+            self.assertIn(
+                ["semantic", "refresh", "--provider", "scip-rust", "--read-only-projects"], args
+            )
+            self.assertFalse((root / "tsconfig.json").exists())
+
+    async def test_legacy_impact_empty_is_not_a_no_dependency_guarantee(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / ".git").mkdir()
+            daemon = SimpleNamespace(
+                request=AsyncMock(
+                    return_value=[{"target": "calculator.py", "inbound": [], "outbound": []}]
+                )
+            )
+            service = FdxIntelligenceService()
+            with (
+                patch.object(service, "_daemon", new=AsyncMock(return_value=daemon)),
+                patch.object(service, "_prepare_repository_intelligence", new=AsyncMock()),
+            ):
+                result = await service.execute(
+                    user_id="user_1",
+                    workspace_id="ws_1",
+                    root=root,
+                    identity=_identity(temp),
+                    action="impact",
+                    options={"paths": ["calculator.py"]},
+                )
+            self.assertEqual(result["status"], "degraded")
+            self.assertTrue(result["fallback_recommended"])
+            self.assertEqual(result["assurance"], "DEGRADED")
+            self.assertEqual(result["data"][0]["inbound"], [])
+
+    async def test_replaced_fdx_binary_invalidates_resident_daemon(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            service = FdxIntelligenceService()
+            identity = _identity(temp)
+            try:
+                with patch.object(service, "_resolve_binary", return_value="/old/fdx"):
+                    first = await service._daemon(
+                        user_id="user_1", workspace_id="ws_1", root=root, identity=identity
+                    )
+                with patch.object(service, "_resolve_binary", return_value="/new/fdx"):
+                    second = await service._daemon(
+                        user_id="user_1", workspace_id="ws_1", root=root, identity=identity
+                    )
+                self.assertIsNot(first, second)
+                self.assertEqual(second.binary, "/new/fdx")
+            finally:
+                await service.close_all()
 
     async def test_degraded_assurance_preserves_data_and_recommends_fallback(self):
         with tempfile.TemporaryDirectory() as temp:

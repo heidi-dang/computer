@@ -7,9 +7,9 @@
 		resetPassword,
 		updateUsername,
 		deleteUser as apiDeleteUser
-	} from '$lib/apis/admin';
-	import { ApiError } from '$lib/apis';
-	import { t } from '$lib/i18n';
+	} from '#lib/apis/admin';
+	import { ApiError } from '#lib/apis';
+	import { t } from '#lib/i18n';
 
 	interface User {
 		user_id: string;
@@ -92,9 +92,9 @@
 <Modal {onclose} class="w-full max-w-sm mx-4">
 	<div class="p-4">
 		<h2 class="text-sm font-medium text-gray-900 dark:text-white mb-2">{$t('admin.editUser')}</h2>
-		<label for="edit-user-username" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.username')}</label
-		>
+		<label for="edit-user-username" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			{$t('admin.username')}
+		</label>
 		<input
 			id="edit-user-username"
 			type="text"
@@ -104,8 +104,10 @@
 		/>
 		<label
 			for="edit-user-display-name"
-			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">{$t('admin.displayName')}</label
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
 		>
+			{$t('admin.displayName')}
+		</label>
 		<input
 			id="edit-user-display-name"
 			type="text"
@@ -113,9 +115,9 @@
 			bind:value={displayName}
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5"
 		/>
-		<label for="edit-user-password" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.newPasswordLabel')}</label
-		>
+		<label for="edit-user-password" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			{$t('admin.newPasswordLabel')}
+		</label>
 		<input
 			id="edit-user-password"
 			type="password"
@@ -124,9 +126,9 @@
 			autocomplete="new-password"
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5"
 		/>
-		<label for="edit-user-role" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.role')}</label
-		>
+		<label for="edit-user-role" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			{$t('admin.role')}
+		</label>
 		<select
 			id="edit-user-role"
 			bind:value={role}
@@ -139,8 +141,10 @@
 			{#if !isSelf && (user.role !== 'admin' || adminCount > 1)}
 				<button
 					class="text-[0.8125rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
-					onclick={deleteUser}>{$t('admin.delete')}</button
+					onclick={deleteUser}
 				>
+					{$t('admin.delete')}
+				</button>
 			{:else}
 				<span></span>
 			{/if}

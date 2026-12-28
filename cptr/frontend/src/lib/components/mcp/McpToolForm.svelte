@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { McpToolSpec } from '$lib/apis/mcp';
-	import { coerceMcpToolArguments, formatMcpToolArguments } from '$lib/utils/mcp-console';
+	import type { McpToolSpec } from '#lib/apis/mcp';
+	import { coerceMcpToolArguments, formatMcpToolArguments } from '#lib/utils/mcp-console';
 
 	interface Props {
 		tool: McpToolSpec | null;
@@ -125,16 +125,16 @@
 					<label
 						for="mcp-arguments-json"
 						class="mb-1.5 block text-[0.65rem] uppercase tracking-wider app-muted"
-						>Arguments (JSON)</label
 					>
+						Arguments (JSON)
+					</label>
 					<textarea
 						id="mcp-arguments-json"
 						class="{inputClass} min-h-32 resize-y font-mono"
 						bind:value={rawJson}
 						onkeydown={handleKeydown}
 						spellcheck={false}
-						{disabled}
-					></textarea>
+						{disabled}></textarea>
 					{#if jsonError}
 						<p class="mt-1 text-[0.65rem] text-red-400">{jsonError}</p>
 					{/if}
@@ -143,10 +143,10 @@
 				<p class="py-2 text-xs app-muted">This tool takes no parameters.</p>
 			{:else}
 				{#each propEntries as [key, propSchema] (key)}
-					{@const isRequired = required.includes(key)}
-					{@const ptype = propSchema.type ?? 'string'}
-					{@const desc = propSchema.description ?? ''}
-					{@const enumVals = propSchema.enum ?? null}
+					{const isRequired = $derived(required.includes(key))}
+					{const ptype = $derived(propSchema.type ?? 'string')}
+					{const desc = $derived(propSchema.description ?? '')}
+					{const enumVals = $derived(propSchema.enum ?? null)}
 					<div>
 						<label for={`mcp-argument-${key}`} class="mb-1 block text-xs font-medium">
 							<span class="font-mono">{key}</span>
@@ -184,8 +184,7 @@
 								bind:value={formValues[key]}
 								placeholder={ptype === 'array' ? '[]' : '{}'}
 								spellcheck={false}
-								{disabled}
-							></textarea>
+								{disabled}></textarea>
 						{:else if ptype === 'number' || ptype === 'integer'}
 							<input
 								id={`mcp-argument-${key}`}
@@ -201,8 +200,7 @@
 								bind:value={formValues[key]}
 								placeholder={propSchema.examples?.[0] ?? ''}
 								onkeydown={handleKeydown}
-								{disabled}
-							></textarea>
+								{disabled}></textarea>
 						{:else}
 							<input
 								id={`mcp-argument-${key}`}

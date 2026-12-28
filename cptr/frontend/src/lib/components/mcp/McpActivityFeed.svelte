@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
-	import { getMcpActivitySnapshot, openMcpActivityStream } from '$lib/apis/mcp';
+	import { getMcpActivitySnapshot, openMcpActivityStream } from '#lib/apis/mcp';
 	import {
 		applyMcpActivityEvent,
 		hydrateMcpActivity,
 		type McpActivityRow,
 		type McpActivityState
-	} from '$lib/stores/mcp-activity';
+	} from '#lib/stores/mcp-activity';
 	import McpCallCard from './McpCallCard.svelte';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting';
@@ -159,8 +159,9 @@
 			<span class="text-xs font-semibold">Activity</span>
 			<span
 				class="app-subtle-surface rounded-full border px-2 py-0.5 text-[0.62rem] tabular-nums app-muted"
-				>{rows.length}</span
 			>
+				{rows.length}
+			</span>
 			<span
 				class="inline-flex items-center gap-1.5 text-[0.62rem] {status === 'live'
 					? 'text-emerald-500'
@@ -178,13 +179,17 @@
 			<button
 				type="button"
 				class="app-interactive min-h-11 rounded-lg px-2.5 text-[0.68rem] app-muted sm:min-h-0 sm:py-1.5"
-				onclick={() => void refreshAndOpen(true)}>Refresh</button
+				onclick={() => void refreshAndOpen(true)}
 			>
+				Refresh
+			</button>
 			<button
 				type="button"
 				class="app-interactive min-h-11 rounded-lg px-2.5 text-[0.68rem] app-muted sm:min-h-0 sm:py-1.5"
-				onclick={clearPresentation}>Clear</button
+				onclick={clearPresentation}
 			>
+				Clear
+			</button>
 		</div>
 	</div>
 

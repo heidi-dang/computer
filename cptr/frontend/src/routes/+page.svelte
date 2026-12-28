@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import {
 		currentWorkspace,
@@ -27,39 +27,39 @@
 		moveHomeTabToNewSplit,
 		moveHomeTabToGroup,
 		setHomeSplitRatio
-	} from '$lib/stores';
-	import type { Tab, EditorGroup, EditorLayout, SplitDirection, WorkspaceState } from '$lib/stores';
-	import { chatEnabled } from '$lib/stores/chat';
-	import { t } from '$lib/i18n';
-	import { session } from '$lib/session';
+	} from '#lib/stores';
+	import type { Tab, EditorGroup, EditorLayout, SplitDirection, WorkspaceState } from '#lib/stores';
+	import { chatEnabled } from '#lib/stores/chat';
+	import { t } from '#lib/i18n';
+	import { session } from '#lib/session';
 	import { get } from 'svelte/store';
 	import { toast } from 'svelte-sonner';
-	import { getWelcome, getWorkspaceState } from '$lib/apis/state';
-	import { createSession, deleteSession } from '$lib/apis/terminal';
-	import { createBrowserSession, deleteBrowserSession } from '$lib/apis/browser';
-	import { createEntry, writeFile, uploadFiles as uploadFilesApi } from '$lib/apis/files';
-	import { getChat, getChats, type ChatInfo } from '$lib/apis/chat';
-	import { deleteSharePayload, getSharePayload } from '$lib/intents/payloadStore';
-	import type { LaunchIntent, ShareBehavior, SharePayload } from '$lib/intents/types';
-	import DirectoryPicker from '$lib/components/DirectoryPicker.svelte';
-	import GroupTabBar from '$lib/components/GroupTabBar.svelte';
-	import Icon from '$lib/components/Icon.svelte';
-	import WorkspacePicker from '$lib/components/WorkspacePicker.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { TAB_DRAG_MIME } from '$lib/constants';
-	import { isSupportedWorkspacePath } from '$lib/utils/paths';
+	import { getWelcome, getWorkspaceState } from '#lib/apis/state';
+	import { createSession, deleteSession } from '#lib/apis/terminal';
+	import { createBrowserSession, deleteBrowserSession } from '#lib/apis/browser';
+	import { createEntry, writeFile, uploadFiles as uploadFilesApi } from '#lib/apis/files';
+	import { getChat, getChats, type ChatInfo } from '#lib/apis/chat';
+	import { deleteSharePayload, getSharePayload } from '#lib/intents/payloadStore';
+	import type { LaunchIntent, ShareBehavior, SharePayload } from '#lib/intents/types';
+	import DirectoryPicker from '#lib/components/DirectoryPicker.svelte';
+	import GroupTabBar from '#lib/components/GroupTabBar.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import WorkspacePicker from '#lib/components/WorkspacePicker.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { TAB_DRAG_MIME } from '#lib/constants';
+	import { isSupportedWorkspacePath } from '#lib/utils/paths';
 	import {
 		clearWorkspaceRoute,
 		resolveWorkspaceRoute,
 		setWorkspaceRouteForPath
-	} from '$lib/utils/workspaceRoute';
+	} from '#lib/utils/workspaceRoute';
 
-	type FileBrowserComponent = typeof import('$lib/components/FileBrowser.svelte').default;
-	type GitViewComponent = typeof import('$lib/components/GitView.svelte').default;
-	type BrowserPreviewComponent = typeof import('$lib/components/BrowserPreview.svelte').default;
-	type ChatPanelComponent = typeof import('$lib/components/chat/ChatPanel.svelte').default;
-	type FileEditorComponent = typeof import('$lib/components/FileEditor.svelte').default;
-	type TerminalComponent = typeof import('$lib/components/Terminal.svelte').default;
+	type FileBrowserComponent = typeof import('#lib/components/FileBrowser.svelte').default;
+	type GitViewComponent = typeof import('#lib/components/GitView.svelte').default;
+	type BrowserPreviewComponent = typeof import('#lib/components/BrowserPreview.svelte').default;
+	type ChatPanelComponent = typeof import('#lib/components/chat/ChatPanel.svelte').default;
+	type FileEditorComponent = typeof import('#lib/components/FileEditor.svelte').default;
+	type TerminalComponent = typeof import('#lib/components/Terminal.svelte').default;
 
 	let showPicker = $state(false);
 	let pendingIntent = $state<LaunchIntent | null>(null);
@@ -79,7 +79,7 @@
 	let terminalLoad: Promise<TerminalComponent> | null = null;
 
 	function ensureFileBrowser(): Promise<FileBrowserComponent> {
-		fileBrowserLoad ??= import('$lib/components/FileBrowser.svelte').then(
+		fileBrowserLoad ??= import('#lib/components/FileBrowser.svelte').then(
 			({ default: component }) => {
 				LazyFileBrowser = component;
 				return component;
@@ -89,7 +89,7 @@
 	}
 
 	function ensureGitView(): Promise<GitViewComponent> {
-		gitViewLoad ??= import('$lib/components/GitView.svelte').then(({ default: component }) => {
+		gitViewLoad ??= import('#lib/components/GitView.svelte').then(({ default: component }) => {
 			LazyGitView = component;
 			return component;
 		});
@@ -97,7 +97,7 @@
 	}
 
 	function ensureBrowserPreview(): Promise<BrowserPreviewComponent> {
-		browserPreviewLoad ??= import('$lib/components/BrowserPreview.svelte').then(
+		browserPreviewLoad ??= import('#lib/components/BrowserPreview.svelte').then(
 			({ default: component }) => {
 				LazyBrowserPreview = component;
 				return component;
@@ -107,7 +107,7 @@
 	}
 
 	function ensureChatPanel(): Promise<ChatPanelComponent> {
-		chatPanelLoad ??= import('$lib/components/chat/ChatPanel.svelte').then(
+		chatPanelLoad ??= import('#lib/components/chat/ChatPanel.svelte').then(
 			({ default: component }) => {
 				LazyChatPanel = component;
 				return component;
@@ -117,7 +117,7 @@
 	}
 
 	function ensureFileEditor(): Promise<FileEditorComponent> {
-		fileEditorLoad ??= import('$lib/components/FileEditor.svelte').then(
+		fileEditorLoad ??= import('#lib/components/FileEditor.svelte').then(
 			({ default: component }) => {
 				LazyFileEditor = component;
 				return component;
@@ -127,7 +127,7 @@
 	}
 
 	function ensureTerminal(): Promise<TerminalComponent> {
-		terminalLoad ??= import('$lib/components/Terminal.svelte').then(({ default: component }) => {
+		terminalLoad ??= import('#lib/components/Terminal.svelte').then(({ default: component }) => {
 			LazyTerminal = component;
 			return component;
 		});
@@ -430,7 +430,7 @@
 	}
 
 	async function processIntentParams() {
-		const url = new URL($page.url);
+		const url = new URL(page.url.href);
 		const parsed = urlIntent(url);
 		if (parsed) history.replaceState(history.state, '', clearIntentUrl(url));
 		if (!parsed) return;
@@ -608,7 +608,7 @@
 	}
 
 	$effect(() => {
-		const params = $page.url.searchParams;
+		const params = new URLSearchParams(page.url.searchParams.toString());
 		const resolution = resolveWorkspaceRoute(params, $workspaceList);
 		if (resolution.unresolvedId) {
 			if (!$stateLoaded) return;
@@ -640,12 +640,12 @@
 				if (resolution.workspaceId && loaded.workspace_id !== resolution.workspaceId) {
 					lastLoadedPath = null;
 					clearCurrentWorkspace();
-					const next = clearWorkspaceRoute($page.url.searchParams);
+					const next = clearWorkspaceRoute(new URLSearchParams(page.url.searchParams.toString()));
 					await goto(`/?${next.toString()}`, { replaceState: true });
 					return;
 				}
 				if (resolution.source === 'path' && loaded.path !== workspacePath) {
-					const next = new URLSearchParams($page.url.searchParams);
+					const next = new URLSearchParams(page.url.searchParams.toString());
 					next.set('workspace', loaded.path);
 					lastLoadedPath = loaded.path;
 					await goto(`/?${next.toString()}`, { replaceState: true });
@@ -892,7 +892,7 @@
 		addWorkspace(path);
 		// Internal navigation prefers the durable Workspace UUID; unknown paths keep legacy compatibility.
 		const params = setWorkspaceRouteForPath(
-			new URLSearchParams($page.url.searchParams),
+			new URLSearchParams(page.url.searchParams.toString()),
 			path,
 			$workspaceList
 		);
@@ -1141,8 +1141,9 @@
 
 {#if !$currentWorkspace}
 	{#snippet renderHomePane(homePane: EditorGroup)}
-		{@const homeTab =
-			homePane.tabs.find((tab) => tab.id === homePane.activeTabId) ?? homePane.tabs[0]}
+		{const homeTab = $derived(
+			homePane.tabs.find((tab) => tab.id === homePane.activeTabId) ?? homePane.tabs[0]
+		)}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
 			class="split-pane"
@@ -1179,7 +1180,7 @@
 			/>
 			<div class="pane-content">
 				{#each homePane.tabs.filter((tab) => tab.type === 'chat') as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', tab.id !== homePane.activeTabId && 'persisted-tab-hidden']}>
 						{#if LazyChatPanel}
 							<LazyChatPanel
 								chatId={tab.path?.startsWith('new-') || tab.path?.startsWith('pending-')
@@ -1197,7 +1198,7 @@
 					</div>
 				{/each}
 				{#each homePane.tabs.filter((tab) => tab.type === 'file' && tab.filePath) as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', tab.id !== homePane.activeTabId && 'persisted-tab-hidden']}>
 						{#if LazyFileEditor}
 							<LazyFileEditor
 								filePath={tab.filePath!}
@@ -1211,7 +1212,7 @@
 					</div>
 				{/each}
 				{#each homePane.tabs.filter((tab) => tab.type === 'terminal' && tab.sessionId) as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', tab.id !== homePane.activeTabId && 'persisted-tab-hidden']}>
 						{#if LazyTerminal}
 							<LazyTerminal sessionId={tab.sessionId!} />
 						{:else}
@@ -1220,7 +1221,7 @@
 					</div>
 				{/each}
 				{#each homePane.tabs.filter((tab) => tab.type === 'browser' && tab.browserSessionId) as tab (tab.id)}
-					<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== homePane.activeTabId}>
+					<div class={['persisted-tab', tab.id !== homePane.activeTabId && 'persisted-tab-hidden']}>
 						{#if LazyBrowserPreview}
 							<LazyBrowserPreview
 								sessionId={tab.browserSessionId!}
@@ -1247,10 +1248,12 @@
 										class="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900 dark:text-white"
 									>
 										{#if welcomeName}
-											{@const greeting = $t(`home.greeting.${greetingTime}.${greetingVariant}`, {
-												name: greetingNameMarker
-											})}
-											{@const [beforeName, afterName] = greeting.split(greetingNameMarker)}
+											{const greeting = $derived(
+												$t(`home.greeting.${greetingTime}.${greetingVariant}`, {
+													name: greetingNameMarker
+												})
+											)}
+											{const [beforeName, afterName] = $derived(greeting.split(greetingNameMarker))}
 											{beforeName}<span class="capitalize">{welcomeName}</span>{afterName}
 										{:else}
 											Computer
@@ -1295,9 +1298,10 @@
 							</div>
 
 							{#if continuation}
-								{@const unreadCount =
+								{const unreadCount = $derived(
 									$workspaceList.find((workspace) => workspace.path === continuation.path)
-										?.unread_count ?? 0}
+										?.unread_count ?? 0
+								)}
 								<div class="mb-4">
 									<h2 class="mb-1.5 text-[0.6875rem] text-gray-400 dark:text-gray-600">
 										{$t('home.continue')}
@@ -1354,11 +1358,12 @@
 									</h2>
 									<div class="flex flex-col">
 										{#each recent as item}
-											{@const resume = workspaceResumes.get(item.path)}
-											{@const signals = resumeSignals(resume)}
-											{@const unreadCount =
+											{const resume = $derived(workspaceResumes.get(item.path))}
+											{const signals = $derived(resumeSignals(resume))}
+											{const unreadCount = $derived(
 												$workspaceList.find((workspace) => workspace.path === item.path)
-													?.unread_count ?? 0}
+													?.unread_count ?? 0
+											)}
 											<button
 												class="home-workspace-row app-interactive group -mx-2.5 w-[calc(100%+1.25rem)] min-w-0 rounded-xl px-2.5 py-2 text-left transition-colors duration-100"
 												onclick={() => quickOpen(item.path)}
@@ -1425,9 +1430,10 @@
 									</h2>
 									<div class="flex flex-col">
 										{#each nearby as item}
-											{@const unreadCount =
+											{const unreadCount = $derived(
 												$workspaceList.find((workspace) => workspace.path === item.path)
-													?.unread_count ?? 0}
+													?.unread_count ?? 0
+											)}
 											<button
 												class="flex min-w-0 items-center gap-2 py-1 text-left text-xs text-gray-600 transition-colors duration-100 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white"
 												onclick={() => quickOpen(item.path)}
@@ -1473,22 +1479,26 @@
 
 	{#snippet renderHomeLayout(node: EditorLayout)}
 		{#if node.type === 'group'}
-			{@const group = $homeState.groups.find((item) => item.id === node.groupId)}
+			{const group = $derived($homeState.groups.find((item) => item.id === node.groupId))}
 			{#if group}{@render renderHomePane(group)}{/if}
 		{:else}
 			<div
-				class="split-branch"
-				class:split-branch-horizontal={node.direction === 'horizontal'}
-				class:split-branch-vertical={node.direction === 'vertical'}
+				class={[
+					'split-branch',
+					node.direction === 'horizontal' && 'split-branch-horizontal',
+					node.direction === 'vertical' && 'split-branch-vertical'
+				]}
 			>
 				<div class="split-branch-child" style={`flex: ${node.ratio} 1 0%;`}>
 					{@render renderHomeLayout(node.first)}
 				</div>
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div
-					class="split-divider"
-					class:split-divider-h={node.direction === 'horizontal'}
-					class:split-divider-v={node.direction === 'vertical'}
+					class={[
+						'split-divider',
+						node.direction === 'horizontal' && 'split-divider-h',
+						node.direction === 'vertical' && 'split-divider-v'
+					]}
 					onpointerdown={(event) => handleDividerPointerDown(event, node)}
 					onpointermove={handleDividerPointerMove}
 					onpointerup={handleDividerPointerUp}
@@ -1501,7 +1511,7 @@
 		{/if}
 	{/snippet}
 
-	<div class="split-container" class:is-dragging={resizingSplit !== null} role="presentation">
+	<div class={['split-container', resizingSplit !== null && 'is-dragging']} role="presentation">
 		{#if isWideScreen}
 			{@render renderHomeLayout($homeState.layout)}
 		{:else if activeHomeGroup}
@@ -1510,7 +1520,7 @@
 	</div>
 {:else}
 	<!-- Editor groups layout -->
-	<div class="split-container" class:is-dragging={resizingSplit !== null} role="presentation">
+	<div class={['split-container', resizingSplit !== null && 'is-dragging']} role="presentation">
 		{#if isWideScreen && layout}
 			{@render renderLayout(layout)}
 		{:else if activeGroup}
@@ -1521,22 +1531,26 @@
 
 {#snippet renderLayout(node: EditorLayout)}
 	{#if node.type === 'group'}
-		{@const group = allGroups.find((item) => item.id === node.groupId)}
+		{const group = $derived(allGroups.find((item) => item.id === node.groupId))}
 		{#if group}{@render renderPane(group)}{/if}
 	{:else}
 		<div
-			class="split-branch"
-			class:split-branch-horizontal={node.direction === 'horizontal'}
-			class:split-branch-vertical={node.direction === 'vertical'}
+			class={[
+				'split-branch',
+				node.direction === 'horizontal' && 'split-branch-horizontal',
+				node.direction === 'vertical' && 'split-branch-vertical'
+			]}
 		>
 			<div class="split-branch-child" style={`flex: ${node.ratio} 1 0%;`}>
 				{@render renderLayout(node.first)}
 			</div>
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div
-				class="split-divider"
-				class:split-divider-h={node.direction === 'horizontal'}
-				class:split-divider-v={node.direction === 'vertical'}
+				class={[
+					'split-divider',
+					node.direction === 'horizontal' && 'split-divider-h',
+					node.direction === 'vertical' && 'split-divider-v'
+				]}
 				onpointerdown={(event) => handleDividerPointerDown(event, node)}
 				onpointermove={handleDividerPointerMove}
 				onpointerup={handleDividerPointerUp}
@@ -1550,7 +1564,7 @@
 {/snippet}
 
 {#snippet renderPane(group: EditorGroup)}
-	{@const groupTab = getGroupActiveTab(group)}
+	{const groupTab = $derived(getGroupActiveTab(group))}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="split-pane"
@@ -1570,7 +1584,7 @@
 		/>
 		<div class="pane-content">
 			{#each group.tabs.filter((tab) => tab.type === 'files') as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', tab.id !== group.activeTabId && 'persisted-tab-hidden']}>
 					{#if LazyFileBrowser}
 						<LazyFileBrowser />
 					{:else}
@@ -1579,7 +1593,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'file' && tab.filePath) as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', tab.id !== group.activeTabId && 'persisted-tab-hidden']}>
 					{#if LazyFileEditor}
 						<LazyFileEditor
 							filePath={tab.filePath!}
@@ -1593,7 +1607,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'chat') as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', tab.id !== group.activeTabId && 'persisted-tab-hidden']}>
 					{#if LazyChatPanel}
 						<LazyChatPanel
 							workspace={$currentWorkspace!.path}
@@ -1611,7 +1625,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'terminal' && tab.sessionId) as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', tab.id !== group.activeTabId && 'persisted-tab-hidden']}>
 					{#if LazyTerminal}
 						<LazyTerminal sessionId={tab.sessionId!} />
 					{:else}
@@ -1620,7 +1634,7 @@
 				</div>
 			{/each}
 			{#each group.tabs.filter((tab) => tab.type === 'browser' && tab.browserSessionId) as tab (tab.id)}
-				<div class="persisted-tab" class:persisted-tab-hidden={tab.id !== group.activeTabId}>
+				<div class={['persisted-tab', tab.id !== group.activeTabId && 'persisted-tab-hidden']}>
 					{#if LazyBrowserPreview}
 						<LazyBrowserPreview
 							sessionId={tab.browserSessionId!}

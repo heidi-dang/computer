@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { mount, unmount } from 'svelte';
 	import { Editor } from '@tiptap/core';
@@ -18,10 +20,10 @@
 	import { createSlashCommandMention } from './SlashCommandMention';
 	import FileSuggestionPopup from './FileSuggestionPopup.svelte';
 	import SkillSuggestionPopup from './SkillSuggestionPopup.svelte';
-	import { searchFiles } from '$lib/apis/files';
-	import { getSkills } from '$lib/apis/skills';
-	import { uploadFile } from '$lib/apis/files';
-	import type { ChatTask, ContextUsage } from '$lib/apis/chat';
+	import { searchFiles } from '#lib/apis/files';
+	import { getSkills } from '#lib/apis/skills';
+	import { uploadFile } from '#lib/apis/files';
+	import type { ChatTask, ContextUsage } from '#lib/apis/chat';
 	import ModelSelector from '../common/ModelSelector.svelte';
 	import SendButton from './SendButton.svelte';
 	import PlusMenu from './PlusMenu.svelte';
@@ -30,18 +32,18 @@
 	import Tasks from './Tasks.svelte';
 	import AskUserCard from './AskUserCard.svelte';
 	import Icon from '../Icon.svelte';
-	import type { ToolApprovalMode } from '$lib/apis/chat';
+	import type { ToolApprovalMode } from '#lib/apis/chat';
 	import {
 		sttConfigured,
 		ttsConfigured,
 		ttsEnabled,
 		unlockTtsAudioPlayback,
 		voiceModeSttMode
-	} from '$lib/stores/audio';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
-	import { TAB_DRAG_MIME } from '$lib/constants';
-	import { tooltip } from '$lib/tooltip';
+	} from '#lib/stores/audio';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n';
+	import { TAB_DRAG_MIME } from '#lib/constants';
+	import { tooltip } from '#lib/tooltip';
 
 	// Keep screen awake during voice mode conversations
 	let voiceWakeLock: WakeLockSentinel | null = null;
@@ -394,8 +396,7 @@
 	let cachedSkillsWorkspace = '';
 	let activeSlashRange = $state<{ from: number; to: number } | null>(null);
 	type SlashSuggestionItem =
-		| { kind: 'command'; id: string }
-		| { kind: 'skill'; id: string; skill: SkillMentionAttrs };
+		{ kind: 'command'; id: string } | { kind: 'skill'; id: string; skill: SkillMentionAttrs };
 	let slashSuggestionItems = $state<SlashSuggestionItem[]>([]);
 	let slashCommandsEl: HTMLDivElement | undefined = $state();
 
@@ -1282,10 +1283,10 @@
 				<button
 					type="button"
 					aria-label={`${$t('chat.commandCompact')}: ${$t('chat.commandCompactDesc')}`}
-					use:tooltip={{
+					{@attach cptrFromAction(tooltip, () => ({
 						content: $t('chat.commandCompactDesc'),
-						placement: 'top'
-					}}
+						placement: 'top' as const
+					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('compact') ? 'app-interactive-active' : ''} disabled:opacity-50"
 					disabled={sending || streaming}
@@ -1331,10 +1332,10 @@
 				<button
 					type="button"
 					aria-label={`${$t('chat.commandPlan')}: ${$t('chat.commandPlanDesc')}`}
-					use:tooltip={{
+					{@attach cptrFromAction(tooltip, () => ({
 						content: $t('chat.commandPlanDesc'),
-						placement: 'top'
-					}}
+						placement: 'top' as const
+					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('plan') ? 'app-interactive-active' : ''}"
 					onmousedown={(e) => e.preventDefault()}
@@ -1372,10 +1373,10 @@
 				<button
 					type="button"
 					aria-label={`${$t('chat.commandFork')}: ${$t('chat.commandForkDesc')}`}
-					use:tooltip={{
+					{@attach cptrFromAction(tooltip, () => ({
 						content: $t('chat.commandForkDesc'),
-						placement: 'top'
-					}}
+						placement: 'top' as const
+					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('fork') ? 'app-interactive-active' : ''} disabled:opacity-50"
 					disabled={sending || streaming}
@@ -1400,10 +1401,10 @@
 				<button
 					type="button"
 					aria-label={`${$t('chat.commandStatus')}: ${$t('chat.commandStatusDesc')}`}
-					use:tooltip={{
+					{@attach cptrFromAction(tooltip, () => ({
 						content: $t('chat.commandStatusDesc'),
-						placement: 'top'
-					}}
+						placement: 'top' as const
+					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('status') ? 'app-interactive-active' : ''}"
 					onmousedown={(e) => e.preventDefault()}
@@ -1439,10 +1440,10 @@
 				<button
 					type="button"
 					aria-label={`${$t('chat.commandModel')}: ${$t('chat.commandModelDesc')}`}
-					use:tooltip={{
+					{@attach cptrFromAction(tooltip, () => ({
 						content: $t('chat.commandModelDesc'),
-						placement: 'top'
-					}}
+						placement: 'top' as const
+					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('model') ? 'app-interactive-active' : ''}"
 					onmousedown={(e) => e.preventDefault()}
@@ -1464,10 +1465,10 @@
 				<button
 					type="button"
 					aria-label={`${$t('chat.commandListSkills')}: ${$t('chat.commandListSkillsDesc')}`}
-					use:tooltip={{
+					{@attach cptrFromAction(tooltip, () => ({
 						content: $t('chat.commandListSkillsDesc'),
-						placement: 'top'
-					}}
+						placement: 'top' as const
+					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('skills:list') ? 'app-interactive-active' : ''}"
 					onmousedown={(e) => e.preventDefault()}
@@ -1489,10 +1490,10 @@
 				<button
 					type="button"
 					aria-label={`${$t('chat.commandCreateSkill')}: ${$t('chat.commandCreateSkillDesc')}`}
-					use:tooltip={{
+					{@attach cptrFromAction(tooltip, () => ({
 						content: $t('chat.commandCreateSkillDesc'),
-						placement: 'top'
-					}}
+						placement: 'top' as const
+					}))}
 					class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 						{selectedSlashCommand('skills:create') ? 'app-interactive-active' : ''}"
 					onmousedown={(e) => e.preventDefault()}
@@ -1518,10 +1519,10 @@
 					<button
 						type="button"
 						aria-label={`${$t('chat.useSkill')}: ${skill.label}`}
-						use:tooltip={{
+						{@attach cptrFromAction(tooltip, () => ({
 							content: skill.label,
-							placement: 'top'
-						}}
+							placement: 'top' as const
+						}))}
 						class="slash-command-row flex items-center gap-2 w-full h-6 px-2 rounded-xl text-xs text-left transition-colors duration-75
 							{selectedSlashSkill(skill.id) ? 'app-interactive-active' : ''}"
 						onmousedown={(e) => e.preventDefault()}
@@ -1622,9 +1623,11 @@
 			{/if}
 			<div
 				bind:this={editorEl}
-				class="chat-editor-mount scrollbar-hidden"
-				class:opacity-50={sending}
-				class:pointer-events-none={sending}
+				class={[
+					'chat-editor-mount scrollbar-hidden',
+					sending && 'opacity-50',
+					sending && 'pointer-events-none'
+				]}
 			></div>
 		</div>
 

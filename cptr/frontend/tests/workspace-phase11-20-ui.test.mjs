@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const src = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, src), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, src), 'utf8');
 
 test('Phase 11 exposes owner-scoped Workbench sessions without a second live-state transport', async () => {
 	const api = await read('lib/apis/workbench.ts');

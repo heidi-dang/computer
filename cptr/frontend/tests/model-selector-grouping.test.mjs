@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 
 const root = new URL('../src/', import.meta.url);
 const cptrRoot = new URL('../../', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
-const readCptr = (path) => readFile(new URL(path, cptrRoot), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
+const readCptr = (/** @type {string} */ path) => readFile(new URL(path, cptrRoot), 'utf8');
 
 test('chat models expose source and agent metadata needed for grouping', async () => {
 	const store = await read('lib/stores/chat.ts');

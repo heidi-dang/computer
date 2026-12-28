@@ -3,8 +3,8 @@
 	import { toast } from 'svelte-sonner';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 	import Spinner from '../common/Spinner.svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -89,9 +89,9 @@
 			</h3>
 			<div class="flex flex-col gap-2.5">
 				<label class="flex items-center justify-between cursor-pointer">
-					<span class="text-xs text-gray-600 dark:text-gray-400"
-						>{$t('admin.images.enableGeneration')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.images.enableGeneration')}
+					</span>
 					<ToggleSwitch
 						value={generationEnabled}
 						onchange={(v) => {
@@ -103,9 +103,9 @@
 					{$t('admin.images.generationHint')}
 				</p>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-base-url"
-						>{$t('connections.baseUrl')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-base-url">
+						{$t('connections.baseUrl')}
+					</label>
 					<input
 						id="image-generation-base-url"
 						type="text"
@@ -115,9 +115,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-api-key"
-						>{$t('connections.apiKey')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-api-key">
+						{$t('connections.apiKey')}
+					</label>
 					<input
 						id="image-generation-api-key"
 						type="password"
@@ -127,9 +127,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-model"
-						>{$t('automations.model')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-model">
+						{$t('automations.model')}
+					</label>
 					<input
 						id="image-generation-model"
 						type="text"
@@ -139,9 +139,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-size"
-						>{$t('admin.images.size')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-generation-size">
+						{$t('admin.images.size')}
+					</label>
 					<input
 						id="image-generation-size"
 						type="text"
@@ -157,9 +157,9 @@
 			</h3>
 			<div class="flex flex-col gap-2.5">
 				<label class="flex items-center justify-between cursor-pointer">
-					<span class="text-xs text-gray-600 dark:text-gray-400"
-						>{$t('admin.images.enableEditing')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.images.enableEditing')}
+					</span>
 					<ToggleSwitch
 						value={editEnabled}
 						onchange={(v) => {
@@ -171,9 +171,9 @@
 					{$t('admin.images.editHint')}
 				</p>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-base-url"
-						>{$t('connections.baseUrl')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-base-url">
+						{$t('connections.baseUrl')}
+					</label>
 					<input
 						id="image-edit-base-url"
 						type="text"
@@ -183,9 +183,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-api-key"
-						>{$t('connections.apiKey')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-api-key">
+						{$t('connections.apiKey')}
+					</label>
 					<input
 						id="image-edit-api-key"
 						type="password"
@@ -195,9 +195,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-model"
-						>{$t('automations.model')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-model">
+						{$t('automations.model')}
+					</label>
 					<input
 						id="image-edit-model"
 						type="text"
@@ -207,9 +207,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-size"
-						>{$t('admin.images.size')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="image-edit-size">
+						{$t('admin.images.size')}
+					</label>
 					<input
 						id="image-edit-size"
 						type="text"

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { EChartsCoreOption } from 'echarts/core';
-	import type { McpBackendMetricsState } from '$lib/stores/mcp-diagnostics';
+	import type { McpBackendMetricsState } from '#lib/stores/mcp-diagnostics';
 	import McpTimeSeriesChart from './McpTimeSeriesChart.svelte';
 
 	type StreamHealth = {
@@ -337,9 +337,9 @@
 	<div class="app-surface rounded-xl border p-3">
 		<div class="flex items-center justify-between gap-2">
 			<h4 class="text-xs font-semibold">Processes</h4>
-			{#if latest?.cptrProcess}<span class="text-[0.65rem] app-muted"
-					>CPTR PID {latest.cptrProcess.pid}</span
-				>{/if}
+			{#if latest?.cptrProcess}<span class="text-[0.65rem] app-muted">
+					CPTR PID {latest.cptrProcess.pid}
+				</span>{/if}
 		</div>
 		{#if latest?.processes?.length}
 			<div class="mt-2 space-y-1.5">
@@ -348,14 +348,12 @@
 						class="app-subtle-surface grid grid-cols-[minmax(0,1fr)_auto_auto] gap-3 rounded-lg px-2.5 py-2 text-[0.68rem]"
 					>
 						<span class="truncate" title={process.name}>{process.name}</span>
-						<span class="tabular-nums app-muted"
-							>CPU {process.cpuPercent == null ? '—' : `${process.cpuPercent.toFixed(1)}%`}</span
-						>
-						<span class="tabular-nums app-muted"
-							>RAM {process.memoryPercent == null
-								? '—'
-								: `${process.memoryPercent.toFixed(1)}%`}</span
-						>
+						<span class="tabular-nums app-muted">
+							CPU {process.cpuPercent == null ? '—' : `${process.cpuPercent.toFixed(1)}%`}
+						</span>
+						<span class="tabular-nums app-muted">
+							RAM {process.memoryPercent == null ? '—' : `${process.memoryPercent.toFixed(1)}%`}
+						</span>
 					</div>
 				{/each}
 			</div>

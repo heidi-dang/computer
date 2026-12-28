@@ -61,7 +61,7 @@
 </script>
 
 <script lang="ts">
-	import type { DiffLineType, InlineDiffSegment } from '$lib/utils/diff';
+	import type { DiffLineType, InlineDiffSegment } from '#lib/utils/diff';
 
 	interface Props {
 		type: DiffLineType;
@@ -191,8 +191,10 @@
 <code
 	class="syntax-diff-line block px-2 {wrap
 		? 'whitespace-pre-wrap break-words'
-		: 'whitespace-pre'} {className}">{@html html}</code
+		: 'whitespace-pre'} {className}"
 >
+	{@html html}
+</code>
 
 <style>
 	.syntax-diff-line :global(span) {

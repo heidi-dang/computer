@@ -4,10 +4,10 @@
 	 * Shows title, relative time, optional spinner for active chats,
 	 * and an optional context menu button.
 	 */
-	import type { ChatInfo } from '$lib/apis/chat';
-	import { chatStatuses, isChatUnread } from '$lib/stores/chat';
+	import type { ChatInfo } from '#lib/apis/chat';
+	import { chatStatuses, isChatUnread } from '#lib/stores/chat';
 	import Spinner from './Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		chat: ChatInfo;
@@ -63,11 +63,13 @@
 	<span
 		class="flex-1 text-xs truncate min-w-0 {unread
 			? 'font-medium text-gray-900 dark:text-gray-100'
-			: 'text-gray-500 dark:text-gray-500'}">{chat.title}</span
+			: 'text-gray-500 dark:text-gray-500'}"
 	>
-	<span class="text-[0.625rem] text-gray-300 dark:text-gray-700 shrink-0 tabular-nums"
-		>{formatTime(chat.updated_at)}</span
-	>
+		{chat.title}
+	</span>
+	<span class="text-[0.625rem] text-gray-300 dark:text-gray-700 shrink-0 tabular-nums">
+		{formatTime(chat.updated_at)}
+	</span>
 	{#if onmenu}
 		<button
 			class="flex items-center justify-center w-5 h-5 rounded shrink-0 text-gray-300 dark:text-gray-700 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-200 dark:hover:bg-white/8 transition-all duration-75"

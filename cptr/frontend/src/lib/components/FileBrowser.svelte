@@ -5,10 +5,12 @@
 </script>
 
 <script lang="ts">
-	import { activeWorkspace, setFileBrowserCwd, openFileTab, openPreviewTab } from '$lib/stores';
-	import { gitStatusStore, type GitFile } from '$lib/stores/gitStatus.svelte';
-	import { systemEvents } from '$lib/stores/systemEvents.svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
+	import { activeWorkspace, setFileBrowserCwd, openFileTab, openPreviewTab } from '#lib/stores';
+	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.svelte';
+	import { systemEvents } from '#lib/stores/systemEvents.svelte';
+	import { tooltip } from '#lib/tooltip';
 	import {
 		listDir,
 		downloadArchive,
@@ -19,13 +21,13 @@
 		getFileMatches,
 		type FileMatch,
 		type ContentMatch
-	} from '$lib/apis/files';
-	import { fileIconName } from '$lib/utils/fileIcon';
+	} from '#lib/apis/files';
+	import { fileIconName } from '#lib/utils/fileIcon';
 	import Icon from './Icon.svelte';
 	import Spinner from './common/Spinner.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { t } from '$lib/i18n';
-	import { TAB_DRAG_MIME } from '$lib/constants';
+	import { t } from '#lib/i18n';
+	import { TAB_DRAG_MIME } from '#lib/constants';
 
 	interface FileEntry {
 		name: string;
@@ -621,7 +623,7 @@
 		});
 	}
 
-	// fileIconName imported from $lib/utils/fileIcon
+	// fileIconName imported from #lib/utils/fileIcon
 
 	function formatSize(bytes: number | null): string {
 		if (bytes === null || bytes === undefined) return '';
@@ -1131,8 +1133,10 @@
 							: 'text-gray-900 dark:text-white'}"
 						ondragover={(e) => onBreadcrumbDragOver(e, seg.path)}
 						ondragleave={onBreadcrumbDragLeave}
-						ondrop={(e) => onBreadcrumbDrop(e, seg.path)}>{seg.name}</span
+						ondrop={(e) => onBreadcrumbDrop(e, seg.path)}
 					>
+						{seg.name}
+					</span>
 				{:else}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<button
@@ -1143,8 +1147,10 @@
 						onclick={() => navigateTo(seg.path)}
 						ondragover={(e) => onBreadcrumbDragOver(e, seg.path)}
 						ondragleave={onBreadcrumbDragLeave}
-						ondrop={(e) => onBreadcrumbDrop(e, seg.path)}>{seg.name}</button
+						ondrop={(e) => onBreadcrumbDrop(e, seg.path)}
 					>
+						{seg.name}
+					</button>
 				{/if}
 			{/each}
 		</div>
@@ -1153,7 +1159,7 @@
 		<button
 			class="file-toolbar-action app-interactive flex items-center justify-center w-7 h-7 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 shrink-0"
 			onclick={() => fetchDirectory(cwd)}
-			use:tooltip={$t('files.refresh')}
+			{@attach cptrFromAction(tooltip, () => $t('files.refresh'))}
 		>
 			<Icon name="refresh" size={11} />
 		</button>
@@ -1166,7 +1172,7 @@
 				onclick={() => {
 					sortMenuOpen = !sortMenuOpen;
 				}}
-				use:tooltip={$t('files.sort')}
+				{@attach cptrFromAction(tooltip, () => $t('files.sort'))}
 			>
 				<Icon name="sort" size={11} />
 			</button>
@@ -1178,7 +1184,7 @@
 				onclick={() => {
 					toggleAddMenu();
 				}}
-				use:tooltip={$t('files.actions')}
+				{@attach cptrFromAction(tooltip, () => $t('files.actions'))}
 			>
 				<Icon name="three-dots" size={11} />
 			</button>
@@ -1195,8 +1201,12 @@
 				<button
 					class="px-1.5 py-0.5 rounded text-[0.6875rem] font-mono font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/6 transition-colors duration-75"
 					onclick={() => openPreviewTab(p.port)}
-					use:tooltip={$t('files.clickToPreview', { process: p.process })}>:{p.port}</button
+					{@attach cptrFromAction(tooltip, () =>
+						$t('files.clickToPreview', { process: p.process })
+					)}
 				>
+					:{p.port}
+				</button>
 			{/each}
 		</div>
 	{/if}
@@ -1271,8 +1281,10 @@
 				<p class="text-xs text-red-400">{error}</p>
 				<button
 					class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 px-3 py-1 rounded-lg bg-gray-100 dark:bg-white/6 transition-colors duration-100"
-					onclick={() => fetchDirectory(cwd)}>{$t('files.retry')}</button
+					onclick={() => fetchDirectory(cwd)}
 				>
+					{$t('files.retry')}
+				</button>
 			</div>
 		{:else if isSearching}
 			{#if matchLoading}
@@ -1305,30 +1317,32 @@
 							<span class="min-w-0 flex-1 truncate text-xs text-gray-800 dark:text-gray-200">
 								{match.name}
 								{#if parentPath(match.relative_path)}
-									<span class="ml-1.5 text-[0.6875rem] text-gray-400 dark:text-gray-600"
-										>{parentPath(match.relative_path)}</span
-									>
+									<span class="ml-1.5 text-[0.6875rem] text-gray-400 dark:text-gray-600">
+										{parentPath(match.relative_path)}
+									</span>
 								{/if}
 							</span>
 						</button>
 						{#if match.content_matches.length > 0}
-							{@const preview = match.content_matches[0]}
+							{const preview = $derived(match.content_matches[0])}
 							<button
 								class="flex items-center gap-2 w-full h-6 pl-8 pr-2 rounded-lg text-left hover:bg-gray-50 dark:hover:bg-white/4 transition-colors duration-75"
 								onclick={() => openContentMatch(match, preview)}
 							>
 								<span
 									class="w-6 shrink-0 text-right text-[0.625rem] font-mono text-gray-400 dark:text-gray-600"
-									>{preview.line}</span
 								>
+									{preview.line}
+								</span>
 								<span
 									class="min-w-0 flex-1 truncate text-[0.6875rem] font-mono text-gray-500 dark:text-gray-500"
-									>{preview.text}</span
 								>
+									{preview.text}
+								</span>
 								{#if match.content_matches.length > 1}
-									<span class="shrink-0 text-[0.625rem] text-gray-400 dark:text-gray-600"
-										>+{match.content_matches.length - 1}</span
-									>
+									<span class="shrink-0 text-[0.625rem] text-gray-400 dark:text-gray-600">
+										+{match.content_matches.length - 1}
+									</span>
 								{/if}
 							</button>
 						{/if}
@@ -1353,14 +1367,19 @@
 					{@render resultRows(contentOnlyMatches)}
 				{/if}
 				{#if nextMatchOffset !== null}
-					<div use:loadMoreOnVisible class="flex h-8 items-center justify-center">
+					<div
+						{@attach cptrFromAction(loadMoreOnVisible)}
+						class="flex h-8 items-center justify-center"
+					>
 						{#if matchLoadingMore}
 							<Spinner size={12} />
 						{:else if matchLoadMoreError}
 							<button
 								class="text-[0.6875rem] text-gray-400 hover:text-gray-600 dark:text-gray-600 dark:hover:text-gray-400 transition-colors duration-75"
-								onclick={retryMoreMatches}>{$t('files.retry')}</button
+								onclick={retryMoreMatches}
 							>
+								{$t('files.retry')}
+							</button>
 						{/if}
 					</div>
 				{/if}
@@ -1397,16 +1416,17 @@
 						/>
 					</div>
 				{:else}
-					{@const isSelected = selectedPaths.has(entry.path)}
-					{@const isDragTarget =
+					{const isSelected = $derived(selectedPaths.has(entry.path))}
+					{const isDragTarget = $derived(
 						dragOverDir !== null &&
-						(entry.path === dragOverDir || entry.path.startsWith(dragOverDir + '/'))}
-					{@const fileGitStatus = gitStatusForFile(entry)}
-					{@const dirGitStatus = gitStatusForDirectory(entry)}
-					{@const entryGitStatus = fileGitStatus ?? dirGitStatus}
-					{@const entryGitDecoration = entryGitStatus
-						? gitStatusDecoration(entryGitStatus.status)
-						: null}
+							(entry.path === dragOverDir || entry.path.startsWith(dragOverDir + '/'))
+					)}
+					{const fileGitStatus = $derived(gitStatusForFile(entry))}
+					{const dirGitStatus = $derived(gitStatusForDirectory(entry))}
+					{const entryGitStatus = $derived(fileGitStatus ?? dirGitStatus)}
+					{const entryGitDecoration = $derived(
+						entryGitStatus ? gitStatusDecoration(entryGitStatus.status) : null
+					)}
 					<!-- svelte-ignore a11y_no_static_element_interactions -->
 					<button
 						class="group flex items-center gap-1 w-full h-7 pr-2 rounded-lg text-left transition-colors duration-75
@@ -1474,42 +1494,48 @@
 							<span
 								class="flex-1 text-xs truncate {entryGitDecoration
 									? entryGitDecoration.nameColor
-									: 'text-gray-800 dark:text-gray-200'}">{entry.name}</span
+									: 'text-gray-800 dark:text-gray-200'}"
 							>
+								{entry.name}
+							</span>
 						{:else}
 							<span
 								class="flex-1 text-xs truncate {entryGitDecoration
 									? entryGitDecoration.nameColor
-									: 'text-gray-800 dark:text-gray-200'}">{entry.name}</span
+									: 'text-gray-800 dark:text-gray-200'}"
 							>
+								{entry.name}
+							</span>
 						{/if}
 						{#if dirGitStatus && entryGitDecoration}
 							<span
 								class="w-1.5 h-1.5 rounded-full shrink-0 {entryGitDecoration.markerColor}"
-								use:tooltip={gitStatusTooltip(dirGitStatus, entry)}
+								{@attach cptrFromAction(tooltip, () => gitStatusTooltip(dirGitStatus, entry))}
 							></span>
 						{/if}
 						{#if fileGitStatus && entryGitDecoration}
 							<span
 								class="flex shrink-0 items-center gap-1 text-[0.625rem] font-mono font-medium"
-								use:tooltip={gitStatusTooltip(fileGitStatus, entry)}
+								{@attach cptrFromAction(tooltip, () => gitStatusTooltip(fileGitStatus, entry))}
 							>
 								{#if fileGitStatus.binary}
 									<span class={entryGitDecoration.badgeColor}>{entryGitDecoration.char}</span>
 								{:else}
-									<span class="text-green-600 dark:text-green-400"
-										>+{fileGitStatus.additions ?? 0}</span
-									>
-									<span class="text-red-500 dark:text-red-400">-{fileGitStatus.deletions ?? 0}</span
-									>
+									<span class="text-green-600 dark:text-green-400">
+										+{fileGitStatus.additions ?? 0}
+									</span>
+									<span class="text-red-500 dark:text-red-400">
+										-{fileGitStatus.deletions ?? 0}
+									</span>
 								{/if}
 							</span>
 						{/if}
 						{#if entry.type !== 'directory' && entry.size !== null}
 							<span
 								class="ml-1 text-[0.6875rem] font-mono text-gray-400 dark:text-gray-600 shrink-0"
-								>{formatSize(entry.size)}</span
 							>
+								{formatSize(entry.size)}
+							</span>
 						{/if}
 						<!-- Three-dot menu per entry -->
 						<span
@@ -1544,28 +1570,36 @@
 		<div
 			class="flex items-center justify-between h-8 px-2 border-t border-gray-200 dark:border-white/6 shrink-0 bg-blue-50 dark:bg-blue-500/5"
 		>
-			<span class="text-[0.6875rem] font-medium text-blue-600 dark:text-blue-400"
-				>{$t('files.selected', { count: selectedPaths.size })}</span
-			>
+			<span class="text-[0.6875rem] font-medium text-blue-600 dark:text-blue-400">
+				{$t('files.selected', { count: selectedPaths.size })}
+			</span>
 			<div class="flex items-center gap-1">
 				<button
 					class="text-[0.6875rem] px-2 py-0.5 rounded text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/10 transition-colors duration-75"
-					onclick={selectAll}>{$t('files.all')}</button
+					onclick={selectAll}
 				>
+					{$t('files.all')}
+				</button>
 				<button
 					class="text-[0.6875rem] px-2 py-0.5 rounded text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-200 dark:hover:bg-white/10 transition-colors duration-75"
 					onclick={archiveSelected}
-					use:tooltip={$t('files.downloadAsZip')}><Icon name="download" size={12} /></button
+					{@attach cptrFromAction(tooltip, () => $t('files.downloadAsZip'))}
 				>
+					<Icon name="download" size={12} />
+				</button>
 				<button
 					class="text-[0.6875rem] px-2 py-0.5 rounded text-red-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors duration-75"
 					onclick={deleteSelected}
-					use:tooltip={$t('files.deleteSelected')}><Icon name="trash" size={12} /></button
+					{@attach cptrFromAction(tooltip, () => $t('files.deleteSelected'))}
 				>
+					<Icon name="trash" size={12} />
+				</button>
 				<button
 					class="text-[0.6875rem] px-2 py-0.5 rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-75"
-					onclick={clearSelection}><Icon name="xmark" size={11} /></button
+					onclick={clearSelection}
 				>
+					<Icon name="xmark" size={11} />
+				</button>
 			</div>
 		</div>
 	{/if}

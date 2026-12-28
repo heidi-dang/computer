@@ -5,7 +5,7 @@ import type {
 	McpTrafficEvent,
 	McpTrafficSessionSnapshot,
 	McpTrafficSnapshot
-} from '$lib/apis/mcp';
+} from '#lib/apis/mcp';
 
 export type McpTrafficClientState = {
 	id: string;

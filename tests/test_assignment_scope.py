@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import AsyncMock, patch
 
 from cptr.utils.tools import _assignment_scope_violation, execute_tool, get_tool_list
 
@@ -143,9 +144,12 @@ class AssignmentScopeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("authority is locked", locked)
 
     async def test_assignment_scope_advertises_only_path_scoped_capabilities(self):
-        tools = await get_tool_list(
-            workspace="/tmp/disposable-workspace", inspection_scope="assignment"
-        )
+        # Scope must be enforced even when every optional capability is enabled.
+        # Do not connect to the application's default DB from a schema unit test.
+        with patch("cptr.models.Config.get", new=AsyncMock(return_value=True)):
+            tools = await get_tool_list(
+                workspace="/tmp/disposable-workspace", inspection_scope="assignment"
+            )
         names = {tool["name"] for tool in tools}
         self.assertIn("read_file", names)
         self.assertIn("edit_file", names)

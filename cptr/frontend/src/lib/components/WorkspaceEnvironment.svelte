@@ -8,7 +8,7 @@
 		setWorkspaceEnvironmentTarget,
 		type EnvironmentProfileView,
 		type EnvironmentVersionView
-	} from '$lib/apis/workspace-os';
+	} from '#lib/apis/workspace-os';
 
 	interface Props {
 		workspaceId: string;
@@ -299,8 +299,7 @@
 											(envDrafts = {
 												...envDrafts,
 												[profile.profile_id]: event.currentTarget.value
-											})}
-									></textarea>
+											})}></textarea>
 								</label>
 								<label>
 									<span>Packages JSON</span>
@@ -311,8 +310,7 @@
 											(packageDrafts = {
 												...packageDrafts,
 												[profile.profile_id]: event.currentTarget.value
-											})}
-									></textarea>
+											})}></textarea>
 								</label>
 								<label>
 									<span>Settings JSON</span>
@@ -323,8 +321,7 @@
 											(settingsDrafts = {
 												...settingsDrafts,
 												[profile.profile_id]: event.currentTarget.value
-											})}
-									></textarea>
+											})}></textarea>
 								</label>
 								<label>
 									<span>Credential references JSON</span>
@@ -335,8 +332,7 @@
 											(credentialDrafts = {
 												...credentialDrafts,
 												[profile.profile_id]: event.currentTarget.value
-											})}
-									></textarea>
+											})}></textarea>
 								</label>
 							</div>
 							<div class="builder-footer">
@@ -375,8 +371,10 @@
 						<div class="version-list">
 							{#each versions[profile.profile_id] as version (version.version_id)}
 								<div
-									class="version-row"
-									class:active={profile.active_version_id === version.version_id}
+									class={[
+										'version-row',
+										profile.active_version_id === version.version_id && 'active'
+									]}
 								>
 									<div class="min-w-0">
 										<div class="flex flex-wrap items-center gap-2">

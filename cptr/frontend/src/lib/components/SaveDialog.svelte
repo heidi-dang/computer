@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { getWelcome } from '$lib/apis/state';
-	import { listDir } from '$lib/apis/files';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { getWelcome } from '#lib/apis/state';
+	import { listDir } from '#lib/apis/files';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		defaultName?: string;
@@ -147,8 +147,9 @@
 			/>
 			<span
 				class="text-[0.625rem] font-mono font-medium px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/6 text-gray-400 shrink-0"
-				>ESC</span
 			>
+				ESC
+			</span>
 		</div>
 
 		<!-- Location breadcrumb -->
@@ -164,9 +165,9 @@
 					<Icon name="chevron-left" size={13} />
 				</button>
 			{/if}
-			<span class="flex-1 text-[0.6875rem] text-gray-400 dark:text-gray-500 font-mono truncate"
-				>{currentPath}</span
-			>
+			<span class="flex-1 text-[0.6875rem] text-gray-400 dark:text-gray-500 font-mono truncate">
+				{currentPath}
+			</span>
 			<label class="flex items-center gap-1.5 cursor-pointer select-none shrink-0">
 				<input type="checkbox" bind:checked={showHidden} class="w-3 h-3 rounded accent-gray-500" />
 				<span class="text-[0.625rem] text-gray-400">{$t('saveDialog.hidden')}</span>
@@ -184,8 +185,10 @@
 					<p class="text-xs text-red-400">{error}</p>
 					<button
 						class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 px-3 py-1 rounded-lg bg-gray-100 dark:bg-white/6 transition-colors duration-100"
-						onclick={() => fetchDirectories(currentPath)}>{$t('saveDialog.retry')}</button
+						onclick={() => fetchDirectories(currentPath)}
 					>
+						{$t('saveDialog.retry')}
+					</button>
 				</div>
 			{:else if filteredDirs.length === 0}
 				<div class="flex flex-col items-center justify-center py-8">
@@ -221,20 +224,26 @@
 			{#if fileName.trim()}
 				<span
 					class="flex-1 text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono truncate min-w-0"
-					title={savePath}>{savePath}</span
+					title={savePath}
 				>
+					{savePath}
+				</span>
 			{:else}
 				<span class="flex-1"></span>
 			{/if}
 			<button
 				class="text-xs font-medium text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 px-3 py-1.5 rounded-lg transition-colors duration-100 shrink-0"
-				onclick={onclose}>{$t('saveDialog.cancel')}</button
+				onclick={onclose}
 			>
+				{$t('saveDialog.cancel')}
+			</button>
 			<button
 				class="text-xs font-medium text-white dark:text-black bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-white/90 px-3 py-1.5 rounded-lg transition-colors duration-100 disabled:opacity-30 disabled:pointer-events-none shrink-0"
 				onclick={doSave}
-				disabled={!fileName.trim()}>{$t('saveDialog.save')}</button
+				disabled={!fileName.trim()}
 			>
+				{$t('saveDialog.save')}
+			</button>
 		</div>
 	</div>
 </div>

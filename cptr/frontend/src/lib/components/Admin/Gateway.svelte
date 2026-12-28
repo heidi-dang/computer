@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import { onMount } from 'svelte';
-	import { fetchJSON, jsonBody } from '$lib/apis';
-	import { getModelConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import Icon from '$lib/components/Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { fetchJSON, jsonBody } from '#lib/apis';
+	import { getModelConfig, updateConfig } from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
+	import Icon from '#lib/components/Icon.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface ApiKey {
 		id: string;
@@ -107,10 +107,10 @@
 	async function setCapabilityOs(key: ApiKey, enabled: boolean) {
 		updatingCapabilityKeyId = key.id;
 		try {
-			const updated = await fetchJSON<ApiKey & { ok: boolean }>(
-				`/api/gateway/keys/${key.id}`,
-				{ ...jsonBody({ capability_os: enabled }), method: 'PUT' }
-			);
+			const updated = await fetchJSON<ApiKey & { ok: boolean }>(`/api/gateway/keys/${key.id}`, {
+				...jsonBody({ capability_os: enabled }),
+				method: 'PUT'
+			});
 			keys = keys.map((item) => (item.id === key.id ? { ...item, scopes: updated.scopes } : item));
 			toast.success(
 				$t(enabled ? 'admin.gateway.capabilityEnabled' : 'admin.gateway.capabilityDisabled')
@@ -236,7 +236,9 @@
 				{/if}
 			</button>
 		</div>
-		<label class="mb-4 flex cursor-pointer items-start gap-2 text-[0.6875rem] text-gray-500 dark:text-gray-500">
+		<label
+			class="mb-4 flex cursor-pointer items-start gap-2 text-[0.6875rem] text-gray-500 dark:text-gray-500"
+		>
 			<input
 				type="checkbox"
 				class="mt-0.5 h-3 w-3 rounded accent-gray-600"
@@ -244,7 +246,9 @@
 				disabled={creating}
 			/>
 			<span>
-				<span class="block text-gray-600 dark:text-gray-400">{$t('admin.gateway.capabilityOs')}</span>
+				<span class="block text-gray-600 dark:text-gray-400">
+					{$t('admin.gateway.capabilityOs')}
+				</span>
 				<span class="block text-gray-400 dark:text-gray-600">
 					{$t('admin.gateway.capabilityOsDescription')}
 				</span>
@@ -273,7 +277,9 @@
 								{formatDate(key.created_at)}
 							</span>
 							{#if hasCapabilityOs(key)}
-								<span class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[0.625rem] text-gray-500 dark:bg-white/6 dark:text-gray-500">
+								<span
+									class="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 text-[0.625rem] text-gray-500 dark:bg-white/6 dark:text-gray-500"
+								>
 									{$t('admin.gateway.capabilityOs')}
 								</span>
 							{/if}
@@ -313,9 +319,9 @@
 			<div class="space-y-1.5 text-[0.6875rem] font-mono text-gray-600 dark:text-gray-400">
 				<div>
 					<span class="text-gray-400 dark:text-gray-600">{$t('admin.gateway.baseUrl')}</span>
-					<span class="text-gray-700 dark:text-gray-300"
-						>{`${typeof window !== 'undefined' ? window.location.origin : ''}/v1`}</span
-					>
+					<span class="text-gray-700 dark:text-gray-300">
+						{`${typeof window !== 'undefined' ? window.location.origin : ''}/v1`}
+					</span>
 				</div>
 				<div>
 					<span class="text-gray-400 dark:text-gray-600">{$t('admin.gateway.apiKey')}</span>
@@ -345,8 +351,10 @@
 			<button
 				class="text-[0.8125rem] text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-100 disabled:opacity-50"
 				onclick={() => save()}
-				disabled={saving}>{$t('settings.save')}</button
+				disabled={saving}
 			>
+				{$t('settings.save')}
+			</button>
 		</div>
 	{/if}
 </div>

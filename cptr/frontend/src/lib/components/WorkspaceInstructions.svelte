@@ -6,7 +6,7 @@
 		saveWorkspaceInstructions,
 		type WorkspaceInstruction,
 		type WorkspaceInstructionPreview
-	} from '$lib/apis/workspace-os';
+	} from '#lib/apis/workspace-os';
 
 	interface Props {
 		workspaceId: string;
@@ -122,8 +122,7 @@
 		class="instruction-editor"
 		aria-label="Workspace instruction draft"
 		bind:value={draft}
-		oninput={() => (preview = null)}
-	></textarea>
+		oninput={() => (preview = null)}></textarea>
 
 	<div class="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto]">
 		<input class="field" placeholder="Change summary (recommended)" bind:value={changeSummary} />
@@ -165,7 +164,7 @@
 		{:else}
 			<div class="history-list">
 				{#each history.slice(0, 50) as item (item.id)}
-					<article class="history-row" class:current={item.is_current}>
+					<article class={['history-row', item.is_current && 'current']}>
 						<div class="min-w-0">
 							<div class="flex flex-wrap items-center gap-2">
 								<strong>v{item.version}</strong>

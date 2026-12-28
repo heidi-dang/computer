@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WorkspaceLiveEvent, WorkspaceProjection } from '$lib/apis/workspace-os';
+	import type { WorkspaceLiveEvent, WorkspaceProjection } from '#lib/apis/workspace-os';
 
 	interface Props {
 		projection: WorkspaceProjection | null;

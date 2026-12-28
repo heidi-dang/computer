@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { pwaPreferences } from '$lib/stores';
-	import { i18next } from '$lib/i18n';
-	import type { PwaPreferences } from '$lib/intents/types';
+	import { pwaPreferences } from '#lib/stores';
+	import { i18next } from '#lib/i18n';
+	import type { PwaPreferences } from '#lib/intents/types';
 
 	const tr = (key: string, opts?: Record<string, unknown>) => i18next.t(key, opts) as string;
 

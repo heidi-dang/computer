@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { activeTab } from '$lib/stores';
-	import { i18next } from '$lib/i18n';
+	import { activeTab } from '#lib/stores';
+	import { i18next } from '#lib/i18n';
 
 	let visible = $state(false);
 	let ctrlHeld = $state(false);
@@ -142,8 +142,7 @@
 {#if visible}
 	<div class="shortcut-bar">
 		<button
-			class="key inline-flex items-center justify-center"
-			class:active={dictating}
+			class={['key inline-flex items-center justify-center', dictating && 'active']}
 			aria-label={i18next.t('terminal.dictateInput')}
 			title={i18next.t('terminal.dictateInput')}
 			onmousedown={(e) => e.preventDefault()}
@@ -178,8 +177,7 @@
 		{#each keys as key}
 			{#if key.value === '__ctrl__'}
 				<button
-					class="key"
-					class:active={ctrlHeld}
+					class={['key', ctrlHeld && 'active']}
 					onmousedown={(e) => e.preventDefault()}
 					ontouchstart={(e) => {
 						e.preventDefault();
@@ -192,8 +190,10 @@
 							return;
 						}
 						toggleCtrl();
-					}}>{key.label}</button
+					}}
 				>
+					{key.label}
+				</button>
 			{:else}
 				<button
 					class="key"
@@ -209,8 +209,10 @@
 							return;
 						}
 						sendKey(key.value);
-					}}>{key.label}</button
+					}}
 				>
+					{key.label}
+				</button>
 			{/if}
 		{/each}
 	</div>

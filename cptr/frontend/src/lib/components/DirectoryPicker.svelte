@@ -1,14 +1,16 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { goto } from '$app/navigation';
-	import { addWorkspace } from '$lib/stores';
-	import { getWelcome } from '$lib/apis/state';
-	import { createEntry, listDir } from '$lib/apis/files';
+	import { addWorkspace } from '#lib/stores';
+	import { getWelcome } from '#lib/apis/state';
+	import { createEntry, listDir } from '#lib/apis/files';
 	import Icon from './Icon.svelte';
 	import Modal from './Modal.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { tooltip } from '#lib/tooltip';
 
 	interface Props {
 		onclose: () => void;
@@ -371,8 +373,9 @@
 				{/if}
 				<span
 					class="text-[0.625rem] font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/6 text-gray-400 shrink-0"
-					>TAB</span
 				>
+					TAB
+				</span>
 			</div>
 		{:else}
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -386,14 +389,15 @@
 				}}
 			>
 				{#each breadcrumbs as seg, i (seg.path)}
-					{#if i > 1}<span class="text-gray-300 dark:text-gray-600 text-[0.6875rem] font-mono"
-							>/</span
-						>{/if}
+					{#if i > 1}<span class="text-gray-300 dark:text-gray-600 text-[0.6875rem] font-mono">
+							/
+						</span>{/if}
 					{#if i === breadcrumbs.length - 1}
 						<span
 							class="text-[0.6875rem] font-mono text-gray-900 dark:text-white whitespace-nowrap overflow-hidden text-ellipsis"
-							>{seg.name}</span
 						>
+							{seg.name}
+						</span>
 					{:else}
 						<!-- svelte-ignore a11y_no_static_element_interactions -->
 						<span
@@ -404,8 +408,10 @@
 								e.stopPropagation();
 								navigateToPath(seg.path);
 							}}
-							onkeydown={() => {}}>{seg.name}</span
+							onkeydown={() => {}}
 						>
+							{seg.name}
+						</span>
 					{/if}
 				{/each}
 				<span
@@ -422,7 +428,7 @@
 			onclick={() => {
 				actionsMenuOpen = !actionsMenuOpen;
 			}}
-			use:tooltip={$t('files.actions')}
+			{@attach cptrFromAction(tooltip, () => $t('files.actions'))}
 			aria-label={$t('files.actions')}
 		>
 			<Icon name="three-dots" size={12} />
@@ -471,8 +477,10 @@
 				<p class="text-xs text-red-400">{error}</p>
 				<button
 					class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 px-3 py-1 rounded-lg bg-gray-100 dark:bg-white/6 transition-colors duration-100"
-					onclick={() => fetchDirectories(currentPath)}>{$t('directory.retry')}</button
+					onclick={() => fetchDirectories(currentPath)}
 				>
+					{$t('directory.retry')}
+				</button>
 			</div>
 		{:else if filteredDirs.length === 0}
 			<div class="flex flex-col items-center justify-center py-8">
@@ -510,16 +518,22 @@
 	<div class="flex items-center gap-2 px-3.5 pb-3 pt-1 shrink-0">
 		<span
 			class="flex-1 text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono truncate min-w-0"
-			title={currentPath}>{currentPath}</span
+			title={currentPath}
 		>
+			{currentPath}
+		</span>
 		<button
 			class="text-xs text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 px-3 py-1.5 rounded-lg transition-colors duration-100 shrink-0"
-			onclick={onclose}>{$t('directory.cancel')}</button
+			onclick={onclose}
 		>
+			{$t('directory.cancel')}
+		</button>
 		<button
 			class="text-xs text-white dark:text-black bg-gray-900 dark:bg-white hover:bg-gray-800 dark:hover:bg-white/90 px-3 py-1.5 rounded-lg transition-colors duration-100 shrink-0"
-			onclick={selectCurrent}>{$t('directory.open', { name: currentFolderName })}</button
+			onclick={selectCurrent}
 		>
+			{$t('directory.open', { name: currentFolderName })}
+		</button>
 	</div>
 </Modal>
 

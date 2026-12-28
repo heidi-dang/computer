@@ -1,4 +1,4 @@
-import type { McpTopologyConfig } from '$lib/apis/mcp';
+import type { McpTopologyConfig } from '#lib/apis/mcp';
 
 export type McpTopologySelection = { kind: 'client' | 'node' | 'edge'; id: string } | null;
 

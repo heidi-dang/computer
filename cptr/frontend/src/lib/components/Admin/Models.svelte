@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import {
@@ -9,14 +11,14 @@
 		getAdminConfig,
 		updateConfig,
 		type ModelConfigEntry
-	} from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
-	import { refreshChatState } from '$lib/stores/chat';
+	} from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
+	import { tooltip } from '#lib/tooltip';
+	import { refreshChatState } from '#lib/stores/chat';
 	import Icon from '../Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 
 	type ParamRow = { key: string; value: string };
 	type BuiltinToolsConfig = Record<string, boolean>;
@@ -409,17 +411,16 @@ Files:
 
 {#snippet systemPromptField(value: string, onInput: (v: string) => void, placeholder: string)}
 	<div class="mb-2">
-		<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 uppercase tracking-wide"
-			>{$t('models.systemPrompt')}</span
-		>
+		<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 uppercase tracking-wide">
+			{$t('models.systemPrompt')}
+		</span>
 		<textarea
 			class="w-full mt-1 bg-gray-50 dark:bg-white/4 border border-gray-200 dark:border-white/8 rounded-lg px-2.5 py-2 text-[0.6875rem] font-mono text-gray-600 dark:text-gray-400 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none resize-y leading-relaxed"
 			rows="6"
 			{placeholder}
 			{value}
 			oninput={(e) => onInput((e.target as HTMLTextAreaElement).value)}
-			spellcheck="false"
-		></textarea>
+			spellcheck="false"></textarea>
 		<div class="flex items-center gap-2 mt-1">
 			<button
 				class="text-[0.625rem] text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-400 transition-colors duration-75"
@@ -445,8 +446,9 @@ Files:
 					<div class="flex items-baseline gap-2 h-5">
 						<code
 							class="text-[0.625rem] font-mono text-gray-500 dark:text-gray-500 shrink-0 select-all"
-							>{`{{${v.name}}}`}</code
 						>
+							{`{{${v.name}}}`}
+						</code>
 						<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 truncate">{v.desc}</span>
 					</div>
 				{/each}
@@ -462,9 +464,9 @@ Files:
 	onAdd: () => void
 )}
 	<div class="mb-2">
-		<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 uppercase tracking-wide"
-			>{$t('models.requestParams')}</span
-		>
+		<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 uppercase tracking-wide">
+			{$t('models.requestParams')}
+		</span>
 		{#each rows as row, i}
 			<div class="group/row flex items-center gap-1.5 h-6">
 				<input
@@ -513,8 +515,10 @@ Files:
 	<div class="mb-2">
 		<label
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 uppercase tracking-wide"
-			for={inputId}>{$t('admin.compactTokenThreshold')}</label
+			for={inputId}
 		>
+			{$t('admin.compactTokenThreshold')}
+		</label>
 		<div class="flex items-center gap-1.5 mt-1">
 			<input
 				id={inputId}
@@ -526,9 +530,9 @@ Files:
 				placeholder={$t('admin.compactTokenThreshold')}
 				class="w-24 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
 			/>
-			<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-				>{$t('admin.compactTokenThresholdUnit')}</span
-			>
+			<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+				{$t('admin.compactTokenThresholdUnit')}
+			</span>
 		</div>
 	</div>
 {/snippet}
@@ -541,9 +545,9 @@ Files:
 )}
 	<div class="mb-2">
 		<div class="flex items-center justify-between mb-1">
-			<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 uppercase tracking-wide"
-				>{$t('models.builtinTools')}</span
-			>
+			<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 uppercase tracking-wide">
+				{$t('models.builtinTools')}
+			</span>
 			{#if Object.keys(tools).length > 0}
 				<button
 					class="text-[0.625rem] text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-400 transition-colors duration-75"
@@ -588,7 +592,7 @@ Files:
 					onclick={refreshModels}
 					disabled={refreshing || saving || bulkUpdating}
 					aria-label={$t('models.refresh')}
-					use:tooltip={$t('models.refresh')}
+					{@attach cptrFromAction(tooltip, () => $t('models.refresh'))}
 				>
 					<Icon name="refresh" size={13} class={refreshing ? 'animate-spin' : ''} />
 				</button>
@@ -613,9 +617,9 @@ Files:
 				class="group flex items-center gap-2 w-full h-7 text-left"
 				onclick={() => (globalExpanded = !globalExpanded)}
 			>
-				<span class="flex-1 text-[0.8125rem] text-gray-500 dark:text-gray-400"
-					>{$t('models.defaults')}</span
-				>
+				<span class="flex-1 text-[0.8125rem] text-gray-500 dark:text-gray-400">
+					{$t('models.defaults')}
+				</span>
 				{#if configuredRowCount(globalRows) > 0 || globalSystemPrompt.trim()}
 					<span class="text-[0.625rem] text-gray-400 dark:text-gray-600">
 						{#if globalSystemPrompt.trim()}prompt{/if}

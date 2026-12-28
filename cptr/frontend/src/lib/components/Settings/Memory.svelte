@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
-	import { t } from '$lib/i18n';
-	import { currentWorkspace } from '$lib/stores';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
+	import { t } from '#lib/i18n';
+	import { currentWorkspace } from '#lib/stores';
 	import {
 		getMemory,
 		updateMemory,
 		updateMemorySettings,
 		type MemorySettings
-	} from '$lib/apis/memory';
+	} from '#lib/apis/memory';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -84,9 +84,9 @@
 
 				{#if settings.enabled}
 					<label class="flex items-center justify-between cursor-pointer">
-						<span class="text-xs text-gray-600 dark:text-gray-400"
-							>{$t('memory.assistantCanSave')}</span
-						>
+						<span class="text-xs text-gray-600 dark:text-gray-400">
+							{$t('memory.assistantCanSave')}
+						</span>
 						<ToggleSwitch
 							value={settings.tool_enabled}
 							onchange={(v) => (settings = { ...settings!, tool_enabled: v })}
@@ -94,9 +94,9 @@
 					</label>
 
 					<label class="flex items-center justify-between cursor-pointer">
-						<span class="text-xs text-gray-600 dark:text-gray-400"
-							>{$t('memory.backgroundReview')}</span
-						>
+						<span class="text-xs text-gray-600 dark:text-gray-400">
+							{$t('memory.backgroundReview')}
+						</span>
 						<ToggleSwitch
 							value={settings.background_review_enabled}
 							onchange={(v) => (settings = { ...settings!, background_review_enabled: v })}

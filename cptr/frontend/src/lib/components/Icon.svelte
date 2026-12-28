@@ -182,8 +182,10 @@
 			font-size="7"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">JS</text
+			stroke="none"
 		>
+			JS
+		</text>
 	{:else if name === 'typescript-logo'}
 		<rect x="4" y="4" width="16" height="16" rx="2" />
 		<text
@@ -193,8 +195,10 @@
 			font-size="7"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">TS</text
+			stroke="none"
 		>
+			TS
+		</text>
 	{:else if name === 'react'}
 		<ellipse cx="12" cy="12" rx="9" ry="3.5" />
 		<ellipse cx="12" cy="12" rx="9" ry="3.5" transform="rotate(60 12 12)" />
@@ -212,8 +216,10 @@
 			font-size="7"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">R</text
+			stroke="none"
 		>
+			R
+		</text>
 	{:else if name === 'go-logo'}
 		<path d="M3 9H10" />
 		<path d="M2 12H9" />
@@ -225,8 +231,10 @@
 			font-size="8"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">GO</text
+			stroke="none"
 		>
+			GO
+		</text>
 	{:else if name === 'java-logo'}
 		<path d="M9 18H17" />
 		<path d="M8 14H18L17 18C16.6667 19.3333 15.5 20 12.5 20C9.5 20 8.33333 19.3333 8 18L7 14H8Z" />
@@ -242,8 +250,10 @@
 			font-size="8"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">C</text
+			stroke="none"
 		>
+			C
+		</text>
 	{:else if name === 'cpp-logo'}
 		<path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" />
 		<text
@@ -253,8 +263,10 @@
 			font-size="8"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">C</text
+			stroke="none"
 		>
+			C
+		</text>
 		<path d="M14.5 10V14M12.5 12H16.5M19 10V14M17 12H21" />
 	{:else if name === 'c-sharp-logo'}
 		<path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" />
@@ -265,8 +277,10 @@
 			font-size="7"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">C#</text
+			stroke="none"
 		>
+			C#
+		</text>
 	{:else if name === 'ruby-logo'}
 		<path d="M12 3L20 8L17 18L12 21L7 18L4 8L12 3Z" />
 		<path d="M4 8H20L12 21L4 8Z" />
@@ -280,8 +294,10 @@
 			font-size="6"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">PHP</text
+			stroke="none"
 		>
+			PHP
+		</text>
 	{:else if name === 'kotlin-logo'}
 		<path d="M5 4H19L5 18V4Z" />
 		<path d="M5 20L12 13L19 20H5Z" />
@@ -361,8 +377,10 @@
 			font-size="5"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">CSV</text
+			stroke="none"
 		>
+			CSV
+		</text>
 	{:else if name === 'pdf-logo'}
 		<path
 			d="M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z"
@@ -375,8 +393,10 @@
 			font-size="5.5"
 			font-weight="700"
 			fill="currentColor"
-			stroke="none">PDF</text
+			stroke="none"
 		>
+			PDF
+		</text>
 	{:else if name === 'docx-logo'}
 		<path
 			d="M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z"

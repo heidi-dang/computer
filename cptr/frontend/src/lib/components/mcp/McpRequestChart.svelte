@@ -6,7 +6,7 @@
 		requestTimeline,
 		type McpRequestTimelineBucket,
 		type McpTrafficState
-	} from '$lib/stores/mcp-traffic';
+	} from '#lib/stores/mcp-traffic';
 	import McpTimeSeriesChart from './McpTimeSeriesChart.svelte';
 
 	type Props = {
@@ -251,12 +251,12 @@
 				class="mb-1 flex flex-wrap items-center justify-between gap-2 px-1 text-[0.62rem] app-muted"
 			>
 				<div class="flex items-center gap-3">
-					<span class="inline-flex items-center gap-1.5"
-						><span class="h-0.5 w-4 rounded-full bg-emerald-400"></span>Successful</span
-					>
-					<span class="inline-flex items-center gap-1.5"
-						><span class="h-0.5 w-4 rounded-full bg-rose-400"></span>Failed</span
-					>
+					<span class="inline-flex items-center gap-1.5">
+						<span class="h-0.5 w-4 rounded-full bg-emerald-400"></span>Successful
+					</span>
+					<span class="inline-flex items-center gap-1.5">
+						<span class="h-0.5 w-4 rounded-full bg-rose-400"></span>Failed
+					</span>
 				</div>
 				<span>Hover or touch for exact bucket values</span>
 			</div>

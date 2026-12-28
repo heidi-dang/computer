@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		item: any;
@@ -134,9 +134,9 @@
 									<span class="min-w-0 text-xs">
 										<span class="text-gray-800 dark:text-gray-100">{option.label}</span>
 										{#if optionIndex === 0}
-											<span class="ml-1.5 text-[0.625rem] text-gray-400 dark:text-gray-500"
-												>{$t('chat.recommended')}</span
-											>
+											<span class="ml-1.5 text-[0.625rem] text-gray-400 dark:text-gray-500">
+												{$t('chat.recommended')}
+											</span>
 										{/if}
 										<span class="mt-0.5 block leading-relaxed text-gray-500 dark:text-gray-400">
 											{option.description}

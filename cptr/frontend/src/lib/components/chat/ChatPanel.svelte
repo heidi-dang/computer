@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import {
 		getChat,
 		getChats,
@@ -22,7 +24,7 @@
 		type ToolApprovalMode,
 		type ContextUsage,
 		type ChatTask
-	} from '$lib/apis/chat';
+	} from '#lib/apis/chat';
 	import {
 		chatModels,
 		defaultModel,
@@ -32,8 +34,8 @@
 		unregisterStreamingChat,
 		updateChatStatuses,
 		registerToolApprovalShortcutHandler
-	} from '$lib/stores/chat';
-	import { socketStore } from '$lib/stores/socket.svelte';
+	} from '#lib/stores/chat';
+	import { socketStore } from '#lib/stores/socket.svelte';
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { get } from 'svelte/store';
 	import {
@@ -42,8 +44,8 @@
 		streamingBehavior,
 		toolApprovalMode as defaultToolApprovalMode,
 		widescreenMode
-	} from '$lib/stores';
-	import { getPathDisplayName } from '$lib/utils/paths';
+	} from '#lib/stores';
+	import { getPathDisplayName } from '#lib/utils/paths';
 	import {
 		ttsEnabled,
 		ttsConfigured,
@@ -53,7 +55,7 @@
 		ttsPlaybackEnabled,
 		ttsVoice,
 		unlockTtsAudioPlayback
-	} from '$lib/stores/audio';
+	} from '#lib/stores/audio';
 
 	import ChatInput from './ChatInput.svelte';
 	import UserMessage from './UserMessage.svelte';
@@ -61,13 +63,13 @@
 	import ChatHistory from './ChatHistory.svelte';
 	import StatusModal from './StatusModal.svelte';
 	import SkillsModal from './SkillsModal.svelte';
-	import { listCommandSessions, type CommandSession } from '$lib/apis/terminal';
-	import { getSkills, type SkillInfo } from '$lib/apis/skills';
+	import { listCommandSessions, type CommandSession } from '#lib/apis/terminal';
+	import { getSkills, type SkillInfo } from '#lib/apis/skills';
 	import Spinner from '../common/Spinner.svelte';
 	import Icon from '../Icon.svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	type PreparedTtsAudio = {
 		promise: Promise<Blob>;
@@ -1797,7 +1799,7 @@
 					class="touch-target app-interactive relative flex size-7 shrink-0 items-center justify-center rounded-xl transition-colors duration-75 {statusButtonClass}"
 					aria-label={$t('bar.newChat')}
 					title={$t('bar.newChat')}
-					use:tooltip={$t('bar.newChat')}
+					{@attach cptrFromAction(tooltip, () => $t('bar.newChat'))}
 					onclick={handleNewChatCommand}
 				>
 					<Icon name="chat-plus" size={14} />
@@ -1808,7 +1810,7 @@
 					class="touch-target app-interactive relative flex size-7 shrink-0 items-center justify-center rounded-xl transition-colors duration-75 {statusButtonClass}"
 					aria-label={statusTitle}
 					title={statusTitle}
-					use:tooltip={statusTitle}
+					{@attach cptrFromAction(tooltip, () => statusTitle)}
 					onclick={handleStatusCommand}
 				>
 					<Icon name="list" size={13} />

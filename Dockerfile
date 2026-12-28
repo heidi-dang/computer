@@ -1,11 +1,15 @@
 # ── Stage 1: Build the SvelteKit frontend ──────────────────
 FROM --platform=$BUILDPLATFORM node:22-slim@sha256:83f487e0a63425e5b4d146fb5e5be574bcbe1b7b843d3ebafdd95eaf7767a7e5 AS frontend-builder
 
+# Build-only requirements for exact pinned ELK generation; runtime image is unchanged.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates git openjdk-17-jdk-headless unzip curl \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /build/frontend
 COPY cptr/frontend/package.json cptr/frontend/package-lock.json ./
 RUN npm ci
 COPY cptr/frontend/ ./
-RUN npm run build
+RUN npm run build:clean
 
 
 # ── Stage 2: Install Python dependencies & build wheel ─────

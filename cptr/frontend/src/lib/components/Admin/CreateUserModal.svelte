@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import Modal from '../Modal.svelte';
-	import { createUser as apiCreateUser } from '$lib/apis/admin';
-	import { ApiError } from '$lib/apis';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { createUser as apiCreateUser } from '#lib/apis/admin';
+	import { ApiError } from '#lib/apis';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		onclose: () => void;
@@ -57,9 +57,9 @@
 		}}
 	>
 		<h2 class="text-sm font-medium text-gray-900 dark:text-white mb-2">{$t('admin.newUser')}</h2>
-		<label for="create-user-username" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.username')}</label
-		>
+		<label for="create-user-username" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			{$t('admin.username')}
+		</label>
 		<input
 			id="create-user-username"
 			bind:this={usernameInput}
@@ -72,8 +72,10 @@
 		/>
 		<label
 			for="create-user-display-name"
-			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">{$t('admin.displayName')}</label
+			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
 		>
+			{$t('admin.displayName')}
+		</label>
 		<input
 			id="create-user-display-name"
 			type="text"
@@ -83,9 +85,9 @@
 			spellcheck="false"
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5"
 		/>
-		<label for="create-user-password" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.passwordLabel')}</label
-		>
+		<label for="create-user-password" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			{$t('admin.passwordLabel')}
+		</label>
 		<input
 			id="create-user-password"
 			type="password"
@@ -94,9 +96,9 @@
 			autocomplete="new-password"
 			class="block w-full bg-transparent text-[0.8125rem] text-gray-700 dark:text-gray-300 placeholder:text-gray-300 dark:placeholder:text-gray-700 outline-none py-0.5"
 		/>
-		<label for="create-user-role" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1"
-			>{$t('admin.role')}</label
-		>
+		<label for="create-user-role" class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-1">
+			{$t('admin.role')}
+		</label>
 		<select
 			id="create-user-role"
 			bind:value={role}

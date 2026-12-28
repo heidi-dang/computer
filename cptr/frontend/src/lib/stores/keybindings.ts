@@ -23,8 +23,8 @@ import {
 	splitCurrentTab,
 	closeGroup,
 	sidebarOpen
-} from '$lib/stores';
-import { openChatTab } from '$lib/stores';
+} from '#lib/stores';
+import { openChatTab } from '#lib/stores';
 
 // ── Action IDs ──────────────────────────────────────────────────
 
@@ -255,13 +255,7 @@ export function executeAction(
 ): boolean {
 	const dispatchHomeAction = (
 		detail:
-			| 'newChat'
-			| 'newTerminal'
-			| 'newBrowser'
-			| 'closeTab'
-			| 'nextTab'
-			| 'prevTab'
-			| 'toggleSplit'
+			'newChat' | 'newTerminal' | 'newBrowser' | 'closeTab' | 'nextTab' | 'prevTab' | 'toggleSplit'
 	) => {
 		if (typeof window !== 'undefined')
 			window.dispatchEvent(new CustomEvent('cptr:home-action', { detail }));

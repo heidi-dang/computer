@@ -5,7 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { compile, preprocess } from 'svelte/compiler';
 
 const root = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
 
 test('Capability OS publishes one typed selected-task SSE contract', async () => {
 	const api = await read('lib/apis/mcp.ts');
@@ -90,7 +90,7 @@ test('Capability OS renders real task-scoped ChatGPT action lifecycle from backe
 	assert.match(source, /activeActionCount/);
 	assert.match(source, /recentActions/);
 	assert.match(source, /action\.source === 'chatgpt'/);
-	assert.match(source, />ChatGPT</);
+	assert.match(source, />\s*ChatGPT\s*</);
 	assert.match(source, /aria-live="polite"/);
 	assert.match(source, /data-status=\{action\.status\}/);
 	assert.doesNotMatch(source, /fake action|simulated action|demo action/i);

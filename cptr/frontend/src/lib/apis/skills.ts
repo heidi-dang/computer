@@ -1,7 +1,7 @@
 /**
  * Skills API: list available skills for the $ mention picker.
  */
-import { fetchJSON } from '$lib/apis';
+import { fetchJSON } from '#lib/apis';
 
 export interface SkillInfo {
 	name: string;

@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { getUsage, type UsageHeatmapEntry, type UsageResponse } from '$lib/apis/chat';
-	import { i18next } from '$lib/i18n';
-	import { chatModels } from '$lib/stores/chat';
-	import { tooltip } from '$lib/tooltip';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { getUsage, type UsageHeatmapEntry, type UsageResponse } from '#lib/apis/chat';
+	import { i18next } from '#lib/i18n';
+	import { chatModels } from '#lib/stores/chat';
+	import { tooltip } from '#lib/tooltip';
 
 	type HeatmapMode = 'daily' | 'weekly' | 'cumulative';
 	type HeatmapCell = UsageHeatmapEntry | null;
@@ -361,7 +363,7 @@
 											intensity(entry)
 										]}"
 										aria-label={tooltipFor(entry)}
-										use:tooltip={tooltipFor(entry)}
+										{@attach cptrFromAction(tooltip, () => tooltipFor(entry))}
 									></div>
 								{:else}
 									<div class="h-full w-full"></div>
@@ -409,54 +411,53 @@
 					</h3>
 					<div class="flex flex-col gap-2.5">
 						<div class="flex items-center justify-between gap-2.5">
-							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-								>{tr('usage.models')}</span
-							>
-							<span class="shrink-0 text-xs text-gray-900 dark:text-white"
-								>{usage.totals.models_used.toLocaleString()}</span
-							>
+							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+								{tr('usage.models')}
+							</span>
+							<span class="shrink-0 text-xs text-gray-900 dark:text-white">
+								{usage.totals.models_used.toLocaleString()}
+							</span>
 						</div>
 						<div class="flex items-center justify-between gap-2.5">
-							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-								>{tr('usage.averageTokensPerChat')}</span
-							>
-							<span class="shrink-0 text-xs text-gray-900 dark:text-white"
-								>{formatNumber(usage.insights.average_tokens_per_chat)}</span
-							>
+							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+								{tr('usage.averageTokensPerChat')}
+							</span>
+							<span class="shrink-0 text-xs text-gray-900 dark:text-white">
+								{formatNumber(usage.insights.average_tokens_per_chat)}
+							</span>
 						</div>
 						<div class="flex items-center justify-between gap-2.5">
-							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-								>{tr('usage.averageMessagesPerActiveDay')}</span
-							>
-							<span class="shrink-0 text-xs text-gray-900 dark:text-white"
-								>{usage.insights.average_messages_per_active_day.toLocaleString()}</span
-							>
+							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+								{tr('usage.averageMessagesPerActiveDay')}
+							</span>
+							<span class="shrink-0 text-xs text-gray-900 dark:text-white">
+								{usage.insights.average_messages_per_active_day.toLocaleString()}
+							</span>
 						</div>
 						<div class="flex items-center justify-between gap-2.5">
-							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-								>{tr('usage.userMessages')}</span
-							>
-							<span class="shrink-0 text-xs text-gray-900 dark:text-white"
-								>{usage.totals.user_messages.toLocaleString()} · {usage.insights
-									.user_message_share}%</span
-							>
+							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+								{tr('usage.userMessages')}
+							</span>
+							<span class="shrink-0 text-xs text-gray-900 dark:text-white">
+								{usage.totals.user_messages.toLocaleString()} · {usage.insights.user_message_share}%
+							</span>
 						</div>
 						<div class="flex items-center justify-between gap-2.5">
-							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-								>{tr('usage.assistantMessages')}</span
-							>
-							<span class="shrink-0 text-xs text-gray-900 dark:text-white"
-								>{usage.totals.assistant_messages.toLocaleString()} · {usage.insights
-									.assistant_message_share}%</span
-							>
+							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+								{tr('usage.assistantMessages')}
+							</span>
+							<span class="shrink-0 text-xs text-gray-900 dark:text-white">
+								{usage.totals.assistant_messages.toLocaleString()} · {usage.insights
+									.assistant_message_share}%
+							</span>
 						</div>
 						<div class="flex items-center justify-between gap-2.5">
-							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-								>{tr('usage.totalChats')}</span
-							>
-							<span class="shrink-0 text-xs text-gray-900 dark:text-white"
-								>{usage.totals.total_chats.toLocaleString()}</span
-							>
+							<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+								{tr('usage.totalChats')}
+							</span>
+							<span class="shrink-0 text-xs text-gray-900 dark:text-white">
+								{usage.totals.total_chats.toLocaleString()}
+							</span>
 						</div>
 					</div>
 				</section>
@@ -469,9 +470,9 @@
 						<div class="flex flex-col gap-2.5">
 							{#each usage.top_models as model}
 								<div class="flex items-center justify-between gap-2.5">
-									<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-										>{modelName(model.model_id)}</span
-									>
+									<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+										{modelName(model.model_id)}
+									</span>
 									<span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">
 										{model.messages.toLocaleString()}
 										{tr('usage.messages')} · {formatNumber(model.total_tokens)}
@@ -490,9 +491,9 @@
 						<div class="flex flex-col gap-2.5">
 							{#each usage.top_tools as tool}
 								<div class="flex items-center justify-between gap-2.5">
-									<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400"
-										>{tool.name}</span
-									>
+									<span class="min-w-0 truncate text-xs text-gray-600 dark:text-gray-400">
+										{tool.name}
+									</span>
 									<span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">
 										{tool.count.toLocaleString()}
 										{tr('usage.runs')}

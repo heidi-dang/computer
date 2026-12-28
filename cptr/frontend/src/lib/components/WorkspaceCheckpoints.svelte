@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WorkspaceCheckpointView } from '$lib/apis/workspace-os';
+	import type { WorkspaceCheckpointView } from '#lib/apis/workspace-os';
 
 	interface Props {
 		checkpoints: WorkspaceCheckpointView[];

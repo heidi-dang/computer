@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import DOMPurify from 'dompurify';
-	import { fetchHandler } from '$lib/apis';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { fetchHandler } from '#lib/apis';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		src: string;
@@ -307,12 +307,13 @@
 			<div class="sheet-tabs">
 				{#each sheetNames as name, i}
 					<button
-						class="sheet-tab"
-						class:active={activeSheet === i}
+						class={['sheet-tab', activeSheet === i && 'active']}
 						onclick={() => {
 							activeSheet = i;
-						}}>{name}</button
+						}}
 					>
+						{name}
+					</button>
 				{/each}
 			</div>
 		{/if}

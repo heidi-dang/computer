@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from datetime import date
 from decimal import Decimal
 
@@ -112,7 +113,9 @@ class McpUsageStoreTests(unittest.IsolatedAsyncioTestCase):
             output_tokens=30,
             timestamp_ms=BASE_TS + 2,
         )
-        result = await store.ingest([first, first, second, latest_missing])
+        # Freeze the reviewed pricing date; expiry behavior is tested separately.
+        with patch("cptr.services.mcp_diagnostics.project_usage_cost", side_effect=lambda event: project_usage_cost(event, today=date(2026, 9, 2))):
+            result = await store.ingest([first, first, second, latest_missing])
         self.assertEqual(result, {"accepted": 3, "duplicates": 1, "dropped": 0})
 
         snapshot = await store.snapshot()

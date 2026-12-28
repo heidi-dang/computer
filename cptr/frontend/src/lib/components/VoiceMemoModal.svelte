@@ -4,10 +4,10 @@
 	import { toast } from 'svelte-sonner';
 	import Modal from './Modal.svelte';
 	import Spinner from './common/Spinner.svelte';
-	import { writeFile } from '$lib/apis/files';
-	import { fetchJSON } from '$lib/apis';
-	import { transcribeEnabled, recordingQuality, QUALITY_BITRATES } from '$lib/stores/audio';
-	import { t } from '$lib/i18n';
+	import { writeFile } from '#lib/apis/files';
+	import { fetchJSON } from '#lib/apis';
+	import { transcribeEnabled, recordingQuality, QUALITY_BITRATES } from '#lib/stores/audio';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		workspace: string;
@@ -252,20 +252,24 @@
 						></div>
 					{/each}
 				</div>
-				<span class="text-xs font-mono text-gray-400 dark:text-gray-600 tabular-nums shrink-0"
-					>{fmt(elapsed)}</span
-				>
+				<span class="text-xs font-mono text-gray-400 dark:text-gray-600 tabular-nums shrink-0">
+					{fmt(elapsed)}
+				</span>
 			</div>
 
 			<div class="flex items-center justify-end gap-3 mt-3">
 				<button
 					class="text-[0.8125rem] text-gray-400 dark:text-gray-600 hover:text-gray-600 dark:hover:text-gray-400 transition-colors"
-					onclick={cancel}>{$t('common.cancel')}</button
+					onclick={cancel}
 				>
+					{$t('common.cancel')}
+				</button>
 				<button
 					class="text-[0.8125rem] text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-100"
-					onclick={stop}>{$t('voiceMemo.done')}</button
+					onclick={stop}
 				>
+					{$t('voiceMemo.done')}
+				</button>
 			</div>
 		{:else if phase === 'processing'}
 			<div class="flex items-center gap-2">
@@ -279,9 +283,9 @@
 				</p>
 			{/if}
 
-			<label for="voice-memo-filename" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-				>{$t('voiceMemo.filename')}</label
-			>
+			<label for="voice-memo-filename" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+				{$t('voiceMemo.filename')}
+			</label>
 			<input
 				id="voice-memo-filename"
 				bind:this={filenameInput}
@@ -301,8 +305,9 @@
 					onclick={save}
 					disabled={!fileName.trim()}
 					class="text-[0.8125rem] text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors duration-100 disabled:opacity-30 disabled:pointer-events-none"
-					>{$t('common.save')} →</button
 				>
+					{$t('common.save')} →
+				</button>
 			</div>
 		{:else if phase === 'done'}
 			<p class="text-xs text-gray-400 dark:text-gray-600">{$t('voiceMemo.saved')}</p>

@@ -1,0 +1,640 @@
+diff --git a/build.gradle b/build.gradle
+index 8679185..15b9391 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -86,6 +86,7 @@ def srcDir = "${buildDir}/src"
+ def distDir = "${buildDir}/js"
+ 
+ def gwtModule = "org.eclipse.elk.js.ElkJs"
++def gwtFragmentCount = project.findProperty('gwtFragmentCount') ?: '6'
+ 
+ // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ //            Repositories, Source Sets, and Dependencies
+@@ -132,6 +133,15 @@ def gwtClasspath = [
+       configurations.gwt
+     ]
+ 
++def gwtClasspathNode = [
++      "$srcDir/elk",
++      "$buildDir/srcNode/elkjs",
++      "$srcDir/melk",
++      "$srcDir/xtend-gen",
++      sourceSets.main.output.classesDirs,
++      configurations.gwt
++    ]
++
+ dependencies {
+   // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ 
+@@ -263,6 +273,20 @@ task copyElkJs(type: Copy) {
+   into "$srcDir/elkjs"
+ }
+ 
++task copyElkJsNode(type: Copy) {
++  from "./src/java"
++  into "$buildDir/srcNode/elkjs"
++  doLast {
++    ant.replaceregexp(
++        match: 'GWT\\.runAsync\\(',
++        replace: 'runAsyncInline(',
++        flags: 'g') {
++      fileset(dir: "$buildDir/srcNode/elkjs",
++          includes: "org/eclipse/elk/js/ElkJs.java")
++    }
++  }
++}
++
+ // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ //                         GWT Compilation
+ // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+@@ -275,7 +299,7 @@ def gwtInputs = [
+ task gwtc (type: JavaExec) {
+   main = 'com.google.gwt.dev.Compiler'
+   classpath { gwtClasspath }
+-  args = [ gwtModule, '-war', "$buildDir/dist", '-style', 'PRETTY' ]
++  args = [ gwtModule, '-war', "$buildDir/dist", '-style', 'PRETTY', '-XfragmentCount', gwtFragmentCount ]
+   maxHeapSize = '2G'
+ 
+   inputs.files(gwtInputs)
+@@ -285,13 +309,26 @@ task gwtc (type: JavaExec) {
+ task gwtcMinified (type: JavaExec) {
+   main = 'com.google.gwt.dev.Compiler'
+   classpath { gwtClasspath }
+-  args = [ gwtModule, '-war', "$buildDir/distMinified" ]
++  args = [ gwtModule, '-war', "$buildDir/distMinified", '-XfragmentCount', gwtFragmentCount ]
+   maxHeapSize = '2G'
+ 
+   inputs.files(gwtInputs)
+   outputs.dir("$buildDir/distMinified/elk")
+ }
+ 
++task gwtcNode (type: JavaExec) {
++  main = 'com.google.gwt.dev.Compiler'
++  classpath { gwtClasspathNode }
++  args = [ gwtModule, '-war', "$buildDir/distNode", '-XfragmentCount', '1' ]
++  maxHeapSize = '2G'
++
++  dependsOn copyElkJsNode
++  inputs.files(fileTree("$srcDir/elk"), fileTree("$buildDir/srcNode/elkjs"),
++      fileTree("$srcDir/melk"), fileTree("$srcDir/xtend-gen"),
++      sourceSets.main.output.classesDirs)
++  outputs.dir("$buildDir/distNode/elk")
++}
++
+ task copyPretty(type: Copy) {
+   from "$buildDir/dist/elk"
+   into distDir
+@@ -305,7 +342,14 @@ task copyMinified(type: Copy) {
+   rename '(.*).js', '$1.min.js'
+ }
+ 
+-task lib(dependsOn: [ copyPretty, copyMinified ])
++task copyNodeWorker(type: Copy) {
++  from "$buildDir/distNode/elk/elk-worker.js"
++  into "$buildDir/js"
++  dependsOn gwtcNode
++  rename 'elk-worker.js', 'elk-worker-node.min.js'
++}
++
++task lib(dependsOn: [ copyPretty, copyMinified, copyNodeWorker ])
+ 
+ // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+ //                      Task Dependencies
+diff --git a/src/java/org/eclipse/elk/js/ElkJs.java b/src/java/org/eclipse/elk/js/ElkJs.java
+index 22d4b0c..484f97e 100644
+--- a/src/java/org/eclipse/elk/js/ElkJs.java
++++ b/src/java/org/eclipse/elk/js/ElkJs.java
+@@ -73,12 +73,10 @@ public class ElkJs implements EntryPoint {
+                         worker.postMessage({ id: data.id, data: opts })
+                         break
+                     case 'register':
+-                        @org.eclipse.elk.js.ElkJs::registerLayoutAlgorithms(*)(data.algorithms)
+-                        worker.postMessage({ id: data.id })
++                        @org.eclipse.elk.js.ElkJs::registerLayoutAlgorithms(*)(data.algorithms, worker, data.id)
+                         break
+                     case 'layout':
+-                        @org.eclipse.elk.js.ElkJs::layout(*)(data.graph, data.layoutOptions || {}, data.options || {})
+-                        worker.postMessage({ id: data.id, data: data.graph })
++                        @org.eclipse.elk.js.ElkJs::layoutAsync(*)(data.graph, data.layoutOptions || {}, data.options || {}, worker, data.id)
+                         break
+                 }
+             }
+@@ -131,32 +129,219 @@ public class ElkJs implements EntryPoint {
+ 
+     }-*/;
+ 
+-    public static void registerLayoutAlgorithms(final JavaScriptObject arrayObj) {
++    public static void registerLayoutAlgorithms(final JavaScriptObject arrayObj,
++            final JavaScriptObject worker, final double id) {
+         // Note that since ELK changed the registration mechanism to service loaders (ELK #402),
+         // it is necessary to manually register the core options as well. 
+         SERVICE.registerLayoutMetaDataProviders(new CoreOptions());
+ 
+-        JSONArray arr = new JSONArray(arrayObj);
+-        for (int i = 0; i < arr.size(); ++i) {
+-            String alg = arr.get(i).isString().stringValue();
+-            if (alg.equals("layered")) {
++        registerNextAlgorithm(new JSONArray(arrayObj), 0, worker, id);
++    }
++
++    private static void runAsyncInline(final RunAsyncCallback callback) {
++        Scheduler.get().scheduleDeferred(new Scheduler.ScheduledCommand() {
++            @Override
++            public void execute() {
++                callback.onSuccess();
++            }
++        });
++    }
++
++    private static void registerNextAlgorithm(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        if (index >= algorithms.size()) {
++            postMessage(worker, id);
++            return;
++        }
++
++        String algorithm = algorithms.get(index).isString().stringValue();
++        if (algorithm.equals("layered")) {
++            registerLayered(algorithms, index, worker, id);
++        } else if (algorithm.equals("force")) {
++            registerForce(algorithms, index, worker, id);
++        } else if (algorithm.equals("stress")) {
++            registerStress(algorithms, index, worker, id);
++        } else if (algorithm.equals("mrtree")) {
++            registerMrTree(algorithms, index, worker, id);
++        } else if (algorithm.equals("radial")) {
++            registerRadial(algorithms, index, worker, id);
++        } else if (algorithm.equals("disco")) {
++            registerDisCo(algorithms, index, worker, id);
++        } else if (algorithm.equals("sporeOverlap") || algorithm.equals("sporeCompaction")) {
++            registerSpore(algorithms, index, worker, id);
++        } else if (algorithm.equals("rectpacking")) {
++            registerRectPacking(algorithms, index, worker, id);
++        } else {
++            // Match the upstream behavior: unknown algorithm names are ignored.
++            registerNextAlgorithm(algorithms, index + 1, worker, id);
++        }
++    }
++
++    private static void registerLayered(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new LayeredMetaDataProvider());
+-            } else if (alg.equals("force")) {
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void registerForce(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new ForceMetaDataProvider());
+-            } else if (alg.equals("stress")) {
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void registerStress(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new StressMetaDataProvider());
+-            } else if (alg.equals("mrtree")) {
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void registerMrTree(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new MrTreeMetaDataProvider());
+-            } else if (alg.equals("radial")) {
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void registerRadial(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new RadialMetaDataProvider());
+-            } else if (alg.equals("disco")) {
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void registerDisCo(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new PolyominoOptions(), new DisCoMetaDataProvider());
+-            } else if (alg.equals("sporeOverlap") || alg.equals("sporeCompaction")) {
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void registerSpore(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new SporeMetaDataProvider());
+-            } else if (alg.equals("rectpacking")) {
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static void registerRectPacking(final JSONArray algorithms, final int index,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
+                 SERVICE.registerLayoutMetaDataProviders(new RectPackingMetaDataProvider());
++                registerNextAlgorithm(algorithms, index + 1, worker, id);
+             }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
++    }
++
++    private static native void postMessage(JavaScriptObject worker, double id) /*-{
++        worker.postMessage({ id: id });
++    }-*/;
++
++    private static native void postError(JavaScriptObject worker, double id,
++            Throwable reason) /*-{
++        var message = reason == null ? "Deferred ELK fragment failed to load" : reason.toString();
++        if (typeof $wnd.__elkFragmentError === "string") {
++            message += "\n" + $wnd.__elkFragmentError.split("\n")[0];
++            delete $wnd.__elkFragmentError;
+         }
++        var error = new Error(message);
++        worker.postMessage({
++            id: id,
++            error: error
++        });
++    }-*/;
++
++    public static void layoutAsync(final JavaScriptObject graphObj,
++            final JavaScriptObject layoutOptionsObj, final JavaScriptObject optionsObj,
++            final JavaScriptObject worker, final double id) {
++        GWT.runAsync(new RunAsyncCallback() {
++            @Override
++            public void onSuccess() {
++                try {
++                    layout(graphObj, layoutOptionsObj, optionsObj);
++                    postLayoutResult(worker, id, graphObj);
++                } catch (Throwable reason) {
++                    postError(worker, id, reason);
++                }
++            }
++
++            @Override
++            public void onFailure(Throwable reason) {
++                postError(worker, id, reason);
++            }
++        });
+     }
+ 
+     public static void layout(final JavaScriptObject graphObj,
+@@ -213,6 +398,11 @@ public class ElkJs implements EntryPoint {
+         // layout done, callback is called in js code
+     }
+ 
++    private static native void postLayoutResult(JavaScriptObject worker,
++            double id, JavaScriptObject graph) /*-{
++        worker.postMessage({ id: id, data: graph });
++    }-*/;
++
+     public static void collectLogs(final IElkProgressMonitor currentPM,
+                                    final JSONObject logObject,
+                                    final boolean recordLogs,
+diff --git a/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java b/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
+index 5b40fa7..9b4e9a0 100644
+--- a/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
++++ b/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
+@@ -15,6 +15,7 @@
+ package org.eclipse.elk.js.linker;
+ 
+ import java.util.Set;
++import java.util.regex.Pattern;
+ 
+ import com.google.gwt.core.ext.LinkerContext;
+ import com.google.gwt.core.ext.TreeLogger;
+@@ -31,6 +32,8 @@ import com.google.gwt.dev.util.DefaultTextOutput;
+  */
+ @LinkerOrder(LinkerOrder.Order.PRIMARY)
+ public class NodeJsModuleLinker extends AbstractLinker {
++    private static final Pattern BARE_PROCESS_CALL =
++            Pattern.compile("(?<![A-Za-z0-9_$.])process\\s*\\(");
+ 
+     /**
+      * {@inheritDoc}
+@@ -46,6 +49,14 @@ public class NodeJsModuleLinker extends AbstractLinker {
+         CompilationResult result = results.iterator().next();
+         // get the generated javascript
+         String[] javaScript = result.getJavaScript();
++        // Pretty GWT fragments can declare a Java helper named `process` at
++        // global scope. That shadows Node's process object when fragments are
++        // evaluated outside a worker thread, so give those local helpers a
++        // stable, fragment-specific name while preserving `.process` methods.
++        for (int i = 0; i < javaScript.length; i++) {
++            javaScript[i] = BARE_PROCESS_CALL.matcher(javaScript[i])
++                    .replaceAll("__elkFragment" + i + "Process(");
++        }
+ 
+         out.print("'use strict';");
+         out.newline();
+@@ -72,11 +83,96 @@ public class NodeJsModuleLinker extends AbstractLinker {
+         out.newline();
+         out.newline();
+ 
++        out.print("var __elkWorkerGlobal = $wnd;");
++        out.newline();
++        out.print("__elkWorkerGlobal.__gwtStartLoadingFragment = function(fragment, loadFinished) {");
++        out.newline();
++        out.print("    var location = __elkWorkerGlobal.location;");
++        out.newline();
++        out.print("    __elkWorkerGlobal.__elkLoadedFragments = __elkWorkerGlobal.__elkLoadedFragments || [];");
++        out.newline();
++        out.print("    __elkWorkerGlobal.__elkLoadedFragments.push(fragment);");
++        out.newline();
++        out.print("    var url = location && location.search");
++        out.newline();
++        out.print("        ? new URLSearchParams(location.search).get('__gwtFragment' + fragment)");
++        out.newline();
++        out.print("        : null;");
++        out.newline();
++        out.print("    if (!url && location && location.href) {");
++        out.newline();
++        out.print("        var suffix = /\\.min\\.js(?:$|\\?)/.test(location.href) ? '.min.js' : '.js';");
++        out.newline();
++        out.print("        url = new URL('elk-worker-fragment-' + fragment + suffix, location.href).href;");
++        out.newline();
++        out.print("    }");
++        out.newline();
++        out.print("    if (typeof __elkWorkerGlobal.importScripts === 'function') {");
++        out.newline();
++        out.print("        try {");
++        out.newline();
++        out.print("            if (!url) throw new Error('Missing ELK fragment URL: ' + fragment);");
++        out.newline();
++        out.print("            __elkWorkerGlobal.importScripts(url);");
++        out.newline();
++        out.print("        } catch (error) {");
++        out.newline();
++        out.print("            if (typeof console !== 'undefined') console.error('ELK fragment import failed', error);");
++        out.newline();
++        out.print("            __elkWorkerGlobal.__elkFragmentError = 'fragment ' + fragment + ' failed; loaded=' + __elkWorkerGlobal.__elkLoadedFragments.join(',') + '\\n' + (error && error.stack ? String(error.stack) : String(error));");
++        out.newline();
++        out.print("            loadFinished(error);");
++        out.newline();
++        out.print("        }");
++        out.newline();
++        out.print("        return null;");
++        out.newline();
++        out.print("    }");
++        out.newline();
++        out.print("    if (typeof __elkNodeFs !== 'undefined' && typeof __elkFilename !== 'undefined') {");
++        out.newline();
++        out.print("        try {");
++        out.newline();
++        out.print("            var suffix = /\\.min\\.js$/.test(__elkFilename) ? '.min.js' : '.js';");
++        out.newline();
++        out.print("            var file = __elkNodePath.join(__elkDirname, 'elk-worker-fragment-' + fragment + suffix);");
++        out.newline();
++        out.print("            (0, eval)(__elkNodeFs.readFileSync(file, 'utf8'));");
++        out.newline();
++        out.print("        } catch (error) {");
++        out.newline();
++        out.print("            if (typeof console !== 'undefined') console.error('ELK fragment evaluation failed', error);");
++        out.newline();
++        out.print("            __elkWorkerGlobal.__elkFragmentError = 'fragment ' + fragment + ' failed; loaded=' + __elkWorkerGlobal.__elkLoadedFragments.join(',') + '\\n' + (error && error.stack ? String(error.stack) : String(error));");
++        out.newline();
++        out.print("            loadFinished(error);");
++        out.newline();
++        out.print("        }");
++        out.newline();
++        out.print("        return null;");
++        out.newline();
++        out.print("    }");
++        out.newline();
++        out.print("    return url;");
++        out.newline();
++        out.print("};");
++        out.newline();
++        out.print("__elkWorkerGlobal.__gwtInstallCode = function(code) {");
++        out.newline();
++        out.print("    (0, eval)(code);");
++        out.newline();
++        out.print("};");
++        out.newline();
++        out.newline();
++
+         out.print("var $moduleName,");
+         out.newline();
+         out.print("    $moduleBase;");
+         out.newline();
+         out.newline();
++        out.print("var $stats = function() {}, $sessionId = null;");
++        out.newline();
++        out.newline();
+ 
+         // Workaround for strict mode, see #127
+         out.print("// -------------- ");
+@@ -109,7 +205,46 @@ public class NodeJsModuleLinker extends AbstractLinker {
+ 
+         // the filename of the resulting .js file
+         String filename = context.getModuleName() + "-worker.js";
+-        toReturn.add(emitString(logger, out.toString(), filename));
++        String moduleCode = out.toString();
++        StringBuilder workerSource = new StringBuilder(moduleCode.length() + 1200);
++        workerSource.append("'use strict';\n");
++        workerSource.append("if (typeof process !== 'undefined' && process.getBuiltinModule");
++        workerSource.append(" && typeof module !== 'undefined' && typeof __filename !== 'undefined') {\n");
++        workerSource.append("    var __elkFs = process.getBuiltinModule('fs');\n");
++        workerSource.append("    var __elkVm = process.getBuiltinModule('vm');\n");
++        workerSource.append("    var __elkPath = process.getBuiltinModule('path');\n");
++        workerSource.append("    var __elkSource = __elkFs.readFileSync(__filename, 'utf8');\n");
++        workerSource.append("    var __elkStartMarker = '/*' + 'ELK_WORKER_BODY_START' + '*/';\n");
++        workerSource.append("    var __elkEndMarker = '/*' + 'ELK_WORKER_BODY_END' + '*/';\n");
++        workerSource.append("    var __elkBodyStart = __elkSource.indexOf(__elkStartMarker);\n");
++        workerSource.append("    var __elkBodyEnd = __elkSource.indexOf(__elkEndMarker, __elkBodyStart);\n");
++        workerSource.append("    if (__elkBodyStart < 0 || __elkBodyEnd < 0) {\n");
++        workerSource.append("        throw new Error('ELK worker bootstrap could not find its module body');\n");
++        workerSource.append("    }\n");
++        workerSource.append("    __elkBodyStart += __elkStartMarker.length;\n");
++        workerSource.append("    globalThis.module = module;\n");
++        workerSource.append("    globalThis.exports = exports;\n");
++        workerSource.append("    globalThis.require = require;\n");
++        workerSource.append("    globalThis.__filename = __filename;\n");
++        workerSource.append("    globalThis.__dirname = __dirname;\n");
++        workerSource.append("    globalThis.__elkNodeFs = __elkFs;\n");
++        workerSource.append("    globalThis.__elkNodePath = __elkPath;\n");
++        workerSource.append("    globalThis.__elkFilename = __filename;\n");
++        workerSource.append("    globalThis.__elkDirname = __dirname;\n");
++        workerSource.append("    var __elkBody = __elkSource.slice(__elkBodyStart, __elkBodyEnd);\n");
++        workerSource.append("    __elkVm.runInThisContext(__elkBody, { filename: __filename });\n");
++        workerSource.append("} else {\n");
++        workerSource.append("/*ELK_WORKER_BODY_START*/\n");
++        workerSource.append(moduleCode);
++        workerSource.append("\n/*ELK_WORKER_BODY_END*/\n");
++        workerSource.append("}\n");
++        toReturn.add(emitString(logger, workerSource.toString(), filename));
++
++        // Emit every code-split fragment; the previous linker kept only fragment zero.
++        for (int i = 1; i < javaScript.length; i++) {
++            String fragmentFilename = context.getModuleName() + "-worker-fragment-" + i + ".js";
++            toReturn.add(emitString(logger, javaScript[i], fragmentFilename));
++        }
+ 
+         return toReturn;
+     }
+diff --git a/src/js/elk-api.js b/src/js/elk-api.js
+index e0ab451..7d4525d 100644
+--- a/src/js/elk-api.js
++++ b/src/js/elk-api.js
+@@ -54,12 +54,14 @@ export default class ELK {
+     this.worker = new PromisedWorker(worker)
+ 
+     // initially register algorithms
+-    this.worker.postMessage({
++    this.ready = this.worker.postMessage({
+       cmd: 'register',
+       algorithms: algorithms
+     })
+       .then((r) => this.initialized = true)
+-      .catch(console.err)
++    // Preserve a rejected readiness promise for API calls while avoiding an
++    // unhandled rejection when a caller never sends a request after startup.
++    this.ready.catch(() => {})
+   }
+ 
+   layout(graph, {
+@@ -70,7 +72,7 @@ export default class ELK {
+     if (!graph) {
+       return Promise.reject(new Error("Missing mandatory parameter 'graph'."))
+     }
+-    return this.worker.postMessage({
++    return this.ready.then(() => this.worker.postMessage({
+       cmd: 'layout',
+       graph: graph,
+       layoutOptions: layoutOptions,
+@@ -78,19 +80,19 @@ export default class ELK {
+           logging: logging,
+           measureExecutionTime: measureExecutionTime,
+       }
+-    })
++    }))
+   }
+ 
+   knownLayoutAlgorithms() {
+-    return this.worker.postMessage({ cmd: 'algorithms' })
++    return this.ready.then(() => this.worker.postMessage({ cmd: 'algorithms' }))
+   }
+ 
+   knownLayoutOptions() {
+-    return this.worker.postMessage({ cmd: 'options' })
++    return this.ready.then(() => this.worker.postMessage({ cmd: 'options' }))
+   }
+ 
+   knownLayoutCategories() {
+-    return this.worker.postMessage({ cmd: 'categories' })
++    return this.ready.then(() => this.worker.postMessage({ cmd: 'categories' }))
+   }
+ 
+   terminateWorker() {
+diff --git a/src/js/main-node.js b/src/js/main-node.js
+index 88ded7e..f84822a 100644
+--- a/src/js/main-node.js
++++ b/src/js/main-node.js
+@@ -13,6 +13,7 @@
+  * SPDX-License-Identifier: EPL-2.0 OR GPL-3.0-or-later
+  *******************************************************************************/
+ const ELK = require('./elk-api.js').default
++const path = require('path')
+ 
+ class ELKNode extends ELK {
+   constructor(options = {}) {
+@@ -28,6 +29,18 @@ class ELKNode extends ELK {
+     if (options.workerUrl) {
+       if (workerThreadsExist) {
+         const Worker = require('web-worker')
++        const requestedWorkerPath = typeof options.workerUrl === 'string'
++          ? path.resolve(options.workerUrl)
++          : null
++        const packagedWorkerPaths = [
++          path.resolve(__dirname, 'elk-worker.js'),
++          path.resolve(__dirname, 'elk-worker.min.js')
++        ]
++        if (packagedWorkerPaths.includes(requestedWorkerPath)) {
++          // Node cannot run the browser split bundle's deferred fragments.
++          // Use the same algorithms from the monolithic Node worker instead.
++          optionsClone.workerUrl = require.resolve('./elk-worker-node.min.js')
++        }
+         optionsClone.workerFactory = function (url) { return new Worker(url) }
+       } else {
+         console.warn(`Web worker requested but 'web-worker' package not installed. 
+@@ -38,7 +51,7 @@ Consider installing the package or pass your own 'workerFactory' to ELK's constr
+     
+     // unless no other workerFactory is registered, use the fake worker
+     if (!optionsClone.workerFactory) {
+-      const { Worker } = require('./elk-worker.min.js')
++      const { Worker } = require('./elk-worker-node.min.js')
+       optionsClone.workerFactory = function (url) { return new Worker(url) }
+     }
+ 

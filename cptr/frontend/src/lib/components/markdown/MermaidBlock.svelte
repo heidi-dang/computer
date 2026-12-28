@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	let { code }: { code: string } = $props();
 
@@ -14,6 +14,8 @@
 		(async () => {
 			try {
 				const mermaid = (await import('mermaid')).default;
+				const { default: elkLayouts } = await import('@mermaid-js/layout-elk');
+				mermaid.registerLayoutLoaders(elkLayouts);
 				mermaid.initialize({
 					startOnLoad: false,
 					theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
