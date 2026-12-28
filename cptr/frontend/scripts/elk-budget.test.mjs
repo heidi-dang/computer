@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
+import {
+	mkdtempSync,
+	mkdirSync,
+	writeFileSync,
+	copyFileSync,
+	rmSync,
+	readFileSync,
+	existsSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -78,4 +86,39 @@ test('ordinary chunk limit remains unchanged', () => {
 	const r = fixture([1, 1, 1], 921601);
 	assert.equal(r.status, 1);
 	assert.match(r.stderr, /exceeds client chunk limit/);
+});
+test('public clean build generates verified ELK before checking production output', () => {
+	const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
+	const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+	for (const fail of [false, true]) {
+		const root = mkdtempSync(path.join(tmpdir(), 'cptr-clean-build-entry-'));
+		try {
+			mkdirSync(path.join(root, 'scripts'));
+			writeFileSync(
+				path.join(root, 'package.json'),
+				JSON.stringify({
+					name: 'clean-build-entry-fixture',
+					scripts: { 'build:clean': scripts['build:clean'], 'build:elk': scripts['build:elk'] }
+				})
+			);
+			writeFileSync(
+				path.join(root, 'scripts/build-elk-worker.mjs'),
+				"import { writeFileSync } from 'node:fs'; if (!process.argv.includes('--verify')) process.exit(43); " +
+					(fail ? 'process.exit(42);' : "writeFileSync('elk-generated', 'verified');")
+			);
+			writeFileSync(
+				path.join(root, 'scripts/check-production-build.mjs'),
+				"import { existsSync, writeFileSync } from 'node:fs'; if (!existsSync('elk-generated')) process.exit(44); writeFileSync('checked', 'yes');"
+			);
+			const result = spawnSync(npm, ['run', 'build:clean'], {
+				cwd: root,
+				encoding: 'utf8',
+				timeout: 10000
+			});
+			assert.equal(result.status, fail ? 42 : 0, result.stderr);
+			assert.equal(existsSync(path.join(root, 'checked')), !fail);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	}
 });
