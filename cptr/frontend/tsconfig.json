@@ -1,6 +1,9 @@
 {
-	"extends": "./.svelte-kit/tsconfig.json",
+	"extends": "$app/tsconfig",
+	"include": ["src", "tests", "*"],
+	"exclude": ["src/service-worker.ts", "svelte.config.pre-kit3.js"],
 	"compilerOptions": {
+		"paths": { "#lib/*": ["./src/lib/*"] },
 		"rewriteRelativeImportExtensions": true,
 		"allowJs": true,
 		"checkJs": true,

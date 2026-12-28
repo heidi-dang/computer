@@ -6,11 +6,11 @@
 		deleteConnection,
 		verifyConnection,
 		type Connection
-	} from '$lib/apis/admin';
-	import { ApiError } from '$lib/apis';
-	import { refreshChatState } from '$lib/stores/chat';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	} from '#lib/apis/admin';
+	import { ApiError } from '#lib/apis';
+	import { refreshChatState } from '#lib/stores/chat';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	interface Props {
 		connection: Connection;
@@ -123,9 +123,9 @@
 
 		<div class="flex gap-3">
 			<div class="flex-1">
-				<label for="edit-connection-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600"
-					>{$t('connections.name')}</label
-				>
+				<label for="edit-connection-name" class="text-[0.625rem] text-gray-400 dark:text-gray-600">
+					{$t('connections.name')}
+				</label>
 				<input
 					id="edit-connection-name"
 					bind:this={nameInput}
@@ -187,8 +187,9 @@
 		<label
 			for="edit-connection-base-url"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.baseUrl')}</label
 		>
+			{$t('connections.baseUrl')}
+		</label>
 		<input
 			id="edit-connection-base-url"
 			type="text"
@@ -209,8 +210,9 @@
 		<label
 			for="edit-connection-api-key"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.apiKey')}</label
 		>
+			{$t('connections.apiKey')}
+		</label>
 		<input
 			id="edit-connection-api-key"
 			type="password"
@@ -223,8 +225,9 @@
 		<label
 			for="edit-connection-prefix-id"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.prefixId')}</label
 		>
+			{$t('connections.prefixId')}
+		</label>
 		<input
 			id="edit-connection-prefix-id"
 			type="text"
@@ -238,8 +241,9 @@
 		<label
 			for="edit-connection-models"
 			class="text-[0.625rem] text-gray-400 dark:text-gray-600 mt-2"
-			>{$t('connections.models')}</label
 		>
+			{$t('connections.models')}
+		</label>
 		<p class="text-[0.625rem] text-gray-300 dark:text-gray-700 mb-0.5">
 			{$t('connections.modelsHint')}
 		</p>
@@ -257,8 +261,10 @@
 			<div class="flex items-center gap-3">
 				<button
 					class="text-[0.8125rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
-					onclick={handleDelete}>{$t('admin.delete') || 'Delete'}</button
+					onclick={handleDelete}
 				>
+					{$t('admin.delete') || 'Delete'}
+				</button>
 				<button
 					class="text-[0.8125rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 disabled:opacity-30"
 					disabled={verifying}

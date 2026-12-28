@@ -8,8 +8,12 @@ const cwd = fileURLToPath(new URL('..', import.meta.url));
 const result = spawnSync(npm, ['run', 'build'], {
 	cwd,
 	encoding: 'utf8',
+	maxBuffer: 64 * 1024 * 1024,
 	env: process.env
 });
+
+if (result.error)
+	process.stderr.write(`Production build subprocess error: ${result.error.message}\n`);
 
 const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
 process.stdout.write(output);
@@ -26,6 +30,8 @@ const clientRoot = path.join(cwd, '.svelte-kit', 'output', 'client');
 const manifestPath = path.join(clientRoot, '.vite', 'manifest.json');
 const maxEntryBytes = 900 * 1024;
 const maxClientChunkBytes = 900 * 1024;
+const maxElkAssetBytes = 1433600;
+const maxElkAggregateBytes = 1638400;
 const maxPdfWorkerBytes = 1300 * 1024;
 const maxRootLayoutStaticBytes = 1000 * 1024;
 const maxMcpInitialStaticBytes = 900 * 1024;
@@ -33,6 +39,11 @@ const maxHomeInitialStaticBytes = 1200 * 1024;
 const bundleViolations = [];
 
 try {
+	if ((result.status ?? 1) !== 0) {
+		throw new Error(
+			`Production build failed with exit status ${String(result.status)}; no complete client bundle to inspect`
+		);
+	}
 	const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
 	const seenFiles = new Set();
 	const seenPdfWorkers = new Set();
@@ -53,7 +64,13 @@ try {
 
 		const bytes = statSync(path.join(clientRoot, record.file)).size;
 		const isEntry = record.isEntry === true;
-		const limit = isEntry ? maxEntryBytes : maxClientChunkBytes;
+		const isElkAsset =
+			!isEntry &&
+			/^src\/lib\/vendor\/elk-worker-chunks\/elk-worker(?:-fragment-\d+)?\.min\.js$/.test(source) &&
+			record.src === source &&
+			record.file.startsWith('_app/immutable/assets/') &&
+			readFileSync(path.join(clientRoot, record.file)).equals(readFileSync(path.join(cwd, source)));
+		const limit = isElkAsset ? maxElkAssetBytes : isEntry ? maxEntryBytes : maxClientChunkBytes;
 		if (bytes > limit) {
 			bundleViolations.push(
 				`${source}: ${(bytes / 1024).toFixed(1)} kB exceeds ${isEntry ? 'entry' : 'client chunk'} limit ${(limit / 1024).toFixed(0)} kB`
@@ -63,7 +80,9 @@ try {
 
 	function findRouteEntry(routeSource) {
 		return Object.entries(manifest).find(([source]) => {
-			if (!source.startsWith('.svelte-kit/generated/client-optimized/nodes/')) return false;
+			if (source === routeSource) return true;
+			if (!/^\.svelte-kit\/generated\/(?:build\/)?client(?:-optimized)?\/nodes\//.test(source))
+				return false;
 			try {
 				return readFileSync(path.join(cwd, source), 'utf8').includes(routeSource);
 			} catch {
@@ -111,6 +130,47 @@ try {
 	bundleViolations.push(`Unable to verify client bundle manifest: ${String(error)}`);
 }
 
+try {
+	const reportPath = path.join(cwd, '.cache', 'elk-worker-size-report.json');
+	const report = JSON.parse(readFileSync(reportPath, 'utf8'));
+	if (!Array.isArray(report.files) || report.files.length < 3) {
+		throw new Error('ELK report does not contain the main worker and multiple fragments');
+	}
+	const aggregateBytes = report.files.reduce((sum, item) => {
+		if (
+			!item ||
+			typeof item.file !== 'string' ||
+			path.basename(item.file) !== item.file ||
+			!/^elk-worker(?:-fragment-\d+)?\.min\.js$/.test(item.file) ||
+			!Number.isSafeInteger(item.outputBytes) ||
+			item.outputBytes < 1
+		) {
+			throw new Error('ELK report contains an invalid worker entry');
+		}
+		const assetPath = path.join(cwd, 'src', 'lib', 'vendor', 'elk-worker-chunks', item.file);
+		if (statSync(assetPath).size !== item.outputBytes) {
+			throw new Error(`${item.file} does not match its recorded output size`);
+		}
+		if (item.outputBytes > maxElkAssetBytes) {
+			bundleViolations.push(
+				`ELK worker asset ${item.file}: ${(item.outputBytes / 1024).toFixed(1)} kB exceeds ELK asset limit ${(maxElkAssetBytes / 1024).toFixed(0)} kB`
+			);
+		}
+		return sum + item.outputBytes;
+	}, 0);
+	if (aggregateBytes !== report.finalAggregateBytes) {
+		throw new Error('ELK aggregate does not match the individual worker files');
+	}
+	if (aggregateBytes > maxElkAggregateBytes) {
+		bundleViolations.push(
+			`ELK aggregate ${(aggregateBytes / 1024).toFixed(1)} kB exceeds the approved ELK engine limit ${(maxElkAggregateBytes / 1024).toFixed(0)} kB`
+		);
+	}
+	console.log(`ELK aggregate: ${aggregateBytes} bytes / ${maxElkAggregateBytes} bytes`);
+} catch (error) {
+	bundleViolations.push(`Unable to verify ELK worker sizes: ${String(error)}`);
+}
+
 if (bundleViolations.length) {
 	for (const violation of bundleViolations) process.stderr.write(`BUNDLE_LIMIT ${violation}\n`);
 }
@@ -122,3 +182,9 @@ if (
 ) {
 	process.exit(1);
 }
+
+const distribution = spawnSync(process.execPath, ['scripts/check-elk-distribution.mjs'], {
+	cwd,
+	stdio: 'inherit'
+});
+if (distribution.status !== 0) process.exit(1);

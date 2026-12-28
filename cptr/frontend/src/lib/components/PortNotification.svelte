@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { systemEvents, type PortInfo } from '$lib/stores/systemEvents.svelte';
-	import { activeWorkspace, openPreviewTab } from '$lib/stores';
+	import { systemEvents, type PortInfo } from '#lib/stores/systemEvents.svelte';
+	import { activeWorkspace, openPreviewTab } from '#lib/stores';
 	import Icon from './Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	// ONLY show ports that belong to a terminal session in the active workspace
 	let relevantPorts = $derived(
@@ -67,14 +67,16 @@
 				<span class="text-xs font-medium font-mono">:{port.port}</span>
 				<span class="app-muted text-[0.6875rem]">({port.process})</span>
 				{#if terminalLabel(port.session_id)}
-					<span class="app-muted text-[0.625rem] italic"
-						>{$t('port.via', { name: terminalLabel(port.session_id) })}</span
-					>
+					<span class="app-muted text-[0.625rem] italic">
+						{$t('port.via', { name: terminalLabel(port.session_id) })}
+					</span>
 				{/if}
 				<button
 					class="ml-1 px-2 py-0.5 rounded text-[0.6875rem] font-medium text-white bg-blue-500 hover:bg-blue-600 transition-colors duration-100 shrink-0"
-					onclick={() => preview(port)}>{$t('port.preview')}</button
+					onclick={() => preview(port)}
 				>
+					{$t('port.preview')}
+				</button>
 				<button
 					class="app-icon-muted app-interactive flex items-center justify-center w-4 h-4 rounded transition-colors duration-100 shrink-0"
 					onclick={() => dismiss(port)}

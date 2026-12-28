@@ -2,10 +2,10 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { get } from 'svelte/store';
 	import { toast } from 'svelte-sonner';
-	import { activeWorkspace } from '$lib/stores';
-	import { session } from '$lib/session';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { getPreferences, savePreferences } from '$lib/apis/state';
+	import { activeWorkspace } from '#lib/stores';
+	import { session } from '#lib/session';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin';
+	import { getPreferences, savePreferences } from '#lib/apis/state';
 	import {
 		cancelGhLogin,
 		getGhLoginStatus,
@@ -18,11 +18,11 @@
 		type GhLoginStatus,
 		type GitIdentity,
 		type GitSettingsConfig
-	} from '$lib/apis/git';
-	import { t } from '$lib/i18n';
-	import Collapsible from '$lib/components/Collapsible.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
+	} from '#lib/apis/git';
+	import { t } from '#lib/i18n';
+	import Collapsible from '#lib/components/Collapsible.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -221,9 +221,9 @@
 					<div class="flex flex-col gap-2.5">
 						<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="git-user-name"
-									>Name</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="git-user-name">
+									Name
+								</label>
 								<input
 									id="git-user-name"
 									class="w-full mt-1 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
@@ -232,9 +232,9 @@
 								/>
 							</div>
 							<div>
-								<label class="text-xs text-gray-600 dark:text-gray-400" for="git-user-email"
-									>Email</label
-								>
+								<label class="text-xs text-gray-600 dark:text-gray-400" for="git-user-email">
+									Email
+								</label>
 								<input
 									id="git-user-email"
 									class="w-full mt-1 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
@@ -291,18 +291,23 @@
 									class="text-[0.625rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 									href={login.verification_uri}
 									target="_blank"
-									rel="noopener noreferrer">Open</a
+									rel="noopener noreferrer"
 								>
+									Open
+								</a>
 							{/if}
 							<button
 								class="text-[0.625rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 								onclick={() => navigator.clipboard.writeText(login?.user_code || '')}
-								>Copy code</button
 							>
+								Copy code
+							</button>
 							<button
 								class="text-[0.625rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
-								onclick={cancelLogin}>Cancel</button
+								onclick={cancelLogin}
 							>
+								Cancel
+							</button>
 						</div>
 					</div>
 				{/if}
@@ -319,7 +324,7 @@
 							</div>
 						{:else if ghHosts.length}
 							{#each ghHosts as [host, accounts]}
-								{@const active = activeAccount(accounts)}
+								{const active = $derived(activeAccount(accounts))}
 								<div class="py-2.5 flex items-start justify-between gap-3">
 									<div class="min-w-0">
 										<div class="truncate text-xs text-gray-700 dark:text-gray-300">
@@ -341,8 +346,9 @@
 																disabled={ghBusy}
 																onclick={() =>
 																	runGhAction(() => ghSwitch(host, account.login as string))}
-																>Switch</button
 															>
+																Switch
+															</button>
 														{/if}
 													</span>
 												{/each}
@@ -354,19 +360,24 @@
 											<button
 												class="text-[0.625rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 												disabled={ghBusy}
-												onclick={() => beginLogin(host)}>Add account</button
+												onclick={() => beginLogin(host)}
 											>
+												Add account
+											</button>
 											<button
 												class="text-[0.625rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 												disabled={ghBusy}
-												onclick={() => runGhAction(() => ghSetupGit(host))}>Setup Git</button
+												onclick={() => runGhAction(() => ghSetupGit(host))}
 											>
+												Setup Git
+											</button>
 											<button
 												class="text-[0.625rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 												disabled={ghBusy}
 												onclick={() => runGhAction(() => ghLogout(host, active?.login))}
-												>Logout</button
 											>
+												Logout
+											</button>
 										</div>
 									{/if}
 								</div>

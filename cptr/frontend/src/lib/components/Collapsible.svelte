@@ -27,12 +27,13 @@
 		{#if !expanded && summary}
 			<span
 				class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono ml-auto truncate max-w-[60%] text-right"
-				>{summary}</span
 			>
+				{summary}
+			</span>
 		{/if}
 	</button>
 	{#if expanded}
-		<div class="mt-2" class:pl-5.5={indent}>
+		<div class={['mt-2', indent && 'pl-5.5']}>
 			{@render children()}
 		</div>
 	{/if}

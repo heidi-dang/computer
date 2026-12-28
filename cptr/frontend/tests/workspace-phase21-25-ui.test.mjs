@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const src = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, src), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, src), 'utf8');
 
 test('Phase 21 lazy-loads Workspace Center and provides bounded load recovery UI', async () => {
 	const sidebar = await read('lib/components/SidebarWorkspaceList.svelte');
@@ -12,7 +12,7 @@ test('Phase 21 lazy-loads Workspace Center and provides bounded load recovery UI
 	assert.match(sidebar, /import\('\.\/WorkspaceSettingsModal\.svelte'\)/);
 	assert.match(sidebar, /workspaceSettingsLoadError/);
 	assert.match(sidebar, /Workspace Center could not load/);
-	assert.match(sidebar, /Retry<\/button/);
+	assert.match(sidebar, /Retry\s*<\/button/);
 	assert.match(sidebar, /Loading only the Workspace management bundle/);
 	assert.match(sidebar, /motion-reduce:animate-none/);
 });
@@ -49,8 +49,14 @@ test('Phase 23 makes Workspace Center identity and tab deep-linkable independent
 	assert.match(routes, /WORKSPACE_CENTER_ID_PARAM = 'workspaceCenterId'/);
 	assert.match(routes, /WORKSPACE_CENTER_TAB_PARAM = 'workspaceCenter'/);
 	assert.match(routes, /normalizeWorkspaceCenterTab/);
-	assert.match(sidebar, /setWorkspaceCenterRoute\(\$page\.url\.searchParams/);
-	assert.match(sidebar, /clearWorkspaceCenterRoute\(\$page\.url\.searchParams\)/);
+	assert.match(
+		sidebar,
+		/setWorkspaceCenterRoute\(\s*new URLSearchParams\(page\.url\.searchParams\.toString\(\)\),\s*workspaceId,\s*normalizedTab\s*\)/
+	);
+	assert.match(
+		sidebar,
+		/clearWorkspaceCenterRoute\(new URLSearchParams\(page\.url\.searchParams\.toString\(\)\)\)/
+	);
 	assert.match(sidebar, /initialTab=\{workspaceSettingsInitialTab\}/);
 	assert.match(sidebar, /ontabchange=\{updateWorkspaceSettingsTab\}/);
 	assert.match(modal, /initialTab\?: string/);
@@ -63,7 +69,10 @@ test('Phase 23 invalid Workspace Center links fail closed after state hydration'
 
 	assert.match(sidebar, /if \(!target\) \{/);
 	assert.match(sidebar, /if \(\$stateLoaded\)/);
-	assert.match(sidebar, /clearWorkspaceCenterRoute\(\$page\.url\.searchParams\)/);
+	assert.match(
+		sidebar,
+		/clearWorkspaceCenterRoute\(new URLSearchParams\(page\.url\.searchParams\.toString\(\)\)\)/
+	);
 	assert.match(sidebar, /requestedTab !== normalizedTab/);
 	assert.match(sidebar, /replaceState: true/);
 });

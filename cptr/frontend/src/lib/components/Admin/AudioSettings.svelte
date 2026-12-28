@@ -3,9 +3,9 @@
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 	import Spinner from '../common/Spinner.svelte';
 	import { onMount } from 'svelte';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import { refreshAudioState } from '$lib/stores/audio';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
+	import { refreshAudioState } from '#lib/stores/audio';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -111,9 +111,9 @@
 
 			<div class="flex flex-col gap-2.5">
 				<label class="flex items-center justify-between cursor-pointer">
-					<span class="text-xs text-gray-600 dark:text-gray-400"
-						>{$t('admin.audio.enableVoiceMemos')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.audio.enableVoiceMemos')}
+					</span>
 					<ToggleSwitch
 						value={voiceMemosEnabled}
 						onchange={(v) => {
@@ -126,9 +126,9 @@
 				</p>
 
 				<label class="flex items-center justify-between cursor-pointer">
-					<span class="text-xs text-gray-600 dark:text-gray-400"
-						>{$t('admin.audio.autoTranscribe')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.audio.autoTranscribe')}
+					</span>
 					<ToggleSwitch
 						value={transcribeEnabled}
 						onchange={(v) => {
@@ -143,9 +143,9 @@
 				</p>
 
 				<div class="flex items-center justify-between">
-					<span class="text-xs text-gray-600 dark:text-gray-400"
-						>{$t('admin.audio.recordingQuality')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.audio.recordingQuality')}
+					</span>
 					<select
 						bind:value={quality}
 						class="bg-transparent text-xs text-gray-600 dark:text-gray-400 outline-none cursor-pointer"
@@ -169,9 +169,9 @@
 
 			<div class="flex flex-col gap-2.5">
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="stt-base-url"
-						>{$t('connections.baseUrl')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="stt-base-url">
+						{$t('connections.baseUrl')}
+					</label>
 					<input
 						id="stt-base-url"
 						type="text"
@@ -181,9 +181,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="stt-api-key"
-						>{$t('connections.apiKey')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="stt-api-key">
+						{$t('connections.apiKey')}
+					</label>
 					<input
 						id="stt-api-key"
 						type="password"
@@ -193,9 +193,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="stt-model"
-						>{$t('automations.model')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="stt-model">
+						{$t('automations.model')}
+					</label>
 					<input
 						id="stt-model"
 						type="text"
@@ -214,8 +214,9 @@
 
 			<div class="flex flex-col gap-2.5">
 				<label class="flex items-center justify-between cursor-pointer">
-					<span class="text-xs text-gray-600 dark:text-gray-400">{$t('admin.audio.enableTts')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.audio.enableTts')}
+					</span>
 					<ToggleSwitch
 						value={ttsEnabled}
 						onchange={(v) => {
@@ -227,9 +228,9 @@
 					{$t('admin.audio.ttsEnabledHint')}
 				</p>
 				<label class="flex items-center justify-between cursor-pointer">
-					<span class="text-xs text-gray-600 dark:text-gray-400"
-						>{$t('admin.audio.ttsAutoStream')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.audio.ttsAutoStream')}
+					</span>
 					<ToggleSwitch
 						value={ttsAutoStreamEnabled}
 						onchange={(v) => {
@@ -241,9 +242,9 @@
 					{$t('admin.audio.ttsAutoStreamHint')}
 				</p>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-base-url"
-						>{$t('connections.baseUrl')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-base-url">
+						{$t('connections.baseUrl')}
+					</label>
 					<input
 						id="tts-base-url"
 						type="text"
@@ -253,9 +254,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-api-key"
-						>{$t('connections.apiKey')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-api-key">
+						{$t('connections.apiKey')}
+					</label>
 					<input
 						id="tts-api-key"
 						type="password"
@@ -265,9 +266,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-model"
-						>{$t('automations.model')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-model">
+						{$t('automations.model')}
+					</label>
 					<input
 						id="tts-model"
 						type="text"
@@ -277,9 +278,9 @@
 					/>
 				</div>
 				<div>
-					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-voice"
-						>{$t('admin.audio.ttsVoice')}</label
-					>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-voice">
+						{$t('admin.audio.ttsVoice')}
+					</label>
 					<input
 						id="tts-voice"
 						type="text"
@@ -289,8 +290,9 @@
 					/>
 				</div>
 				<div class="flex items-center justify-between">
-					<span class="text-xs text-gray-600 dark:text-gray-400">{$t('admin.audio.ttsFormat')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.audio.ttsFormat')}
+					</span>
 					<select
 						bind:value={ttsFormat}
 						class="bg-transparent text-xs text-gray-600 dark:text-gray-400 outline-none cursor-pointer"
@@ -317,9 +319,9 @@
 							bind:value={ttsPlaybackSpeed}
 							class="w-28 accent-gray-700 dark:accent-gray-300"
 						/>
-						<span class="w-9 text-right text-xs text-gray-500 dark:text-gray-400"
-							>{ttsPlaybackSpeed.toFixed(2)}x</span
-						>
+						<span class="w-9 text-right text-xs text-gray-500 dark:text-gray-400">
+							{ttsPlaybackSpeed.toFixed(2)}x
+						</span>
 					</div>
 				</div>
 				<p class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
@@ -334,9 +336,9 @@
 
 			<div class="flex flex-col gap-2.5">
 				<div class="flex items-center justify-between">
-					<span class="text-xs text-gray-600 dark:text-gray-400"
-						>{$t('admin.audio.voiceModeSttMode')}</span
-					>
+					<span class="text-xs text-gray-600 dark:text-gray-400">
+						{$t('admin.audio.voiceModeSttMode')}
+					</span>
 					<select
 						bind:value={voiceModeSttMode}
 						class="bg-transparent text-xs text-gray-600 dark:text-gray-400 outline-none cursor-pointer"

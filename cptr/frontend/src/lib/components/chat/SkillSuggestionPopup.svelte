@@ -1,7 +1,9 @@
 <script lang="ts">
-	import Icon from '$lib/components/Icon.svelte';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
+	import Icon from '#lib/components/Icon.svelte';
+	import { t } from '#lib/i18n';
+	import { tooltip } from '#lib/tooltip';
 
 	interface SuggestionItem {
 		id: string;
@@ -48,7 +50,10 @@
 						onselect(i);
 					}}
 					onmouseenter={() => (selectedIndex = i)}
-					use:tooltip={{ content: item.label, placement: 'top' }}
+					{@attach cptrFromAction(tooltip, () => ({
+						content: item.label,
+						placement: 'top' as const
+					}))}
 				>
 					<span class="app-icon-muted flex items-center justify-center w-4 shrink-0">
 						<Icon name="spark" size={13} strokeWidth={1.7} />

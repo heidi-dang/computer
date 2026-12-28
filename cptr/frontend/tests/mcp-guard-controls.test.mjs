@@ -5,7 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { compile, preprocess } from 'svelte/compiler';
 
 const root = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
 
 test('Guard Controls is a lazy-loaded real /mcp view', async () => {
 	const page = await read('routes/mcp/+page.svelte');

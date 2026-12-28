@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WorkspaceProjection } from '$lib/apis/workspace-os';
+	import type { WorkspaceProjection } from '#lib/apis/workspace-os';
 
 	interface Props {
 		health: Record<string, unknown> | null;
@@ -100,9 +100,9 @@
 			</p>
 		</div>
 		<div class="flex gap-2">
-			<button class="workspace-secondary" disabled={busy} onclick={() => void onrefresh()}
-				>Refresh</button
-			>
+			<button class="workspace-secondary" disabled={busy} onclick={() => void onrefresh()}>
+				Refresh
+			</button>
 			<button class="workspace-primary" disabled={busy} onclick={() => void onreconcile()}>
 				{busy ? 'Reconciling…' : 'Reconcile'}
 			</button>
@@ -132,18 +132,18 @@
 		<div class="health-card">
 			<span>Git repository</span>
 			<strong>{gitRepository ? 'Detected' : 'Not detected'}</strong>
-			<small
-				>{projection?.health.checks.has_primary_repo
+			<small>
+				{projection?.health.checks.has_primary_repo
 					? 'Primary repository assigned'
-					: 'No primary repository'}</small
-			>
+					: 'No primary repository'}
+			</small>
 		</div>
 		<div class="health-card">
 			<span>Canonical repositories</span>
-			<strong
-				>{projection?.health.checks.repositories_healthy ?? 0}/{projection?.health.checks
-					.repositories_total ?? 0}</strong
-			>
+			<strong>
+				{projection?.health.checks.repositories_healthy ?? 0}/{projection?.health.checks
+					.repositories_total ?? 0}
+			</strong>
 			<small>healthy canonical checkouts</small>
 		</div>
 	</div>
@@ -152,7 +152,7 @@
 		{#each metrics as metric}
 			<div>
 				<span>{metric.label}</span>
-				<strong class:health-warning={metric.warn && metric.value > 0}>
+				<strong class={[metric.warn && metric.value > 0 && 'health-warning']}>
 					{metric.value}
 				</strong>
 			</div>

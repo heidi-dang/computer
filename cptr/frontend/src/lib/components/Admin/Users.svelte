@@ -4,11 +4,11 @@
 	import CreateUserModal from './CreateUserModal.svelte';
 	import EditUserModal from './EditUserModal.svelte';
 	import { onMount } from 'svelte';
-	import { listUsers, getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { session } from '$lib/session';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
+	import { listUsers, getAdminConfig, updateConfig } from '#lib/apis/admin';
+	import { session } from '#lib/session';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
 
 	interface User {
 		user_id: string;
@@ -120,15 +120,17 @@
 					alt=""
 					class="w-4 h-4 rounded-full object-cover shrink-0"
 				/>
-				<span class="flex-1 text-[0.8125rem] text-gray-700 dark:text-gray-300 truncate"
-					>{user.display_name || user.username}</span
-				>
+				<span class="flex-1 text-[0.8125rem] text-gray-700 dark:text-gray-300 truncate">
+					{user.display_name || user.username}
+				</span>
 				<span
 					class="text-[0.6875rem] transition-colors duration-75
 					{user.role === 'admin'
 						? 'text-gray-900 dark:text-white font-medium'
-						: 'text-gray-400 dark:text-gray-600'}">{user.role}</span
+						: 'text-gray-400 dark:text-gray-600'}"
 				>
+					{user.role}
+				</span>
 			</button>
 		{/each}
 
@@ -144,16 +146,20 @@
 			<button
 				class="text-[0.6875rem] text-gray-400 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-300 transition-colors disabled:opacity-30 disabled:pointer-events-none"
 				disabled={page === 0}
-				onclick={() => page--}>← {$t('admin.prev').replace('← ', '')}</button
+				onclick={() => page--}
 			>
-			<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-				>{page + 1} / {totalPages}</span
-			>
+				← {$t('admin.prev').replace('← ', '')}
+			</button>
+			<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+				{page + 1} / {totalPages}
+			</span>
 			<button
 				class="text-[0.6875rem] text-gray-400 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-300 transition-colors disabled:opacity-30 disabled:pointer-events-none"
 				disabled={page >= totalPages - 1}
-				onclick={() => page++}>{$t('admin.next')}</button
+				onclick={() => page++}
 			>
+				{$t('admin.next')}
+			</button>
 		</div>
 	{/if}
 {/if}

@@ -8,7 +8,7 @@
 		renameWorkbenchSession,
 		type WorkbenchSessionEventView,
 		type WorkbenchSessionView
-	} from '$lib/apis/workbench';
+	} from '#lib/apis/workbench';
 
 	interface Props {
 		workspaceId: string;
@@ -183,8 +183,7 @@
 			{:else}
 				{#each sessions as session (session.session_id)}
 					<button
-						class="session-row"
-						class:selected={session.session_id === selectedSessionId}
+						class={['session-row', session.session_id === selectedSessionId && 'selected']}
 						aria-pressed={session.session_id === selectedSessionId}
 						onclick={() => void selectSession(session.session_id)}
 					>

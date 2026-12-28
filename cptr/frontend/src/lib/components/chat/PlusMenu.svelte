@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onMount } from 'svelte';
-	import type { ToolApprovalMode } from '$lib/apis/chat';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import type { ToolApprovalMode } from '#lib/apis/chat';
+	import { tooltip } from '#lib/tooltip';
+	import { t } from '#lib/i18n';
 	import Icon from '../Icon.svelte';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 
@@ -230,8 +232,7 @@
 	aria-haspopup="menu"
 >
 	<svg
-		class="size-3.5 transition-transform duration-150"
-		class:rotate-45={open}
+		class={['size-3.5 transition-transform duration-150', open && 'rotate-45']}
 		viewBox="0 0 24 24"
 		fill="none"
 		stroke="currentColor"
@@ -346,9 +347,9 @@
 				>
 					<Icon name="shield" size={14} />
 					<span class="flex-1 text-left truncate">{$t('plusMenu.toolPermissions')}</span>
-					<span class="text-[0.625rem] text-gray-400 dark:text-gray-500 truncate max-w-16"
-						>{currentModeLabel}</span
-					>
+					<span class="text-[0.625rem] text-gray-400 dark:text-gray-500 truncate max-w-16">
+						{currentModeLabel}
+					</span>
 					<Icon name="chevron-right" size={12} class="shrink-0 text-gray-400 dark:text-gray-500" />
 				</button>
 
@@ -399,7 +400,10 @@
 							? 'text-gray-900 dark:text-white bg-gray-50 dark:bg-white/5'
 							: 'text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5 hover:text-gray-900 dark:hover:text-white'}"
 						onclick={() => selectMode(mode.value)}
-						use:tooltip={{ content: mode.desc, placement: 'right' }}
+						{@attach cptrFromAction(tooltip, () => ({
+							content: mode.desc,
+							placement: 'right' as const
+						}))}
 					>
 						<span class="flex-1 text-left truncate">{mode.label}</span>
 						{#if toolApprovalMode === mode.value}

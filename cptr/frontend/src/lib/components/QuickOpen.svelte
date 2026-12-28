@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { activeWorkspace, openFileTab } from '$lib/stores';
-	import { searchFiles } from '$lib/apis/files';
+	import { activeWorkspace, openFileTab } from '#lib/stores';
+	import { searchFiles } from '#lib/apis/files';
 	import Modal from './Modal.svelte';
 	import Icon from './Icon.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		onclose: () => void;
@@ -90,8 +90,9 @@
 		/>
 		<span
 			class="text-[0.625rem] font-mono font-medium px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/6 text-gray-400 shrink-0"
-			>ESC</span
 		>
+			ESC
+		</span>
 	</div>
 
 	{#if results.length > 0}
@@ -113,8 +114,9 @@
 					<span class="text-xs font-medium shrink-0">{r.name}</span>
 					<span
 						class="text-[0.6875rem] text-gray-400 overflow-hidden text-ellipsis whitespace-nowrap"
-						>{relativePath(r.path)}</span
 					>
+						{relativePath(r.path)}
+					</span>
 				</button>
 			{/each}
 		</div>

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
-	import { chatModels, type ChatModel } from '$lib/stores/chat';
+	import { chatModels, type ChatModel } from '#lib/stores/chat';
 	import DropdownMenu from '../DropdownMenu.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		selectedModel: string | null;
@@ -228,13 +228,13 @@
 		onclick={toggle}
 		title={selectedLabel || nullLabel}
 	>
-		<span class="truncate max-w-[12rem] sm:max-w-[16rem]"
-			>{selectedModel === null || selectedModel === ''
+		<span class="truncate max-w-[12rem] sm:max-w-[16rem]">
+			{selectedModel === null || selectedModel === ''
 				? nullLabel
 				: $chatModels.length === 0
 					? $t('modelSelector.noModels')
-					: selectedLabel || $t('modelSelector.selectModel')}</span
-		>
+					: selectedLabel || $t('modelSelector.selectModel')}
+		</span>
 		{#if $chatModels.length > 0 || nullable}
 			<svg
 				class="w-3 h-3 opacity-50"

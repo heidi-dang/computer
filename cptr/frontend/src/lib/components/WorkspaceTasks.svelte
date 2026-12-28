@@ -10,7 +10,7 @@
 		updateWorkspaceTaskStatus,
 		type WorkspaceTaskSummaryView,
 		type WorkspaceTaskView
-	} from '$lib/apis/workspace-os';
+	} from '#lib/apis/workspace-os';
 
 	interface Props {
 		workspaceId: string;
@@ -244,8 +244,7 @@
 			{:else}
 				{#each filteredTasks as task (task.id)}
 					<button
-						class="task-list-item"
-						class:selected={task.id === selectedTaskId}
+						class={['task-list-item', task.id === selectedTaskId && 'selected']}
 						onclick={() => void selectTask(task.id)}
 					>
 						<div class="flex items-center justify-between gap-2">
@@ -310,8 +309,7 @@
 					<div class="status-actions">
 						{#each ['OPEN', 'IN_PROGRESS', 'VERIFIED', 'INTEGRATED', 'CLOSED', 'FAILED'] as status}
 							<button
-								class="secondary compact"
-								class:active-status={selectedTask.status === status}
+								class={['secondary compact', selectedTask.status === status && 'active-status']}
 								disabled={Boolean(busy) ||
 									selectedTask.status === status ||
 									(status === 'INTEGRATED' &&
@@ -348,10 +346,10 @@
 									<div class="repo-revisions">
 										<code>{repository.pinned_revision?.slice(0, 9) || 'unknown'}</code>
 										<span>→</span>
-										<code
-											>{(repository.current_revision ?? repository.head_revision)?.slice(0, 9) ||
-												'unknown'}</code
-										>
+										<code>
+											{(repository.current_revision ?? repository.head_revision)?.slice(0, 9) ||
+												'unknown'}
+										</code>
 										{#if repository.is_diverged}<span class="danger-text">diverged</span>{/if}
 									</div>
 								</div>
@@ -391,8 +389,7 @@
 						<textarea
 							class="field evidence-summary"
 							placeholder="Evidence summary"
-							bind:value={evidenceSummary}
-						></textarea>
+							bind:value={evidenceSummary}></textarea>
 						<button
 							class="primary"
 							disabled={Boolean(busy) || !evidenceSummary.trim()}

@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { tooltip } from '$lib/tooltip';
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
+	import { tooltip } from '#lib/tooltip';
 
 	interface Props {
 		createdAt?: number | null;
@@ -41,7 +43,7 @@
 		class="{side === 'left'
 			? 'mr-1'
 			: 'ml-1'} text-[0.6875rem] tabular-nums text-gray-400 dark:text-gray-600 select-none opacity-0 pointer-events-none transition-opacity duration-100 group-hover/timestamp-toolbar:opacity-100 group-hover/timestamp-toolbar:pointer-events-auto group-focus-within/timestamp-toolbar:opacity-100 group-focus-within/timestamp-toolbar:pointer-events-auto"
-		use:tooltip={fullLabel}
+		{@attach cptrFromAction(tooltip, () => fullLabel)}
 	>
 		{label}
 	</time>

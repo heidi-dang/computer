@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { diffDisplayMode } from '$lib/stores/gitDiffSettings';
+	import { diffDisplayMode } from '#lib/stores/gitDiffSettings';
 	import {
 		groupDiffLines,
 		numberDiffLines,
@@ -9,7 +9,7 @@
 		type DiffHunk,
 		type DiffLine,
 		type InlineDiffLine
-	} from '$lib/utils/diff';
+	} from '#lib/utils/diff';
 	import SyntaxDiffLine from './SyntaxDiffLine.svelte';
 
 	interface Props {
@@ -70,8 +70,10 @@
 				<span
 					class="select-none border-r border-black/5 px-2 text-right text-gray-400 dark:border-white/4 dark:text-gray-600 {splitCellClass(
 						row.oldLine
-					)}">{row.oldLine?.oldNumber ?? ''}</span
+					)}"
 				>
+					{row.oldLine?.oldNumber ?? ''}
+				</span>
 			{/if}
 			<div class="min-w-0 {splitCellClass(row.oldLine)}">
 				{#if row.oldLine}
@@ -98,8 +100,10 @@
 				<span
 					class="select-none border-l border-r border-black/5 px-2 text-right text-gray-400 dark:border-white/4 dark:text-gray-600 {splitCellClass(
 						row.newLine
-					)}">{row.newLine?.newNumber ?? ''}</span
+					)}"
 				>
+					{row.newLine?.newNumber ?? ''}
+				</span>
 			{/if}
 			<div
 				class="min-w-0 border-l border-black/5 dark:border-white/4 {splitCellClass(row.newLine)}"
@@ -134,15 +138,17 @@
 					<div class="grid w-full grid-cols-[2.75rem_2.75rem_1.25rem_auto]">
 						<span
 							class="select-none border-r border-black/5 px-2 text-right text-gray-400 dark:border-white/4 dark:text-gray-600"
-							>{line.oldNumber ?? ''}</span
 						>
+							{line.oldNumber ?? ''}
+						</span>
 						<span
 							class="select-none border-r border-black/5 px-2 text-right text-gray-400 dark:border-white/4 dark:text-gray-600"
-							>{line.newNumber ?? ''}</span
 						>
-						<span class="select-none px-1 text-center {prefixClass(line.type)}"
-							>{linePrefix(line.type)}</span
-						>
+							{line.newNumber ?? ''}
+						</span>
+						<span class="select-none px-1 text-center {prefixClass(line.type)}">
+							{linePrefix(line.type)}
+						</span>
 						<SyntaxDiffLine
 							type={line.type}
 							content={line.content || ' '}
@@ -153,9 +159,9 @@
 					</div>
 				{:else}
 					<div class="flex min-w-max">
-						<span class="select-none px-2 text-center {prefixClass(line.type)}"
-							>{linePrefix(line.type)}</span
-						>
+						<span class="select-none px-2 text-center {prefixClass(line.type)}">
+							{linePrefix(line.type)}
+						</span>
 						<SyntaxDiffLine
 							type={line.type}
 							content={line.content || ' '}

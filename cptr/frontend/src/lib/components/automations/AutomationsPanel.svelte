@@ -8,8 +8,8 @@
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 	import Spinner from '../common/Spinner.svelte';
 	import AutomationModal from './AutomationModal.svelte';
-	import { sidebarOpen } from '$lib/stores';
-	import { getPathDisplayName } from '$lib/utils/paths';
+	import { sidebarOpen } from '#lib/stores';
+	import { getPathDisplayName } from '#lib/utils/paths';
 	import {
 		getAutomations,
 		toggleAutomation,
@@ -21,9 +21,9 @@
 		deleteWebhook,
 		type AutomationData,
 		type AutomationRunData
-	} from '$lib/apis/automations';
+	} from '#lib/apis/automations';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		automationId?: string;
@@ -253,61 +253,61 @@
 				<!-- Info rows -->
 				<div class="border-b border-gray-200 dark:border-white/6">
 					<div class="flex items-center h-7 px-3">
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0"
-							>{$t('automations.status')}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0">
+							{$t('automations.status')}
+						</span>
 						<div class="flex items-center gap-1.5">
 							<span
 								class="w-1.5 h-1.5 rounded-full {detail.is_active
 									? 'bg-emerald-500'
 									: 'bg-gray-400'}"
 							></span>
-							<span class="text-xs text-gray-700 dark:text-gray-300"
-								>{detail.is_active ? $t('automations.active') : $t('automations.paused')}</span
-							>
+							<span class="text-xs text-gray-700 dark:text-gray-300">
+								{detail.is_active ? $t('automations.active') : $t('automations.paused')}
+							</span>
 						</div>
 					</div>
 					<div class="flex items-center h-7 px-3">
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0"
-							>{$t('automations.schedule')}</span
-						>
-						<span class="text-xs text-gray-700 dark:text-gray-300"
-							>{parseFrequency(detail.rrule)}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0">
+							{$t('automations.schedule')}
+						</span>
+						<span class="text-xs text-gray-700 dark:text-gray-300">
+							{parseFrequency(detail.rrule)}
+						</span>
 					</div>
 					<div class="flex items-center h-7 px-3">
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0"
-							>{$t('automations.model')}</span
-						>
-						<span class="text-[0.6875rem] text-gray-500 dark:text-gray-400 font-mono"
-							>{detail.model_id}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0">
+							{$t('automations.model')}
+						</span>
+						<span class="text-[0.6875rem] text-gray-500 dark:text-gray-400 font-mono">
+							{detail.model_id}
+						</span>
 					</div>
 					<div class="flex items-center h-7 px-3">
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0"
-							>{$t('automations.nextRun')}</span
-						>
-						<span class="text-xs text-gray-700 dark:text-gray-300"
-							>{formatTime(detail.next_run_at)}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0">
+							{$t('automations.nextRun')}
+						</span>
+						<span class="text-xs text-gray-700 dark:text-gray-300">
+							{formatTime(detail.next_run_at)}
+						</span>
 					</div>
 					<div class="flex items-center h-7 px-3">
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0"
-							>{$t('automations.lastRun')}</span
-						>
-						<span class="text-xs text-gray-700 dark:text-gray-300"
-							>{formatTime(detail.last_run_at)}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0">
+							{$t('automations.lastRun')}
+						</span>
+						<span class="text-xs text-gray-700 dark:text-gray-300">
+							{formatTime(detail.last_run_at)}
+						</span>
 					</div>
 					<div class="flex items-center min-h-[1.75rem] px-3">
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0"
-							>{$t('automations.webhook')}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-500 w-20 shrink-0">
+							{$t('automations.webhook')}
+						</span>
 						{#if detail.webhook_url}
 							<div class="flex items-center gap-1.5 min-w-0 flex-1">
-								<span class="text-[0.6875rem] text-gray-500 dark:text-gray-400 font-mono truncate"
-									>...?token={detail.webhook_url.split('token=')[1]?.slice(0, 12)}...</span
-								>
+								<span class="text-[0.6875rem] text-gray-500 dark:text-gray-400 font-mono truncate">
+									...?token={detail.webhook_url.split('token=')[1]?.slice(0, 12)}...
+								</span>
 								<button
 									class="text-[0.6875rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-75 shrink-0"
 									onclick={copyWebhookUrl}
@@ -318,9 +318,9 @@
 						{:else if detail.has_webhook}
 							<!-- Webhook enabled, URL not available -->
 							<div class="flex items-center gap-1.5">
-								<span class="text-[0.6875rem] text-gray-700 dark:text-gray-300"
-									>{$t('automations.enabled')}</span
-								>
+								<span class="text-[0.6875rem] text-gray-700 dark:text-gray-300">
+									{$t('automations.enabled')}
+								</span>
 								<span class="text-gray-300 dark:text-gray-600">·</span>
 								<button
 									class="text-[0.6875rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-75"
@@ -395,9 +395,9 @@
 									</button>
 								{/if}
 								{#if run.error}
-									<span class="text-[0.6875rem] text-red-400 truncate" title={run.error}
-										>{run.error}</span
-									>
+									<span class="text-[0.6875rem] text-red-400 truncate" title={run.error}>
+										{run.error}
+									</span>
 								{/if}
 							</div>
 						{/each}
@@ -513,13 +513,13 @@
 						>
 							{a.name}
 						</button>
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 shrink-0"
-							>{getPathDisplayName(a.workspace, a.workspace)}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 shrink-0">
+							{getPathDisplayName(a.workspace, a.workspace)}
+						</span>
 						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 shrink-0">·</span>
-						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 shrink-0"
-							>{parseFrequency(a.rrule)}</span
-						>
+						<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 shrink-0">
+							{parseFrequency(a.rrule)}
+						</span>
 
 						<div class="flex items-center gap-2 shrink-0">
 							<button

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Collapsible from './Collapsible.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface SystemInfo {
 		os: string;
@@ -72,9 +72,9 @@
 			<div>
 				<div class="flex items-center justify-between mb-1">
 					<span class="text-[0.6875rem] text-gray-500 dark:text-gray-500">{$t('system.cpu')}</span>
-					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono"
-						>{sys.cpu_usage}%</span
-					>
+					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono">
+						{sys.cpu_usage}%
+					</span>
 				</div>
 				<div class="h-1.5 rounded-full bg-gray-100 dark:bg-white/6 overflow-hidden">
 					<div
@@ -86,16 +86,16 @@
 		{/if}
 
 		{#if sys.memory_total}
-			{@const memUsed = sys.memory_total - (sys.memory_available ?? 0)}
-			{@const memPct = Math.round((memUsed / sys.memory_total) * 100)}
+			{const memUsed = $derived(sys.memory_total - (sys.memory_available ?? 0))}
+			{const memPct = $derived(Math.round((memUsed / sys.memory_total) * 100))}
 			<div>
 				<div class="flex items-center justify-between mb-1">
-					<span class="text-[0.6875rem] text-gray-500 dark:text-gray-500"
-						>{$t('system.memory')}</span
-					>
-					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono"
-						>{formatBytes(memUsed)} / {formatBytes(sys.memory_total)}</span
-					>
+					<span class="text-[0.6875rem] text-gray-500 dark:text-gray-500">
+						{$t('system.memory')}
+					</span>
+					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono">
+						{formatBytes(memUsed)} / {formatBytes(sys.memory_total)}
+					</span>
 				</div>
 				<div class="h-1.5 rounded-full bg-gray-100 dark:bg-white/6 overflow-hidden">
 					<div
@@ -107,13 +107,13 @@
 		{/if}
 
 		{#if sys.disk_total}
-			{@const diskPct = Math.round(((sys.disk_used ?? 0) / sys.disk_total) * 100)}
+			{const diskPct = $derived(Math.round(((sys.disk_used ?? 0) / sys.disk_total) * 100))}
 			<div>
 				<div class="flex items-center justify-between mb-1">
 					<span class="text-[0.6875rem] text-gray-500 dark:text-gray-500">{$t('system.disk')}</span>
-					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono"
-						>{formatBytes(sys.disk_used ?? 0)} / {formatBytes(sys.disk_total)}</span
-					>
+					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-mono">
+						{formatBytes(sys.disk_used ?? 0)} / {formatBytes(sys.disk_total)}
+					</span>
 				</div>
 				<div class="h-1.5 rounded-full bg-gray-100 dark:bg-white/6 overflow-hidden">
 					<div
@@ -156,9 +156,9 @@
 				</div>
 				{#each processes as proc}
 					<div class="flex items-center gap-2 text-gray-500 dark:text-gray-500 py-px">
-						<span class="w-14 text-right text-gray-700 dark:text-gray-300"
-							>{proc.cpu.toFixed(1)}%</span
-						>
+						<span class="w-14 text-right text-gray-700 dark:text-gray-300">
+							{proc.cpu.toFixed(1)}%
+						</span>
 						<span class="w-12 text-right">{proc.mem.toFixed(1)}%</span>
 						<span class="flex-1 truncate">{proc.name}</span>
 					</div>

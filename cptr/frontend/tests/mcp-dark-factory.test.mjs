@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
 
 test('Dark Factory API exposes server-authoritative realtime progress and activity events', async () => {
 	const api = await read('lib/apis/mcp.ts');

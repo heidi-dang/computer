@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface BrowserState {
 		url: string;
@@ -731,8 +731,7 @@
 		}}
 		oninput={() => {
 			if (!composition) resetKeyboardAntenna();
-		}}
-	></textarea>
+		}}></textarea>
 	<canvas
 		bind:this={canvas}
 		tabindex={isMobileInput() ? -1 : 0}

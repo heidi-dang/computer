@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
-const reducer = await import(new URL('../src/lib/stores/mcp-traffic.ts', import.meta.url));
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
+const reducer = await import(new URL('../src/lib/stores/mcp-traffic.ts', import.meta.url).href);
 
 const snapshot = (eventCapacity = 4, sessionCapacity = 2) => ({
 	version: 1,
@@ -24,7 +24,11 @@ const snapshot = (eventCapacity = 4, sessionCapacity = 2) => ({
 	}
 });
 
-const trafficEvent = (sequence, eventType, overrides = {}) => ({
+const trafficEvent = (
+	/** @type {number} */ sequence,
+	/** @type {string} */ eventType,
+	overrides = {}
+) => ({
 	version: 1,
 	event_id: `event-${String(sequence).padStart(3, '0')}`,
 	sequence,
@@ -95,7 +99,7 @@ test('topology aliases preserve canonical ids while changing display labels', as
 	assert.match(topologyStoreSource, /export function displayTopologyLabel/);
 
 	const topologyStore = await import(
-		new URL('../src/lib/stores/mcp-topology.ts', import.meta.url)
+		new URL('../src/lib/stores/mcp-topology.ts', import.meta.url).href
 	).catch(() => ({}));
 	assert.equal(typeof topologyStore.displayTopologyLabel, 'function');
 	assert.equal(
@@ -112,12 +116,12 @@ test('topology aliases preserve canonical ids while changing display labels', as
 
 test('diagnostics reducer hydrates bounded state and ignores stale incremental events', async () => {
 	const diagnostics = await import(
-		new URL('../src/lib/stores/mcp-diagnostics.ts', import.meta.url)
+		new URL('../src/lib/stores/mcp-diagnostics.ts', import.meta.url).href
 	).catch(() => ({}));
 	assert.equal(typeof diagnostics.hydrateMcpDiagnostics, 'function');
 	assert.equal(typeof diagnostics.applyMcpDiagnosticsEvent, 'function');
 
-	const failure = (sequence, id) => ({
+	const failure = (/** @type {number} */ sequence, /** @type {string} */ id) => ({
 		kind: 'failure',
 		version: 1,
 		diagnostic_id: id,
@@ -139,7 +143,7 @@ test('diagnostics reducer hydrates bounded state and ignores stale incremental e
 		summary: 'Backend unavailable.',
 		ingestion_sequence: sequence
 	});
-	const system = (sequence, timestamp) => ({
+	const system = (/** @type {number} */ sequence, /** @type {number} */ timestamp) => ({
 		kind: 'system',
 		version: 1,
 		timestamp_ms: timestamp,
@@ -212,7 +216,7 @@ test('diagnostics reducer hydrates bounded state and ignores stale incremental e
 	state = diagnostics.applyMcpDiagnosticsEvent(state, rejected);
 	state = diagnostics.applyMcpDiagnosticsEvent(state, failure(7, 'failure-003'));
 	assert.deepEqual(
-		state.failures.map((item) => item.diagnosticId),
+		state.failures.map((/** @type {{diagnosticId: string}} */ item) => item.diagnosticId),
 		['failure-002', 'failure-003']
 	);
 	assert.equal(state.failures[0].failureClass, 'request_rejected');
@@ -220,7 +224,7 @@ test('diagnostics reducer hydrates bounded state and ignores stale incremental e
 	state = diagnostics.applyMcpDiagnosticsEvent(state, system(8, 200));
 	state = diagnostics.applyMcpDiagnosticsEvent(state, system(9, 300));
 	assert.deepEqual(
-		state.system.map((item) => item.timestampMs),
+		state.system.map((/** @type {{timestampMs: number}} */ item) => item.timestampMs),
 		[200, 300]
 	);
 	state = diagnostics.applyMcpDiagnosticsEvent(state, {
@@ -243,14 +247,21 @@ test('diagnostics reducer hydrates bounded state and ignores stale incremental e
 
 test('usage diagnostics hydrate bounded model state and project 60-second token/cost buckets', async () => {
 	const diagnostics = await import(
-		new URL('../src/lib/stores/mcp-diagnostics.ts', import.meta.url)
+		new URL('../src/lib/stores/mcp-diagnostics.ts', import.meta.url).href
 	);
 	assert.equal(typeof diagnostics.usageTimeline, 'function');
 	assert.equal(typeof diagnostics.usageTotals, 'function');
 	assert.equal(typeof diagnostics.currentUsageModel, 'function');
 
 	const base = 1_788_000_500_000;
-	const usage = (sequence, timestamp, inputTokens, outputTokens, cost, overrides = {}) => ({
+	const usage = (
+		/** @type {number} */ sequence,
+		/** @type {number} */ timestamp,
+		/** @type {number} */ inputTokens,
+		/** @type {number} */ outputTokens,
+		/** @type {string | null} */ cost,
+		overrides = {}
+	) => ({
 		kind: 'usage',
 		version: 1,
 		event_id: `usage-${String(sequence).padStart(4, '0')}`,
@@ -415,11 +426,15 @@ test('usage diagnostics hydrate bounded model state and project 60-second token/
 		bucketMs: 5_000
 	});
 	assert.deepEqual(
-		timeline.map((bucket) => ({
-			input: bucket.inputTokens,
-			output: bucket.outputTokens,
-			cost: bucket.simulatedCostUsd
-		})),
+		timeline.map(
+			(
+				/** @type {import("../src/lib/stores/mcp-diagnostics").McpUsageTimelineBucket} */ bucket
+			) => ({
+				input: bucket.inputTokens,
+				output: bucket.outputTokens,
+				cost: bucket.simulatedCostUsd
+			})
+		),
 		[
 			{ input: 100, output: 20, cost: 0.0008 },
 			{ input: 200, output: 40, cost: 0.0016 }
@@ -494,7 +509,9 @@ test('topology projection uses stable client ordering and deterministic radial p
 	const second = reducer.topologyNodes(state);
 	assert.deepEqual(first, second);
 	assert.deepEqual(
-		first.map((node) => node.id),
+		first.map(
+			(/** @type {import("../src/lib/stores/mcp-traffic").McpTopologyNode} */ node) => node.id
+		),
 		['chatgpt', 'foreign-client']
 	);
 });
@@ -529,7 +546,11 @@ test('topology excludes disconnected historical clients while keeping live clien
 	});
 
 	assert.deepEqual(
-		reducer.topologyNodes(state).map((node) => node.id),
+		reducer
+			.topologyNodes(state)
+			.map(
+				(/** @type {import("../src/lib/stores/mcp-traffic").McpTopologyNode} */ node) => node.id
+			),
 		['chatgpt-session-live']
 	);
 });
@@ -577,7 +598,11 @@ test('snapshot hydration does not resurrect a pruned generic ChatGPT connector f
 	});
 
 	assert.deepEqual(
-		reducer.topologyNodes(state).map((node) => node.id),
+		reducer
+			.topologyNodes(state)
+			.map(
+				(/** @type {import("../src/lib/stores/mcp-traffic").McpTopologyNode} */ node) => node.id
+			),
 		[enrichedClient.id]
 	);
 	assert.equal(state.clients.chatgpt, undefined);
@@ -596,7 +621,15 @@ test('reducer keeps active request and session maps bounded under missing termin
 	);
 	assert.deepEqual(Object.keys(state.activeRequests).sort(), ['request-2', 'request-3']);
 	assert.equal(state.clients.chatgpt.activeRequests, 2);
-	assert.equal(reducer.recentRequestRows(state).filter((row) => row.status === 'active').length, 2);
+	assert.equal(
+		reducer
+			.recentRequestRows(state)
+			.filter(
+				(/** @type {import("../src/lib/stores/mcp-traffic").McpRecentRequestRow} */ row) =>
+					row.status === 'active'
+			).length,
+		2
+	);
 
 	state = reducer.applyMcpTrafficEvent(
 		state,
@@ -760,7 +793,11 @@ test('request statistics distinguish success, failure, active work and rolling t
 	assert.deepEqual(
 		reducer
 			.requestTimeline(state, base + 10_000, { windowMs: 10_000, bucketMs: 5_000 })
-			.map((bucket) => ({ success: bucket.success, failed: bucket.failed, total: bucket.total })),
+			.map(
+				(
+					/** @type {import("../src/lib/stores/mcp-traffic").McpRequestTimelineBucket} */ bucket
+				) => ({ success: bucket.success, failed: bucket.failed, total: bucket.total })
+			),
 		[
 			{ success: 1, failed: 0, total: 1 },
 			{ success: 0, failed: 1, total: 1 }
@@ -945,7 +982,11 @@ test('reducer ignores duplicate and stale ingestion sequences', () => {
 	assert.equal(stale, once);
 });
 
-const activityEvent = (sequence, phase, overrides = {}) => ({
+const activityEvent = (
+	/** @type {number} */ sequence,
+	/** @type {string} */ phase,
+	overrides = {}
+) => ({
 	version: 1,
 	event_id: `activity-${String(sequence).padStart(3, '0')}`,
 	sequence,
@@ -966,7 +1007,10 @@ const activityEvent = (sequence, phase, overrides = {}) => ({
 	...overrides
 });
 
-const activitySnapshot = (events = [], eventCapacity = 8) => ({
+const activitySnapshot = (
+	/** @type {ReturnType<typeof activityEvent>[]} */ events = [],
+	eventCapacity = 8
+) => ({
 	version: 1,
 	sequence: events.at(-1)?.ingestion_sequence ?? 0,
 	events,
@@ -1007,7 +1051,7 @@ test('MCP Activity API and Console feed use snapshot/SSE with presentation-only 
 
 test('MCP Activity reducer folds started and complete into one bounded row with preserved input', async () => {
 	const activityReducer = await import(
-		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url)
+		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url).href
 	);
 	const state = activityReducer.hydrateMcpActivity(
 		activitySnapshot([activityEvent(1, 'started'), activityEvent(2, 'complete')], 4)
@@ -1043,7 +1087,7 @@ test('traffic and activity rows expose correlation metadata without changing row
 	assert.equal(reducer.recentRequestRows(trafficState)[0].correlationId, 'corr-1');
 
 	const activityReducer = await import(
-		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url)
+		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url).href
 	);
 	const activityState = activityReducer.hydrateMcpActivity(
 		activitySnapshot([
@@ -1057,7 +1101,7 @@ test('traffic and activity rows expose correlation metadata without changing row
 
 test('MCP Activity reducer preserves started input for failed terminal event and ignores duplicates', async () => {
 	const activityReducer = await import(
-		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url)
+		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url).href
 	);
 	let state = activityReducer.hydrateMcpActivity(activitySnapshot([], 2));
 	state = activityReducer.applyMcpActivityEvent(
@@ -1246,7 +1290,7 @@ test('failed MCP requests show safe structured diagnostics and can reveal matchi
 
 test('MCP Activity reducer merges a local Console invocation without forging plugin origin', async () => {
 	const activityReducer = await import(
-		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url)
+		new URL('../src/lib/stores/mcp-activity.ts', import.meta.url).href
 	);
 	const state = activityReducer.hydrateMcpActivity(activitySnapshot([], 2));
 	const local = activityReducer.mergeConsoleActivityRow(state, {

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WorkspaceProjection } from '$lib/apis/workspace-os';
+	import type { WorkspaceProjection } from '#lib/apis/workspace-os';
 
 	interface Props {
 		projection: WorkspaceProjection | null;
@@ -48,9 +48,9 @@
 					{connectionLabel}
 				</span>
 				{#if staleDomains.length > 0}
-					<span class="workspace-stale-badge"
-						>{staleDomains.length} stale surface{staleDomains.length === 1 ? '' : 's'}</span
-					>
+					<span class="workspace-stale-badge">
+						{staleDomains.length} stale surface{staleDomains.length === 1 ? '' : 's'}
+					</span>
 				{/if}
 			</div>
 			<p class="mt-1 text-sm text-[var(--app-muted-fg)]">
@@ -71,19 +71,19 @@
 			<div class="workspace-stat-card">
 				<span>Health</span>
 				<strong>{projection.health.status}</strong>
-				<small
-					>{projection.health.checks.repositories_healthy}/{projection.health.checks
-						.repositories_total} repositories healthy</small
-				>
+				<small>
+					{projection.health.checks.repositories_healthy}/{projection.health.checks
+						.repositories_total} repositories healthy
+				</small>
 			</div>
 			<div class="workspace-stat-card">
 				<span>Repositories</span>
 				<strong>{projection.repositories.length}</strong>
-				<small
-					>{projection.health.checks.has_primary_repo
+				<small>
+					{projection.health.checks.has_primary_repo
 						? 'Primary repository assigned'
-						: 'No primary repository'}</small
-				>
+						: 'No primary repository'}
+				</small>
 			</div>
 			<div class="workspace-stat-card">
 				<span>Workbench</span>
@@ -93,12 +93,11 @@
 			<div class="workspace-stat-card">
 				<span>Context cache</span>
 				<strong>{projection.context_cache.is_cached ? 'Ready' : 'Cold'}</strong>
-				<small
-					>{projection.context_cache.access_count} access{projection.context_cache.access_count ===
-					1
+				<small>
+					{projection.context_cache.access_count} access{projection.context_cache.access_count === 1
 						? ''
-						: 'es'}</small
-				>
+						: 'es'}
+				</small>
 			</div>
 		</div>
 
@@ -130,7 +129,7 @@
 								</div>
 								<div class="workspace-checkout">
 									{#if repository.checkout}
-										<span class:workspace-unavailable={!repository.checkout.available}>
+										<span class={[!repository.checkout.available && 'workspace-unavailable']}>
 											{repository.checkout.branch || repository.default_branch || 'detached'}
 										</span>
 										<code>{shortRevision(repository.checkout.revision)}</code>

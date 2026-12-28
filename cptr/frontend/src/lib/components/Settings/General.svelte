@@ -6,10 +6,10 @@
 		showUpdateToastPref,
 		updateAvailable,
 		latestVersion
-	} from '$lib/stores';
-	import type { StreamingBehavior } from '$lib/stores';
-	import { t, locale, changeLocale, supportedLocales } from '$lib/i18n';
-	import { session } from '$lib/session';
+	} from '#lib/stores';
+	import type { StreamingBehavior } from '#lib/stores';
+	import { t, locale, changeLocale, supportedLocales } from '#lib/i18n';
+	import { session } from '#lib/session';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
 
 	interface Props {
@@ -76,14 +76,17 @@
 					href={REPO_URL}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="text-xs font-semibold text-gray-900 dark:text-white hover:underline">Computer</a
+					class="text-xs font-semibold text-gray-900 dark:text-white hover:underline"
 				>
+					Computer
+				</a>
 				{#if $appVersion}
 					<button
 						onclick={() => showChangelog.set(true)}
 						class="text-[0.6875rem] text-gray-400 dark:text-gray-600 hover:text-gray-500 dark:hover:text-gray-400 font-mono hover:underline cursor-pointer"
-						>v{$appVersion}</button
 					>
+						v{$appVersion}
+					</button>
 				{/if}
 				{#if $updateAvailable}
 					<span class="text-[0.6875rem] text-gray-300 dark:text-gray-600">·</span>
@@ -92,17 +95,18 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-[0.6875rem] text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
-						>{$t('about.updateAvailable', { version: $latestVersion })}</a
 					>
+						{$t('about.updateAvailable', { version: $latestVersion })}
+					</a>
 				{/if}
 			</div>
 
 			<p class="text-[0.8125rem] text-gray-500 mt-0.5 mb-2">{$t('app.tagline')}</p>
 
 			<div class="flex items-center gap-1.5">
-				<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 mr-1"
-					>{$t('about.share')}</span
-				>
+				<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 mr-1">
+					{$t('about.share')}
+				</span>
 				{#each shareLinks as link, i}
 					{#if i > 0}
 						<span class="text-[0.6875rem] text-gray-200 dark:text-gray-700">·</span>
@@ -112,8 +116,9 @@
 						target="_blank"
 						rel="noopener noreferrer"
 						class="text-[0.6875rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-500 transition-colors"
-						>{link.label}</a
 					>
+						{link.label}
+					</a>
 				{/each}
 				<span class="text-[0.6875rem] text-gray-200 dark:text-gray-700">·</span>
 				<button
@@ -139,9 +144,9 @@
 		{#if $session?.role === 'admin'}
 			<h3 class="text-xs text-gray-400 dark:text-gray-600 mb-2 mt-5">{$t('general.updates')}</h3>
 			<label class="flex items-center justify-between cursor-pointer">
-				<span class="text-xs text-gray-600 dark:text-gray-400"
-					>{$t('general.updateNotifications')}</span
-				>
+				<span class="text-xs text-gray-600 dark:text-gray-400">
+					{$t('general.updateNotifications')}
+				</span>
 				<ToggleSwitch value={$showUpdateToastPref} onchange={(v) => showUpdateToastPref.set(v)} />
 			</label>
 			<p class="text-[0.6875rem] text-gray-400 dark:text-gray-600 mt-1">
@@ -177,8 +182,9 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					class="underline hover:text-gray-700 dark:hover:text-gray-300"
-					>{$t('about.licenseName')}</a
 				>
+					{$t('about.licenseName')}
+				</a>
 
 				<br />
 				{$t('about.copyright')}

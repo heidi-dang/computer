@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const src = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, src), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, src), 'utf8');
 
 test('first-open workspace hydration creates or preserves a stable UUID before exposing state', async () => {
 	const stores = await read('lib/stores.ts');

@@ -9,7 +9,7 @@
 		type McpMemoryNode,
 		type McpMemorySnapshot,
 		type McpMemoryTimeline
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp';
 	import McpMemoryGraph from './McpMemoryGraph.svelte';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting' | 'error';
@@ -289,53 +289,61 @@
 							fill="none"
 							stroke="currentColor"
 							stroke-width="1.7"
-							aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg
+							aria-hidden="true"
 						>
+							<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+						</svg>
 						<input bind:value={searchQuery} placeholder="Search memory graph…" />
 					</label>
 				</div>
 			</div>
 			<div class="health-rail border-t">
-				<span class="health-chip"
-					><i data-ok={snapshot?.health.enabled}></i>Memory {snapshot?.health.enabled
+				<span class="health-chip">
+					<i data-ok={snapshot?.health.enabled}></i>Memory {snapshot?.health.enabled
 						? 'enabled'
-						: 'disabled'}</span
-				>
-				<span class="health-chip"
-					><i data-ok={snapshot?.health.required_for_execution}></i><strong>Gate</strong>
-					{snapshot?.health.required_for_execution ? 'fail closed' : 'optional'}</span
-				>
-				<span class="health-chip"
-					><i data-ok={snapshot?.health.maintenance_enabled}></i>Maintenance</span
-				>
-				<span class="health-chip"
-					><strong>Version</strong> {snapshot?.metrics.memory_version ?? 0}</span
-				>
-				<span class="health-chip"
-					><strong>Queue</strong>
+						: 'disabled'}
+				</span>
+				<span class="health-chip">
+					<i data-ok={snapshot?.health.required_for_execution}></i><strong>Gate</strong>
+					{snapshot?.health.required_for_execution ? 'fail closed' : 'optional'}
+				</span>
+				<span class="health-chip">
+					<i data-ok={snapshot?.health.maintenance_enabled}></i>Maintenance
+				</span>
+				<span class="health-chip">
+					<strong>Version</strong>
+					{snapshot?.metrics.memory_version ?? 0}
+				</span>
+				<span class="health-chip">
+					<strong>Queue</strong>
 					{snapshot?.metrics.pending_memory_jobs ?? 0} pending · {snapshot?.metrics
-						.running_memory_jobs ?? 0} running</span
-				>
-				<span class="health-chip"
-					><strong>Stale</strong> {snapshot?.metrics.stale_verification_nodes ?? 0}</span
-				>
-				<span class="health-chip"
-					><strong>Truth</strong> {snapshot?.health.canonical_store ?? '—'}</span
-				>
+						.running_memory_jobs ?? 0} running
+				</span>
+				<span class="health-chip">
+					<strong>Stale</strong>
+					{snapshot?.metrics.stale_verification_nodes ?? 0}
+				</span>
+				<span class="health-chip">
+					<strong>Truth</strong>
+					{snapshot?.health.canonical_store ?? '—'}
+				</span>
 				<span class="health-chip"><strong>Recall</strong> {snapshot?.health.retrieval ?? '—'}</span>
-				<span class="health-chip"
-					><i data-ok={snapshot?.health.advanced_status === 'healthy'}></i><strong>Indexes</strong>
-					{snapshot?.health.advanced_status ?? 'unknown'}</span
-				>
-				<span class="health-chip"
-					><strong>Vector</strong> {snapshot?.metrics.vector_indexed_memories ?? 0} indexed</span
-				>
-				<span class="health-chip"
-					><strong>BM25</strong> {snapshot?.metrics.lexical_indexed_memories ?? 0} indexed</span
-				>
-				<span class="health-chip"
-					><strong>Conflicts</strong> {snapshot?.metrics.open_memory_conflicts ?? 0}</span
-				>
+				<span class="health-chip">
+					<i data-ok={snapshot?.health.advanced_status === 'healthy'}></i><strong>Indexes</strong>
+					{snapshot?.health.advanced_status ?? 'unknown'}
+				</span>
+				<span class="health-chip">
+					<strong>Vector</strong>
+					{snapshot?.metrics.vector_indexed_memories ?? 0} indexed
+				</span>
+				<span class="health-chip">
+					<strong>BM25</strong>
+					{snapshot?.metrics.lexical_indexed_memories ?? 0} indexed
+				</span>
+				<span class="health-chip">
+					<strong>Conflicts</strong>
+					{snapshot?.metrics.open_memory_conflicts ?? 0}
+				</span>
 			</div>
 		</section>
 
@@ -350,98 +358,100 @@
 					</p>
 					<button
 						class="app-interactive app-accent-surface mt-4 rounded-xl border px-4 py-2 text-xs font-semibold"
-						onclick={() => void connect(selectedWorkspaceId || null)}>Retry</button
+						onclick={() => void connect(selectedWorkspaceId || null)}
 					>
+						Retry
+					</button>
 				</div>
 			</section>
 		{:else}
 			<section class="metric-grid app-raised-surface border">
 				<div class="metric-cell">
 					<p>Memories</p>
-					<strong>{snapshot?.metrics.memory_nodes ?? 0}</strong><small
-						>{snapshot?.metrics.managed_memory_nodes ?? 0} managed · {snapshot?.metrics
-							.canonical_memory_nodes ?? 0} canonical</small
-					>
+					<strong>{snapshot?.metrics.memory_nodes ?? 0}</strong><small>
+						{snapshot?.metrics.managed_memory_nodes ?? 0} managed · {snapshot?.metrics
+							.canonical_memory_nodes ?? 0} canonical
+					</small>
 				</div>
 				<div class="metric-cell">
 					<p>Entities</p>
-					<strong>{snapshot?.metrics.entity_nodes ?? 0}</strong><small
-						>{snapshot?.metrics.edge_count ?? 0} graph edges</small
-					>
+					<strong>{snapshot?.metrics.entity_nodes ?? 0}</strong><small>
+						{snapshot?.metrics.edge_count ?? 0} graph edges
+					</small>
 				</div>
 				<div class="metric-cell">
 					<p>Recalls · 24h</p>
-					<strong>{snapshot?.metrics.recalls_24h ?? 0}</strong><small
-						>{snapshot?.metrics.writes_24h ?? 0} writes · {latestRecall
+					<strong>{snapshot?.metrics.recalls_24h ?? 0}</strong><small>
+						{snapshot?.metrics.writes_24h ?? 0} writes · {latestRecall
 							? `${latestRecall.items.length} latest refs`
-							: 'no trace yet'}</small
-					>
+							: 'no trace yet'}
+					</small>
 				</div>
 				<div class="metric-cell">
 					<p>Memory version</p>
-					<strong>{snapshot?.metrics.memory_version ?? 0}</strong><small
-						>{snapshot?.metrics.checkpoint_count ?? 0} durable checkpoints</small
-					>
+					<strong>{snapshot?.metrics.memory_version ?? 0}</strong><small>
+						{snapshot?.metrics.checkpoint_count ?? 0} durable checkpoints
+					</small>
 				</div>
 				<div class="metric-cell">
 					<p>Snapshots</p>
-					<strong>{snapshot?.metrics.snapshot_count ?? 0}</strong><small
-						>{snapshot?.metrics.branch_count ?? 0} non-destructive branches</small
-					>
+					<strong>{snapshot?.metrics.snapshot_count ?? 0}</strong><small>
+						{snapshot?.metrics.branch_count ?? 0} non-destructive branches
+					</small>
 				</div>
 				<div class="metric-cell">
 					<p>Maintenance</p>
-					<strong
-						>{(snapshot?.metrics.pending_memory_jobs ?? 0) +
-							(snapshot?.metrics.running_memory_jobs ?? 0)}</strong
-					><small
-						>{snapshot?.metrics.failed_memory_jobs ?? 0} failed · {snapshot?.metrics
-							.stale_verification_nodes ?? 0} stale</small
-					>
+					<strong>
+						{(snapshot?.metrics.pending_memory_jobs ?? 0) +
+							(snapshot?.metrics.running_memory_jobs ?? 0)}
+					</strong><small>
+						{snapshot?.metrics.failed_memory_jobs ?? 0} failed · {snapshot?.metrics
+							.stale_verification_nodes ?? 0} stale
+					</small>
 				</div>
 			</section>
 
 			<section class="intelligence-strip app-raised-surface border">
 				<div class="intelligence-cell">
 					<p>Semantic index</p>
-					<strong>{snapshot?.health.vector_index?.backend ?? 'offline'}</strong><small
-						>{snapshot?.health.vector_index?.model_id ?? 'local deterministic'} · {snapshot?.metrics
-							.vector_indexed_memories ?? 0} memories</small
-					>
+					<strong>{snapshot?.health.vector_index?.backend ?? 'offline'}</strong><small>
+						{snapshot?.health.vector_index?.model_id ?? 'local deterministic'} · {snapshot?.metrics
+							.vector_indexed_memories ?? 0} memories
+					</small>
 				</div>
 				<div class="intelligence-cell">
 					<p>Lexical index</p>
-					<strong>{snapshot?.health.lexical_index?.backend ?? 'portable SQL'}</strong><small
-						>BM25 k1 {snapshot?.health.lexical_index?.k1 ?? '—'} · {snapshot?.metrics
-							.lexical_indexed_memories ?? 0} memories</small
-					>
+					<strong>{snapshot?.health.lexical_index?.backend ?? 'portable SQL'}</strong><small>
+						BM25 k1 {snapshot?.health.lexical_index?.k1 ?? '—'} · {snapshot?.metrics
+							.lexical_indexed_memories ?? 0} memories
+					</small>
 				</div>
 				<div
 					class="intelligence-cell"
 					data-alert={(snapshot?.metrics.open_memory_conflicts ?? 0) > 0}
 				>
 					<p>Contradictions</p>
-					<strong>{snapshot?.metrics.open_memory_conflicts ?? 0}</strong><small
-						>temporal/conflict records requiring resolution</small
-					>
+					<strong>{snapshot?.metrics.open_memory_conflicts ?? 0}</strong><small>
+						temporal/conflict records requiring resolution
+					</small>
 				</div>
 				<div class="intelligence-cell">
 					<p>Procedures</p>
-					<strong>{snapshot?.metrics.procedure_profiles ?? 0}</strong><small
-						>structured runbooks with outcome history</small
-					>
+					<strong>{snapshot?.metrics.procedure_profiles ?? 0}</strong><small>
+						structured runbooks with outcome history
+					</small>
 				</div>
 				<div class="intelligence-cell">
 					<p>Failures</p>
-					<strong>{snapshot?.metrics.failure_profiles ?? 0}</strong><small
-						>root cause · fix · recurrence intelligence</small
-					>
+					<strong>{snapshot?.metrics.failure_profiles ?? 0}</strong><small>
+						root cause · fix · recurrence intelligence
+					</small>
 				</div>
 				<div class="intelligence-cell">
 					<p>Adaptive recall</p>
-					<strong>{snapshot?.metrics.retrieval_learning_observations ?? 0}</strong><small
-						>feedback observations shaping future ranking</small
-					>
+					<strong>{snapshot?.metrics.retrieval_learning_observations ?? 0}</strong><small>
+						feedback observations shaping future ranking
+					</small>
 				</div>
 			</section>
 
@@ -497,9 +507,9 @@
 										: 'Memory provenance'}
 							</h3>
 						</div>
-						{#if selectedNode?.kind !== 'scope' && selectedNode}<span class="confidence"
-								>{Math.round((selectedNode.confidence || 0) * 100)}% confidence</span
-							>{/if}
+						{#if selectedNode?.kind !== 'scope' && selectedNode}<span class="confidence">
+								{Math.round((selectedNode.confidence || 0) * 100)}% confidence
+							</span>{/if}
 					</div>
 					{#if selectedNode}
 						<div class="inspector-scroll">
@@ -516,41 +526,43 @@
 								<div><span>Trust</span><strong>{selectedNode.trust_level}</strong></div>
 								<div><span>Status</span><strong>{selectedNode.status}</strong></div>
 								<div>
-									<span>Layer</span><strong
-										>{selectedNode.source_layer ?? 'managed markdown'}</strong
-									>
+									<span>Layer</span><strong>
+										{selectedNode.source_layer ?? 'managed markdown'}
+									</strong>
 								</div>
 								<div>
-									<span>Importance</span><strong
-										>{selectedNode.importance == null
+									<span>Importance</span><strong>
+										{selectedNode.importance == null
 											? '—'
-											: `${Math.round(selectedNode.importance * 100)}%`}</strong
-									>
+											: `${Math.round(selectedNode.importance * 100)}%`}
+									</strong>
 								</div>
 								<div><span>Recalled</span><strong>{selectedNode.recall_count ?? 0}×</strong></div>
 								<div>
-									<span>Last recall</span><strong
-										>{relativeTime(selectedNode.last_recalled_at_ms)}</strong
-									>
+									<span>Last recall</span><strong>
+										{relativeTime(selectedNode.last_recalled_at_ms)}
+									</strong>
 								</div>
 								<div>
 									<span>Updated</span><strong>{relativeTime(selectedNode.modified_at_ms)}</strong>
 								</div>
 								<div>
-									<span>Verification</span><strong
-										>{selectedNode.verification_stale
+									<span>Verification</span><strong>
+										{selectedNode.verification_stale
 											? 'stale · reverify'
 											: selectedNode.verified_at_ms
 												? 'fresh'
-												: 'not verified'}</strong
-									>
+												: 'not verified'}
+									</strong>
 								</div>
 							</div>
 							{#if selectedNode.path}
 								<div class="inspector-section">
-									<span>Canonical path</span><code>{selectedNode.path}</code
-									>{#if selectedNode.memory_id}<code class="mt-1">id: {selectedNode.memory_id}</code
-										>{/if}
+									<span>Canonical path</span><code>
+										{selectedNode.path}
+									</code>{#if selectedNode.memory_id}<code class="mt-1">
+											id: {selectedNode.memory_id}
+										</code>{/if}
 								</div>
 							{/if}
 							<div class="inspector-section">
@@ -563,11 +575,11 @@
 											<button
 												class="app-interactive"
 												onclick={() => (selectedNodeId = relation.node.id)}
-												><i data-scope={relation.node.scope}></i><span
-													><strong>{relation.node.label}</strong><small>{relation.kind}</small
-													></span
-												></button
 											>
+												<i data-scope={relation.node.scope}></i><span>
+													<strong>{relation.node.label}</strong><small>{relation.kind}</small>
+												</span>
+											</button>
 										{/each}
 									</div>
 								{:else}<p class="empty-copy">No explicit relationship from this memory.</p>{/if}
@@ -596,15 +608,13 @@
 							</div>{:else}
 							{#each recentCheckpoints as checkpoint (checkpoint.checkpoint_id)}
 								<div class="compact-row">
-									<span
-										><strong>{checkpoint.stage.replaceAll('_', ' ')}</strong><small
-											>task {checkpoint.task_key_hash} · checkpoint v{checkpoint.version}</small
-										></span
-									><time
-										>mem v{checkpoint.memory_version} · {relativeTime(
-											checkpoint.created_at_ms
-										)}</time
-									>
+									<span>
+										<strong>{checkpoint.stage.replaceAll('_', ' ')}</strong><small>
+											task {checkpoint.task_key_hash} · checkpoint v{checkpoint.version}
+										</small>
+									</span><time>
+										mem v{checkpoint.memory_version} · {relativeTime(checkpoint.created_at_ms)}
+									</time>
 								</div>
 							{/each}
 						{/if}
@@ -616,10 +626,9 @@
 							<p class="kicker">Time travel</p>
 							<h3>Snapshots & branches</h3>
 						</div>
-						<span class="panel-count"
-							>{(snapshot?.metrics.snapshot_count ?? 0) +
-								(snapshot?.metrics.branch_count ?? 0)}</span
-						>
+						<span class="panel-count">
+							{(snapshot?.metrics.snapshot_count ?? 0) + (snapshot?.metrics.branch_count ?? 0)}
+						</span>
 					</div>
 					<div class="compact-list">
 						{#if recentSnapshots.length === 0 && recentBranches.length === 0}<div
@@ -628,15 +637,16 @@
 								No memory snapshots or branches yet.
 							</div>{:else}
 							{#each recentSnapshots as item (item.snapshot_id)}<div class="compact-row">
-									<span
-										><strong>{item.label || 'Snapshot'}</strong><small
-											>{item.record_count} records · memory v{item.memory_version}</small
-										></span
-									><time>{relativeTime(item.created_at_ms)}</time>
+									<span>
+										<strong>{item.label || 'Snapshot'}</strong><small>
+											{item.record_count} records · memory v{item.memory_version}
+										</small>
+									</span><time>{relativeTime(item.created_at_ms)}</time>
 								</div>{/each}
 							{#each recentBranches as item (item.branch_id)}<div class="compact-row">
-									<span><strong>{item.name}</strong><small>branch · {item.status}</small></span
-									><time>{relativeTime(item.updated_at_ms)}</time>
+									<span>
+										<strong>{item.name}</strong><small>branch · {item.status}</small>
+									</span><time>{relativeTime(item.updated_at_ms)}</time>
 								</div>{/each}
 						{/if}
 					</div>
@@ -651,19 +661,19 @@
 					</div>
 					<div class="health-summary">
 						<div>
-							<span>Fail-closed gate</span><strong
-								>{snapshot?.health.required_for_execution ? 'Required' : 'Optional'}</strong
-							>
+							<span>Fail-closed gate</span><strong>
+								{snapshot?.health.required_for_execution ? 'Required' : 'Optional'}
+							</strong>
 						</div>
 						<div>
-							<span>Stale verification</span><strong
-								>{snapshot?.metrics.stale_verification_nodes ?? 0}</strong
-							>
+							<span>Stale verification</span><strong>
+								{snapshot?.metrics.stale_verification_nodes ?? 0}
+							</strong>
 						</div>
 						<div>
-							<span>Superseded history</span><strong
-								>{snapshot?.metrics.superseded_memory_nodes ?? 0}</strong
-							>
+							<span>Superseded history</span><strong>
+								{snapshot?.metrics.superseded_memory_nodes ?? 0}
+							</strong>
 						</div>
 						<div>
 							<span>Queued jobs</span><strong>{snapshot?.metrics.pending_memory_jobs ?? 0}</strong>
@@ -686,9 +696,9 @@
 					</div>
 					<div class="timeline-controls">
 						<div class="timeline-time">
-							<strong>{absoluteTime(timelineAt)}</strong><small
-								>{selectedWorkspaceId ? 'workspace + user memory' : 'user memory'}</small
-							>
+							<strong>{absoluteTime(timelineAt)}</strong><small>
+								{selectedWorkspaceId ? 'workspace + user memory' : 'user memory'}
+							</small>
 						</div>
 						<input
 							class="timeline-range"
@@ -703,8 +713,9 @@
 								class="timeline-button"
 								onclick={() => void loadTimeline()}
 								disabled={timelineLoading}
-								>{timelineLoading ? 'Loading…' : 'View this moment'}</button
-							><small>{absoluteTime(timelineBounds.end)}</small>
+							>
+								{timelineLoading ? 'Loading…' : 'View this moment'}
+							</button><small>{absoluteTime(timelineBounds.end)}</small>
 						</div>
 						{#if timelineError}<div class="timeline-error">{timelineError}</div>{/if}
 					</div>
@@ -717,15 +728,15 @@
 							</div>{:else}
 							{#each timeline.records.slice(0, 8) as record (record.memory_id)}
 								<div class="timeline-row">
-									<span
-										><strong>{record.preview}</strong><small
-											>{record.kind} · {record.trust_level}</small
-										></span
-									><time
-										>{record.valid_until_ms
+									<span>
+										<strong>{record.preview}</strong><small>
+											{record.kind} · {record.trust_level}
+										</small>
+									</span><time>
+										{record.valid_until_ms
 											? `until ${absoluteTime(record.valid_until_ms)}`
-											: 'active then'}</time
-									>
+											: 'active then'}
+									</time>
 								</div>
 							{/each}
 						{/if}
@@ -750,9 +761,9 @@
 								{/if}
 							</p>
 						</div>
-						<span class="panel-count" title="Verified retrieval outcomes"
-							>{retrievalObservations}</span
-						>
+						<span class="panel-count" title="Verified retrieval outcomes">
+							{retrievalObservations}
+						</span>
 					</div>
 					<div class="weight-list">
 						{#if retrievalWeights.length === 0}<div class="panel-empty">
@@ -790,9 +801,11 @@
 									<span class="event-orb" data-tone={eventTone(event)}></span>
 									<div class="min-w-0 flex-1">
 										<div class="flex flex-wrap items-center gap-2">
-											<strong>{eventLabel(event)}</strong>{#if event.scope}<span class="event-scope"
-													>{event.scope}</span
-												>{/if}
+											<strong>{eventLabel(event)}</strong>{#if event.scope}<span
+													class="event-scope"
+												>
+													{event.scope}
+												</span>{/if}
 										</div>
 										<p>{event.reason ?? 'Memory fabric event'}</p>
 									</div>
@@ -818,11 +831,11 @@
 							{#each (snapshot?.recall_traces ?? []).slice(0, 10) as trace (trace.event_id)}
 								<article class="trace-row">
 									<div class="trace-head">
-										<strong>{trace.items.length} injected references</strong><span
-											>{trace.context_chars.toLocaleString()} chars · {relativeTime(
+										<strong>{trace.items.length} injected references</strong><span>
+											{trace.context_chars.toLocaleString()} chars · {relativeTime(
 												trace.created_at_ms
-											)}</span
-										>
+											)}
+										</span>
 									</div>
 									<div class="trace-items">
 										{#each trace.items.slice(0, 5) as item}
@@ -830,9 +843,9 @@
 												class="app-interactive"
 												disabled={!item.node_id}
 												onclick={() => item.node_id && (selectedNodeId = item.node_id)}
-												><span>{item.heading || item.path}</span><small>{item.reason}</small
-												></button
 											>
+												<span>{item.heading || item.path}</span><small>{item.reason}</small>
+											</button>
 										{/each}
 									</div>
 								</article>

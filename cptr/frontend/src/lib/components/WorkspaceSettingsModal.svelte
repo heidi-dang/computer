@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
-	import Modal from '$lib/components/Modal.svelte';
-	import WorkspaceActivity from '$lib/components/WorkspaceActivity.svelte';
-	import WorkspaceAdminPrivilege from '$lib/components/WorkspaceAdminPrivilege.svelte';
-	import WorkspaceCheckpoints from '$lib/components/WorkspaceCheckpoints.svelte';
-	import WorkspaceContextMemory from '$lib/components/WorkspaceContextMemory.svelte';
-	import WorkspaceEnvironment from '$lib/components/WorkspaceEnvironment.svelte';
-	import WorkspaceGroups from '$lib/components/WorkspaceGroups.svelte';
-	import WorkspaceHealth from '$lib/components/WorkspaceHealth.svelte';
-	import WorkspaceInstructions from '$lib/components/WorkspaceInstructions.svelte';
-	import WorkspaceOverview from '$lib/components/WorkspaceOverview.svelte';
-	import WorkspaceRepositoryTopology from '$lib/components/WorkspaceRepositoryTopology.svelte';
-	import WorkspaceTasks from '$lib/components/WorkspaceTasks.svelte';
-	import WorkspaceWorkbench from '$lib/components/WorkspaceWorkbench.svelte';
+	import Modal from '#lib/components/Modal.svelte';
+	import WorkspaceActivity from '#lib/components/WorkspaceActivity.svelte';
+	import WorkspaceAdminPrivilege from '#lib/components/WorkspaceAdminPrivilege.svelte';
+	import WorkspaceCheckpoints from '#lib/components/WorkspaceCheckpoints.svelte';
+	import WorkspaceContextMemory from '#lib/components/WorkspaceContextMemory.svelte';
+	import WorkspaceEnvironment from '#lib/components/WorkspaceEnvironment.svelte';
+	import WorkspaceGroups from '#lib/components/WorkspaceGroups.svelte';
+	import WorkspaceHealth from '#lib/components/WorkspaceHealth.svelte';
+	import WorkspaceInstructions from '#lib/components/WorkspaceInstructions.svelte';
+	import WorkspaceOverview from '#lib/components/WorkspaceOverview.svelte';
+	import WorkspaceRepositoryTopology from '#lib/components/WorkspaceRepositoryTopology.svelte';
+	import WorkspaceTasks from '#lib/components/WorkspaceTasks.svelte';
+	import WorkspaceWorkbench from '#lib/components/WorkspaceWorkbench.svelte';
 	import {
 		addWorkspaceRepository,
 		getRepositoryCatalog,
@@ -35,10 +35,10 @@
 		type WorkspaceInstruction,
 		type WorkspaceProjection,
 		type WorkspaceRepositorySummary
-	} from '$lib/apis/workspace-os';
-	import { currentWorkspace, loadWorkspaceList } from '$lib/stores';
-	import { workspaceOsStore } from '$lib/stores/workspace-os.svelte';
-	import type { WorkspaceOsDomain } from '$lib/stores/workspace-os-state';
+	} from '#lib/apis/workspace-os';
+	import { currentWorkspace, loadWorkspaceList } from '#lib/stores';
+	import { workspaceOsStore } from '#lib/stores/workspace-os.svelte';
+	import type { WorkspaceOsDomain } from '#lib/stores/workspace-os-state';
 
 	type TabId =
 		| 'overview'
@@ -547,9 +547,9 @@
 								{workspace.path}
 							</div>
 						</div>
-						<button class="workspace-primary" disabled={busy || !name.trim()} onclick={saveGeneral}
-							>Save identity</button
-						>
+						<button class="workspace-primary" disabled={busy || !name.trim()} onclick={saveGeneral}>
+							Save identity
+						</button>
 					</section>
 				{:else if activeTab === 'repositories'}
 					<section class="space-y-4">
@@ -564,16 +564,18 @@
 							<select class="workspace-field flex-1" bind:value={selectedRepository}>
 								<option value="">Add an existing repository…</option>
 								{#each availableRepositories as repo}
-									<option value={repo.repository_id}
-										>{repo.name} · {repo.canonical_remote_identity}</option
-									>
+									<option value={repo.repository_id}>
+										{repo.name} · {repo.canonical_remote_identity}
+									</option>
 								{/each}
 							</select>
 							<button
 								class="workspace-primary"
 								disabled={busy || !selectedRepository}
-								onclick={addRepository}>Add</button
+								onclick={addRepository}
 							>
+								Add
+							</button>
 						</div>
 						{#if repositories.length === 0}
 							<p
@@ -599,14 +601,18 @@
 											<button
 												class="workspace-secondary"
 												disabled={busy}
-												onclick={() => setPrimary(repo)}>Make primary</button
+												onclick={() => setPrimary(repo)}
 											>
+												Make primary
+											</button>
 										{/if}
 										<button
 											class="workspace-danger"
 											disabled={busy}
-											onclick={() => removeRepository(repo)}>Remove</button
+											onclick={() => removeRepository(repo)}
 										>
+											Remove
+										</button>
 									</div>
 								</div>
 								<label class="mt-3 block">

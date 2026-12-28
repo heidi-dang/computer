@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { ApiError } from '$lib/apis';
+	import { ApiError } from '#lib/apis';
 	import {
 		getMcpActionTrace,
 		getMcpServicesMaintainJob,
@@ -17,7 +17,7 @@
 		type McpServiceStatus,
 		type McpServicesSnapshot,
 		type McpServicesTelemetry
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting' | 'error';
 	type WorkerWatchdogSnapshot = {
@@ -320,9 +320,9 @@
 						: streamStatus}
 			</span>
 			{#if snapshot?.generated_at}
-				<span class="text-[0.7rem] tabular-nums app-muted"
-					>{formatClock(snapshot.generated_at)}</span
-				>
+				<span class="text-[0.7rem] tabular-nums app-muted">
+					{formatClock(snapshot.generated_at)}
+				</span>
 			{/if}
 			<div class="services-actions ml-auto flex flex-wrap gap-2">
 				<button
@@ -417,8 +417,9 @@
 						<details class="observability-detail rounded-lg border border-white/5">
 							<summary
 								class="touch-target flex cursor-pointer items-center px-3 text-xs font-medium"
-								>Runtime details</summary
 							>
+								Runtime details
+							</summary>
 							<dl class="detail-grid border-t border-white/5 px-3 py-2 text-[0.7rem]">
 								<div>
 									<dt>HTTP requests</dt>
@@ -449,8 +450,9 @@
 						<details class="observability-detail rounded-lg border border-white/5">
 							<summary
 								class="touch-target flex cursor-pointer items-center px-3 text-xs font-medium"
-								>Execution & pressure</summary
 							>
+								Execution & pressure
+							</summary>
 							<dl class="detail-grid border-t border-white/5 px-3 py-2 text-[0.7rem]">
 								<div>
 									<dt>MCP total</dt>
@@ -481,8 +483,9 @@
 						<details class="observability-detail rounded-lg border border-white/5">
 							<summary
 								class="touch-target flex cursor-pointer items-center px-3 text-xs font-medium"
-								>Host resources</summary
 							>
+								Host resources
+							</summary>
 							{#if hostTelemetry}
 								<dl class="detail-grid border-t border-white/5 px-3 py-2 text-[0.7rem]">
 									<div>
@@ -653,8 +656,10 @@
 					<span
 						class="rounded-full border px-2 py-0.5 text-[0.65rem] uppercase {bandClass(
 							plugin?.band ?? 'unhealthy'
-						)}">{plugin?.band ?? 'unknown'}</span
+						)}"
 					>
+						{plugin?.band ?? 'unknown'}
+					</span>
 				</div>
 				<div class="grid gap-2 text-xs sm:grid-cols-2 lg:grid-cols-4">
 					<div>
@@ -697,8 +702,10 @@
 							<span
 								class="rounded-full border px-2 py-0.5 text-[0.65rem] uppercase {bandClass(
 									service.band
-								)}">{service.band}</span
+								)}"
 							>
+								{service.band}
+							</span>
 							<span class="text-[0.65rem] app-muted">score {service.score.toFixed(2)}</span>
 							<button
 								class="touch-target ml-auto app-interactive rounded-md border px-2 py-1 text-[0.65rem] disabled:opacity-50"
@@ -750,8 +757,10 @@
 											<span
 												class="rounded border px-1.5 py-0.5 text-[0.6rem] uppercase {bandClass(
 													probe.band_hint
-												)}">{probe.band_hint}</span
+												)}"
 											>
+												{probe.band_hint}
+											</span>
 											{#if probe.critical}
 												<span class="text-[0.6rem] app-muted">critical</span>
 											{/if}
@@ -810,15 +819,17 @@
 							{maintainJob.service_id === 'all' ? 'Stabilization run' : 'Maintenance run'}
 						</h2>
 						<span class="text-[0.7rem] app-muted">{maintainJob.job_id}</span>
-						<span class="rounded-full border px-2 py-0.5 text-[0.65rem] uppercase"
-							>{maintainJob.status}</span
-						>
+						<span class="rounded-full border px-2 py-0.5 text-[0.65rem] uppercase">
+							{maintainJob.status}
+						</span>
 						{#if maintainJob.post_band}
 							<span
 								class="rounded-full border px-2 py-0.5 text-[0.65rem] uppercase {bandClass(
 									maintainJob.post_band
-								)}">post {maintainJob.post_band}</span
+								)}"
 							>
+								post {maintainJob.post_band}
+							</span>
 						{/if}
 					</div>
 					<ol class="space-y-1.5 text-[0.7rem]">

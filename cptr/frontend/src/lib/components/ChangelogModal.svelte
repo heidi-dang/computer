@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { fetchJSON } from '$lib/apis';
+	import { fetchJSON } from '#lib/apis';
 	import Modal from './Modal.svelte';
 	import Icon from './Icon.svelte';
-	import { savePreferences } from '$lib/apis/state';
-	import { appVersion, lastSeenVersion, showChangelog } from '$lib/stores';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { savePreferences } from '#lib/apis/state';
+	import { appVersion, lastSeenVersion, showChangelog } from '#lib/stores';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n';
 
 	type ChangelogEntry = { title: string; content: string; raw: string };
 	type VersionData = { date: string; [section: string]: string | ChangelogEntry[] };
@@ -121,18 +121,18 @@
 													></span>
 													<div class="min-w-0">
 														{#if entry.title}
-															<span class="font-medium text-gray-900 dark:text-white"
-																>{entry.title}</span
-															>
+															<span class="font-medium text-gray-900 dark:text-white">
+																{entry.title}
+															</span>
 															{#if entry.content}
-																<span class="ml-1 text-gray-500 dark:text-gray-400"
-																	>{entry.content}</span
-																>
+																<span class="ml-1 text-gray-500 dark:text-gray-400">
+																	{entry.content}
+																</span>
 															{/if}
 														{:else}
-															<span class="text-gray-600 dark:text-gray-400"
-																>{entry.content || entry.raw}</span
-															>
+															<span class="text-gray-600 dark:text-gray-400">
+																{entry.content || entry.raw}
+															</span>
 														{/if}
 													</div>
 												</li>
@@ -157,9 +157,9 @@
 			{:else}
 				<div class="flex flex-col items-center justify-center py-16 gap-3">
 					<Spinner size={16} />
-					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-						>{$t('changelog.loading')}</span
-					>
+					<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+						{$t('changelog.loading')}
+					</span>
 				</div>
 			{/if}
 		</div>

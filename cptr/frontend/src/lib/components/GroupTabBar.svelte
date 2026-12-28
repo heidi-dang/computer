@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onMount, onDestroy } from 'svelte';
 	import Sortable from 'sortablejs';
 	import {
@@ -19,18 +21,18 @@
 		sidebarOpen,
 		type EditorGroup,
 		type Tab
-	} from '$lib/stores';
-	import { openChatTab } from '$lib/stores';
-	import { chatEnabled, chatStatuses, isChatUnread, streamingChatTabs } from '$lib/stores/chat';
-	import { voiceMemosEnabled, showVoiceMemo } from '$lib/stores/audio';
-	import { keybindings, formatChord } from '$lib/stores/keybindings';
+	} from '#lib/stores';
+	import { openChatTab } from '#lib/stores';
+	import { chatEnabled, chatStatuses, isChatUnread, streamingChatTabs } from '#lib/stores/chat';
+	import { voiceMemosEnabled, showVoiceMemo } from '#lib/stores/audio';
+	import { keybindings, formatChord } from '#lib/stores/keybindings';
 	import Icon from './Icon.svelte';
 	import Spinner from './common/Spinner.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import { tooltip } from '#lib/tooltip';
+	import { t } from '#lib/i18n';
 	import VoiceMemoModal from './VoiceMemoModal.svelte';
-	import { TAB_DRAG_MIME } from '$lib/constants';
+	import { TAB_DRAG_MIME } from '#lib/constants';
 
 	interface Props {
 		group: EditorGroup;
@@ -400,7 +402,7 @@
 			class="touch-target app-interactive relative z-10 flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-100"
 			onclick={toggleSidebar}
 			aria-label={$t('bar.toggleSidebar')}
-			use:tooltip={$t('bar.sidebar')}
+			{@attach cptrFromAction(tooltip, () => $t('bar.sidebar'))}
 		>
 			<Icon name="sidebar-expand" size={14} />
 		</button>
@@ -412,9 +414,10 @@
 	>
 		<div bind:this={tabsEl} class="flex items-center gap-0.5 shrink-0">
 			{#each displayTabs as tab (tab.id)}
-				{@const isActive = tab.id === group.activeTabId}
-				{@const chatStatus =
-					tab.type === 'chat' && tab.path ? $chatStatuses.get(tab.path) : undefined}
+				{const isActive = $derived(tab.id === group.activeTabId)}
+				{const chatStatus = $derived(
+					tab.type === 'chat' && tab.path ? $chatStatuses.get(tab.path) : undefined
+				)}
 				<button
 					class="tab-button app-interactive flex items-center gap-1.5 px-2.5 h-8 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 transition-all duration-100
 						{isActive
@@ -463,7 +466,7 @@
 			class="touch-target app-interactive flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 shrink-0"
 			onclick={() => (showPlusMenu = !showPlusMenu)}
 			aria-label={$t('bar.new')}
-			use:tooltip={$t('bar.new')}
+			{@attach cptrFromAction(tooltip, () => $t('bar.new'))}
 		>
 			<Icon name="plus" size={14} />
 		</button>
@@ -481,7 +484,7 @@
 					: 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}"
 				onclick={() => (showSplitMenu = !showSplitMenu)}
 				aria-label={$t('a11y.splitEditor')}
-				use:tooltip={$t('a11y.splitEditor')}
+				{@attach cptrFromAction(tooltip, () => $t('a11y.splitEditor'))}
 			>
 				<Icon
 					name={(home ? homeSplitDirection : $activeWorkspace?.splitDirection) === 'vertical'
@@ -498,7 +501,7 @@
 				class="touch-target app-interactive flex items-center justify-center w-8 h-8 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100 shrink-0"
 				onclick={handleCloseGroup}
 				aria-label={$t('a11y.closePane')}
-				use:tooltip={$t('a11y.closePane')}
+				{@attach cptrFromAction(tooltip, () => $t('a11y.closePane'))}
 			>
 				<Icon name="xmark" size={12} />
 			</button>

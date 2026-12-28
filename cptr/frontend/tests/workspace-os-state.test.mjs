@@ -25,7 +25,11 @@ const {
 	markWorkspaceDomainsFresh
 } = stateModule;
 
-function liveEvent(sequence, type, workspaceId = 'ws-1') {
+function liveEvent(
+	/** @type {number} */ sequence,
+	/** @type {string} */ type,
+	workspaceId = 'ws-1'
+) {
 	return {
 		version: 1,
 		event_id: `event-${sequence}`,
@@ -41,7 +45,7 @@ function liveEvent(sequence, type, workspaceId = 'ws-1') {
 	};
 }
 
-function projection(recentEvents = []) {
+function projection(/** @type {ReturnType<typeof liveEvent>[]} */ recentEvents = []) {
 	return {
 		version: 1,
 		workspace_id: 'ws-1',

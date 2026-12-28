@@ -7,7 +7,7 @@
 		type McpCapabilityOsOperatorSnapshot,
 		type McpCapabilityOsStreamError,
 		type McpCapabilityOsTask
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp';
 
 	type StreamStatus = 'connecting' | 'live' | 'reconnecting' | 'error';
 
@@ -335,9 +335,9 @@
 								<option value="">No Capability OS task</option>
 							{:else}
 								{#each tasks as task (task.taskId)}
-									<option value={task.taskId}
-										>{task.source.toUpperCase()} · {task.label.slice(0, 68)}</option
-									>
+									<option value={task.taskId}>
+										{task.source.toUpperCase()} · {task.label.slice(0, 68)}
+									</option>
 								{/each}
 							{/if}
 						</select>
@@ -349,9 +349,9 @@
 						onclick={() => void refresh()}
 						aria-label="Refresh Capability OS telemetry"
 					>
-						<svg viewBox="0 0 24 24" aria-hidden="true"
-							><path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" /></svg
-						>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7" />
+						</svg>
 						<span>{refreshing ? 'Refreshing' : 'Refresh'}</span>
 					</button>
 				</div>
@@ -382,9 +382,9 @@
 				<div class="state-card empty-state">
 					<div class="state-icon">○</div>
 					<div>
-						<strong>No active Capability OS task</strong><span
-							>Open a Workbench, Factory, or Control task to populate this operator view.</span
-						>
+						<strong>No active Capability OS task</strong><span>
+							Open a Workbench, Factory, or Control task to populate this operator view.
+						</span>
 					</div>
 				</div>
 			{:else if views && snapshot}
@@ -400,59 +400,66 @@
 						type="button"
 						onclick={() => scrollToSection('task-causality')}
 						aria-label={`Runs: ${views.taskCausality.activeRuns} active`}
-						><span class="node-icon" aria-hidden="true">↗</span><strong
-							>{views.taskCausality.activeRuns}</strong
-						><small>Active runs</small></button
 					>
+						<span class="node-icon" aria-hidden="true">↗</span><strong>
+							{views.taskCausality.activeRuns}
+						</strong><small>Active runs</small>
+					</button>
 					<button
 						class="orbit-node node-forge"
 						data-live={views.forge.runs > 0}
 						type="button"
 						onclick={() => scrollToSection('forge')}
 						aria-label={`Forge: ${views.forge.builds} builds, ${views.forge.failures} failures`}
-						><span class="node-icon" aria-hidden="true">◇</span><strong>{views.forge.builds}</strong
-						><small>Forge builds</small></button
 					>
+						<span class="node-icon" aria-hidden="true">◇</span><strong>
+							{views.forge.builds}
+						</strong><small>Forge builds</small>
+					</button>
 					<button
 						class="orbit-node node-mcp"
 						data-live={views.mcpFabric.activeMounts > 0}
 						type="button"
 						onclick={() => scrollToSection('mcp-fabric')}
 						aria-label={`MCP Fabric: ${views.mcpFabric.activeMounts} active mounts`}
-						><span class="node-icon" aria-hidden="true">⌁</span><strong
-							>{views.mcpFabric.activeMounts}</strong
-						><small>MCP mounts</small></button
 					>
+						<span class="node-icon" aria-hidden="true">⌁</span><strong>
+							{views.mcpFabric.activeMounts}
+						</strong><small>MCP mounts</small>
+					</button>
 					<button
 						class="orbit-node node-authority"
 						data-live={views.authority.activeLeases > 0}
 						type="button"
 						onclick={() => scrollToSection('authority')}
 						aria-label={`Authority: ${views.authority.activeLeases} active leases`}
-						><span class="node-icon" aria-hidden="true">⌾</span><strong
-							>{views.authority.activeLeases}</strong
-						><small>Leases</small></button
 					>
+						<span class="node-icon" aria-hidden="true">⌾</span><strong>
+							{views.authority.activeLeases}
+						</strong><small>Leases</small>
+					</button>
 					<button
 						class="orbit-node node-runtime"
 						data-live={availableRuntimeCount > 0}
 						type="button"
 						onclick={() => scrollToSection('sandbox')}
 						aria-label={`Sandbox: ${availableRuntimeCount} runtime flags available`}
-						><span class="node-icon" aria-hidden="true">⬡</span><strong
-							>{availableRuntimeCount}</strong
-						><small>Runtime flags</small></button
 					>
+						<span class="node-icon" aria-hidden="true">⬡</span><strong>
+							{availableRuntimeCount}
+						</strong><small>Runtime flags</small>
+					</button>
 					<button
 						class="orbit-node node-evidence"
 						data-live={views.taskCausality.evidenceRecords > 0}
 						type="button"
 						onclick={() => scrollToSection('task-causality')}
 						aria-label={`Evidence: ${views.taskCausality.evidenceRecords} records`}
-						><span class="node-icon" aria-hidden="true">◈</span><strong
-							>{views.taskCausality.evidenceRecords}</strong
-						><small>Evidence</small></button
 					>
+						<span class="node-icon" aria-hidden="true">◈</span><strong>
+							{views.taskCausality.evidenceRecords}
+						</strong><small>Evidence</small>
+					</button>
 
 					<div
 						class="task-core"
@@ -461,15 +468,15 @@
 					>
 						<div class="core-halo core-halo-one" aria-hidden="true"></div>
 						<div class="core-halo core-halo-two" aria-hidden="true"></div>
-						<span class="core-label">Task core</span><strong
-							>{titleCase(snapshot.task.status)}</strong
-						><code title={snapshot.task.taskId}>{shortId(snapshot.task.taskId, 16)}</code>
+						<span class="core-label">Task core</span><strong>
+							{titleCase(snapshot.task.status)}
+						</strong><code title={snapshot.task.taskId}>{shortId(snapshot.task.taskId, 16)}</code>
 						<div class="core-state-row">
-							<span class="core-state-dot" aria-hidden="true"></span><span
-								>{titleCase(taskCoreState)}</span
-							><span class="core-separator">·</span><span
-								>{snapshot.task.executionAllowed ? 'Execution allowed' : 'Execution blocked'}</span
-							>
+							<span class="core-state-dot" aria-hidden="true"></span><span>
+								{titleCase(taskCoreState)}
+							</span><span class="core-separator">·</span><span>
+								{snapshot.task.executionAllowed ? 'Execution allowed' : 'Execution blocked'}
+							</span>
 						</div>
 					</div>
 				</div>
@@ -498,25 +505,26 @@
 									data-status={action.status}
 									data-active={action.status === 'started' || action.status === 'running'}
 								>
-									<span class="action-glyph" aria-hidden="true"
-										>{actionGlyph(action.operation)}</span
-									>
+									<span class="action-glyph" aria-hidden="true">
+										{actionGlyph(action.operation)}
+									</span>
 									<div class="action-main">
 										<div>
 											<strong>{titleCase(action.operation)}</strong>
 											{#if action.suboperation}<span>{titleCase(action.suboperation)}</span>{/if}
 										</div>
 										<small>
-											{#if action.source === 'chatgpt'}<b>ChatGPT</b
-												>{:else if action.source === 'mcp'}<b>MCP</b>{:else}<b>Control</b>{/if}
+											{#if action.source === 'chatgpt'}<b>
+													ChatGPT
+												</b>{:else if action.source === 'mcp'}<b>MCP</b>{:else}<b>Control</b>{/if}
 											<span aria-hidden="true">→</span><span>Capability OS</span>
 										</small>
 									</div>
 									<div class="action-state">
 										<span>{actionStatusLabel(action.status)}</span>
-										<small
-											>{actionTiming(action.status, action.updatedAtMs, action.durationMs)}</small
-										>
+										<small>
+											{actionTiming(action.status, action.updatedAtMs, action.durationMs)}
+										</small>
 									</div>
 								</div>
 							{/each}
@@ -526,24 +534,24 @@
 
 				<div class="signal-strip" aria-label="Capability OS task summary">
 					<div>
-						<span>Artifacts</span><strong>{views.capabilityHealth.artifacts}</strong><small
-							>{views.capabilityHealth.capabilities} capabilities</small
-						>
+						<span>Artifacts</span><strong>{views.capabilityHealth.artifacts}</strong><small>
+							{views.capabilityHealth.capabilities} capabilities
+						</small>
 					</div>
 					<div data-good={chainHealthy}>
-						<span>Evidence chain</span><strong>{chainHealthy ? 'Intact' : 'Review'}</strong><small
-							>{views.taskCausality.evidenceRecords} records</small
-						>
+						<span>Evidence chain</span><strong>{chainHealthy ? 'Intact' : 'Review'}</strong><small>
+							{views.taskCausality.evidenceRecords} records
+						</small>
 					</div>
 					<div>
-						<span>Authority</span><strong>{views.authority.activeLeases}</strong><small
-							>{views.authority.policyDecisions} decisions</small
-						>
+						<span>Authority</span><strong>{views.authority.activeLeases}</strong><small>
+							{views.authority.policyDecisions} decisions
+						</small>
 					</div>
 					<div>
-						<span>Last snapshot</span><strong>{relativeTime(lastUpdatedAt)}</strong><small
-							>{streamStatusLabel}</small
-						>
+						<span>Last snapshot</span><strong>{relativeTime(lastUpdatedAt)}</strong><small>
+							{streamStatusLabel}
+						</small>
 					</div>
 				</div>
 
@@ -560,9 +568,9 @@
 		</section>
 
 		<nav class="section-rail" aria-label="Capability OS operator sections">
-			{#each sections as section}<button type="button" onclick={() => scrollToSection(section[0])}
-					>{section[1]}</button
-				>{/each}
+			{#each sections as section}<button type="button" onclick={() => scrollToSection(section[0])}>
+					{section[1]}
+				</button>{/each}
 		</nav>
 
 		{#if views && snapshot}
@@ -598,9 +606,9 @@
 					<details class="micro-details">
 						<summary>Artifact kinds</summary>
 						<div class="chip-grid">
-							{#each Object.entries(views.capabilityHealth.byKind).sort((a, b) => b[1] - a[1]) as [kind, count]}<span
-									><em>{titleCase(kind)}</em><strong>{count}</strong></span
-								>{/each}
+							{#each Object.entries(views.capabilityHealth.byKind).sort((a, b) => b[1] - a[1]) as [kind, count]}<span>
+									<em>{titleCase(kind)}</em><strong>{count}</strong>
+								</span>{/each}
 						</div>
 					</details>
 				</section>
@@ -614,41 +622,41 @@
 							<span class="card-kicker">Traceability</span>
 							<h3>Task causality</h3>
 						</div>
-						<span class="health-pill" data-good={chainHealthy}
-							>{chainHealthy ? 'Chain intact' : 'Review chain'}</span
-						>
+						<span class="health-pill" data-good={chainHealthy}>
+							{chainHealthy ? 'Chain intact' : 'Review chain'}
+						</span>
 					</header>
 					<div class="causality-line" aria-label="Task causality flow">
 						<div class="causality-stop primary">
-							<span>Task</span><strong>{titleCase(snapshot.task.source)}</strong><small
-								>{shortId(snapshot.task.taskId)}</small
-							>
+							<span>Task</span><strong>{titleCase(snapshot.task.source)}</strong><small>
+								{shortId(snapshot.task.taskId)}
+							</small>
 						</div>
 						<span class="causality-link" aria-hidden="true"></span>
 						<div class="causality-stop" data-live={views.taskCausality.activeRuns > 0}>
-							<span>Runs</span><strong>{views.taskCausality.runs}</strong><small
-								>{views.taskCausality.activeRuns} active</small
-							>
+							<span>Runs</span><strong>{views.taskCausality.runs}</strong><small>
+								{views.taskCausality.activeRuns} active
+							</small>
 						</div>
 						<span class="causality-link" aria-hidden="true"></span>
 						<div class="causality-stop">
-							<span>Evidence</span><strong>{views.taskCausality.evidenceRecords}</strong><small
-								>records</small
-							>
+							<span>Evidence</span><strong>{views.taskCausality.evidenceRecords}</strong><small>
+								records
+							</small>
 						</div>
 						<span class="causality-link" aria-hidden="true"></span>
 						<div class="causality-stop">
-							<span>Observed</span><strong>{views.taskCausality.observations}</strong><small
-								>relations</small
-							>
+							<span>Observed</span><strong>{views.taskCausality.observations}</strong><small>
+								relations
+							</small>
 						</div>
 					</div>
 					{#if evidenceEntries.length}<details class="micro-details evidence-details">
 							<summary>Evidence mix</summary>
 							<div class="chip-grid">
-								{#each evidenceEntries as [kind, count]}<span
-										><em>{titleCase(kind)}</em><strong>{count}</strong></span
-									>{/each}
+								{#each evidenceEntries as [kind, count]}<span>
+										<em>{titleCase(kind)}</em><strong>{count}</strong>
+									</span>{/each}
 							</div>
 						</details>{/if}
 				</section>
@@ -682,9 +690,9 @@
 							<span class="card-kicker">Acquisition</span>
 							<h3>MCP fabric</h3>
 						</div>
-						<span class="health-pill" data-good={views.mcpFabric.activeMounts > 0}
-							>{views.mcpFabric.activeMounts} mounted</span
-						>
+						<span class="health-pill" data-good={views.mcpFabric.activeMounts > 0}>
+							{views.mcpFabric.activeMounts} mounted
+						</span>
 					</header>
 					<div class="live-list">
 						{#if snapshot.activeMounts.length === 0}<div class="visual-empty">
@@ -694,17 +702,17 @@
 								>
 									<span class="live-beacon" aria-hidden="true"></span>
 									<div>
-										<strong>{mount.serverId}</strong><small
-											>{mount.projectedTools.length} tools</small
-										>
+										<strong>{mount.serverId}</strong><small>
+											{mount.projectedTools.length} tools
+										</small>
 									</div>
 									<code>{shortId(mount.mountId, 9)}</code>
 								</div>{/each}{/if}
 					</div>
 					<div class="card-footer">
-						<span>{views.mcpFabric.adapters} adapters</span><span
-							>{views.mcpFabric.events} events</span
-						>
+						<span>{views.mcpFabric.adapters} adapters</span><span>
+							{views.mcpFabric.events} events
+						</span>
 					</div>
 				</section>
 
@@ -724,9 +732,9 @@
 								>
 									<span class="live-beacon" aria-hidden="true"></span>
 									<div>
-										<strong>{titleCase(lease.runtimeProfile)}</strong><small
-											>{lease.permissions.length} permissions</small
-										>
+										<strong>{titleCase(lease.runtimeProfile)}</strong><small>
+											{lease.permissions.length} permissions
+										</small>
 									</div>
 									<span class="expiry">{leaseRemaining(lease.expiresAtMs)}</span>
 								</div>{/each}{/if}
@@ -742,9 +750,9 @@
 							<span class="card-kicker">Isolation</span>
 							<h3>Sandbox runtime</h3>
 						</div>
-						<span class="health-pill" data-good={availableRuntimeCount > 0}
-							>{availableRuntimeCount}/{runtimeEntries.length} flags</span
-						>
+						<span class="health-pill" data-good={availableRuntimeCount > 0}>
+							{availableRuntimeCount}/{runtimeEntries.length} flags
+						</span>
 					</header>
 					<div class="runtime-map">
 						{#each runtimeEntries as [runtime, available]}<div
@@ -753,9 +761,9 @@
 							>
 								<span class="runtime-glyph" aria-hidden="true">{available ? '◆' : '◇'}</span>
 								<div>
-									<strong>{titleCase(runtime)}</strong><small
-										>{available ? 'Available' : 'Unavailable'}</small
-									>
+									<strong>{titleCase(runtime)}</strong><small>
+										{available ? 'Available' : 'Unavailable'}
+									</small>
 								</div>
 							</div>{/each}
 					</div>
@@ -791,9 +799,9 @@
 							<div><strong>{views.evolution.activeExperiments}</strong><span>active</span></div>
 						</div>
 						<div class="evolution-mini">
-							<span>{views.evolution.events} events</span><span
-								>{views.evolution.promotions} promotions</span
-							>
+							<span>{views.evolution.events} events</span><span>
+								{views.evolution.promotions} promotions
+							</span>
 						</div>
 					</div>
 				</section>

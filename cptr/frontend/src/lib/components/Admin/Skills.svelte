@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
-	import { t } from '$lib/i18n';
-	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import ModelSelector from '$lib/components/common/ModelSelector.svelte';
+	import { getAdminConfig, updateConfig } from '#lib/apis/admin';
+	import { t } from '#lib/i18n';
+	import ToggleSwitch from '#lib/components/common/ToggleSwitch.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import ModelSelector from '#lib/components/common/ModelSelector.svelte';
 
 	let loading = $state(true);
 	let saving = $state(false);
@@ -79,9 +79,9 @@
 
 				{#if enabled}
 					<label class="flex items-center justify-between cursor-pointer">
-						<span class="text-xs text-gray-600 dark:text-gray-400"
-							>{$t('admin.skillsAssistantCanManage')}</span
-						>
+						<span class="text-xs text-gray-600 dark:text-gray-400">
+							{$t('admin.skillsAssistantCanManage')}
+						</span>
 						<ToggleSwitch
 							value={toolEnabled}
 							onchange={(v) => {
@@ -91,9 +91,9 @@
 					</label>
 
 					<label class="flex items-center justify-between cursor-pointer">
-						<span class="text-xs text-gray-600 dark:text-gray-400"
-							>{$t('admin.skillsBackgroundReview')}</span
-						>
+						<span class="text-xs text-gray-600 dark:text-gray-400">
+							{$t('admin.skillsBackgroundReview')}
+						</span>
 						<ToggleSwitch
 							value={backgroundReview}
 							onchange={(v) => {

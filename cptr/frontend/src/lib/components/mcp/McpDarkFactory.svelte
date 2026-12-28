@@ -8,7 +8,7 @@
 		type McpFactoryRunDetail,
 		type McpFactorySnapshot,
 		type McpFactoryRunSummary
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp';
 
 	type StreamStatus = 'loading' | 'live' | 'reconnecting' | 'error';
 	type DetailView = 'activity' | 'evidence' | 'reasoning' | 'delivery';
@@ -452,13 +452,13 @@
 						title={errorMessage ?? streamStatus}
 					>
 						<span class="stream-dot"></span>
-						<span
-							>{streamStatus === 'live'
+						<span>
+							{streamStatus === 'live'
 								? 'Live'
 								: streamStatus === 'loading'
 									? 'Loading'
-									: 'Syncing'}</span
-						>
+									: 'Syncing'}
+						</span>
 					</div>
 				</div>
 				<div class="mt-3 grid grid-cols-3 gap-1 rounded-xl app-subtle-surface p-1">
@@ -503,11 +503,12 @@
 								<span class="status-dot" data-tone={runStateTone(run)}></span>
 								<span
 									class="min-w-0 flex-1 truncate text-[0.68rem] font-semibold tracking-[0.05em] uppercase"
-									>{stateLabel(run.state)}</span
 								>
-								<span class="shrink-0 text-[0.62rem] tabular-nums app-muted"
-									>{relativeTime(run.updated_at)}</span
-								>
+									{stateLabel(run.state)}
+								</span>
+								<span class="shrink-0 text-[0.62rem] tabular-nums app-muted">
+									{relativeTime(run.updated_at)}
+								</span>
 							</div>
 							<p class="mt-2 line-clamp-2 text-[0.78rem] font-medium leading-[1.35]">
 								{run.mission}
@@ -551,8 +552,10 @@
 						<button
 							type="button"
 							class="app-interactive app-accent-surface mt-4 rounded-xl border px-4 py-2 text-xs font-semibold"
-							onclick={() => void connect(selectedRunId)}>Retry</button
+							onclick={() => void connect(selectedRunId)}
 						>
+							Retry
+						</button>
 					</div>
 				</div>
 			{:else if !selected}
@@ -596,12 +599,12 @@
 										<span class="status-dot" data-tone={statusTone(selected.state)}></span>
 										{stateLabel(selected.state)}
 									</span>
-									<span class="app-muted"
-										>{selected.workspace_name ?? shortId(selected.workspace_id, 20)}</span
-									>
-									<span class="app-muted"
-										>Cycle {selected.summary.current_cycle_ordinal || '—'}</span
-									>
+									<span class="app-muted">
+										{selected.workspace_name ?? shortId(selected.workspace_id, 20)}
+									</span>
+									<span class="app-muted">
+										Cycle {selected.summary.current_cycle_ordinal || '—'}
+									</span>
 									<span class="app-muted">Updated {relativeTime(selected.updated_at)}</span>
 								</div>
 								<h2 class="mt-3 text-xl font-semibold leading-tight tracking-[-0.02em] sm:text-2xl">
@@ -683,9 +686,9 @@
 							<div class="min-w-0">
 								<p class="meta-label">Factory progress</p>
 								<div class="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-									<strong class="progress-phase"
-										>{stateLabel(selected.progress.effective_state)}</strong
-									>
+									<strong class="progress-phase">
+										{stateLabel(selected.progress.effective_state)}
+									</strong>
 									<span class="progress-position">
 										Phase {selected.progress.phase_index}/{selected.progress.phase_count}
 									</span>
@@ -705,9 +708,9 @@
 							</div>
 							{#if executionBudget}
 								<div class="progress-budget">
-									<span>Execution budget</span><strong
-										>{executionBudget.timeoutSeconds}s · {executionBudget.maxToolCalls} tools</strong
-									>
+									<span>Execution budget</span><strong>
+										{executionBudget.timeoutSeconds}s · {executionBudget.maxToolCalls} tools
+									</strong>
 									{#if executionBudget.scope}<small>{stateLabel(executionBudget.scope)}</small>{/if}
 								</div>
 							{/if}
@@ -740,9 +743,9 @@
 						<div class="metric-cell">
 							<p class="meta-label">Verification</p>
 							<p class="metric-value">
-								{selected.summary.passed_required_gates}<span class="metric-denominator"
-									>/{selected.summary.required_gates}</span
-								>
+								{selected.summary.passed_required_gates}<span class="metric-denominator">
+									/{selected.summary.required_gates}
+								</span>
 							</p>
 							<div class="metric-progress"><span style={`width: ${gatePercent}%`}></span></div>
 						</div>
@@ -785,8 +788,9 @@
 										<p class="panel-kicker">Current cycle</p>
 										<h3>Decision context</h3>
 									</div>
-									{#if selected.cycle}<span class="cycle-number">#{selected.cycle.ordinal}</span
-										>{/if}
+									{#if selected.cycle}<span class="cycle-number">
+											#{selected.cycle.ordinal}
+										</span>{/if}
 								</div>
 								<div class="panel-body grid gap-4 lg:grid-cols-2">
 									<div>
@@ -813,8 +817,9 @@
 										<p class="detail-label">Capability requirements</p>
 										<div class="chip-list mt-2">
 											{#if capabilityRequirements.length}
-												{#each capabilityRequirements as item}<span class="info-chip">{item}</span
-													>{/each}
+												{#each capabilityRequirements as item}<span class="info-chip">
+														{item}
+													</span>{/each}
 											{:else}<span class="text-xs app-muted">None recorded</span>{/if}
 										</div>
 									</div>
@@ -822,8 +827,9 @@
 										<p class="detail-label">Selected capabilities</p>
 										<div class="chip-list mt-2">
 											{#if capabilityLabels.length}
-												{#each capabilityLabels as item}<span class="info-chip accent">{item}</span
-													>{/each}
+												{#each capabilityLabels as item}<span class="info-chip accent">
+														{item}
+													</span>{/each}
 											{:else}<span class="text-xs app-muted">No capability selected yet</span>{/if}
 										</div>
 									</div>
@@ -858,23 +864,24 @@
 									{:else}
 										{#each selected.gates as gate (gate.gate_result_id)}
 											<div class="gate-row">
-												<span class="gate-status" data-tone={statusTone(gate.status)}
-													>{gate.status}</span
-												>
+												<span class="gate-status" data-tone={statusTone(gate.status)}>
+													{gate.status}
+												</span>
 												<div class="min-w-0 flex-1">
 													<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
 														<span class="truncate text-xs font-semibold">{gate.gate_id}</span><span
 															class="text-[0.62rem] app-muted"
-															>{gate.category} · attempt {gate.attempt}</span
 														>
+															{gate.category} · attempt {gate.attempt}
+														</span>
 													</div>
 													{#if gate.reason}<p class="mt-1 text-[0.68rem] leading-relaxed app-muted">
 															{gate.reason}
 														</p>{/if}
 												</div>
-												<span class="shrink-0 text-[0.62rem] app-muted"
-													>{gate.evidence_ids.length} proof</span
-												>
+												<span class="shrink-0 text-[0.62rem] app-muted">
+													{gate.evidence_ids.length} proof
+												</span>
 											</div>
 										{/each}
 									{/if}
@@ -899,14 +906,16 @@
 											<div class="worker-row">
 												<div class="flex min-w-0 items-center gap-2">
 													<span class="status-dot" data-tone={statusTone(worker.status)}
-													></span><span class="truncate text-xs font-semibold"
-														>{worker.mode === 'MUTATION' ? 'Mutation lane' : 'Read-only lane'}</span
-													>
+													></span><span class="truncate text-xs font-semibold">
+														{worker.mode === 'MUTATION' ? 'Mutation lane' : 'Read-only lane'}
+													</span>
 												</div>
 												<span
 													class="text-[0.62rem] font-semibold"
-													data-tone={statusTone(worker.status)}>{stateLabel(worker.status)}</span
+													data-tone={statusTone(worker.status)}
 												>
+													{stateLabel(worker.status)}
+												</span>
 												<div
 													class="col-span-2 mt-1 grid grid-cols-2 gap-2 text-[0.65rem] app-muted"
 												>
@@ -929,9 +938,9 @@
 										<p class="panel-kicker">Recovery</p>
 										<h3>Failures & approvals</h3>
 									</div>
-									<span class="text-xs tabular-nums app-muted"
-										>{failures.length + selected.approvals.length}</span
-									>
+									<span class="text-xs tabular-nums app-muted">
+										{failures.length + selected.approvals.length}
+									</span>
 								</div>
 								<div class="panel-body space-y-4">
 									<div>
@@ -944,8 +953,10 @@
 													<div class="failure-row">
 														<div class="flex items-center justify-between gap-2">
 															<code class="truncate">{failure.code}</code><span
-																class="failure-count">×{failure.count}</span
+																class="failure-count"
 															>
+																×{failure.count}
+															</span>
 														</div>
 														{#if failure.summary}<p>{failure.summary}</p>{/if}
 													</div>
@@ -972,8 +983,10 @@
 														</div>
 														<span
 															class="text-[0.62rem] font-semibold"
-															data-tone={statusTone(approval.status)}>{approval.status}</span
+															data-tone={statusTone(approval.status)}
 														>
+															{approval.status}
+														</span>
 													</div>
 												{/each}
 											</div>
@@ -993,8 +1006,9 @@
 									aria-selected={detailView === tab[0]}
 									class="detail-tab app-interactive {detailView === tab[0] ? 'active' : ''}"
 									onclick={() => (detailView = tab[0] as DetailView)}
-									><span>{tab[1]}</span><span class="tab-count">{tab[2]}</span></button
 								>
+									<span>{tab[1]}</span><span class="tab-count">{tab[2]}</span>
+								</button>
 							{/each}
 						</div>
 
@@ -1018,12 +1032,17 @@
 											</div>
 											<div class="min-w-0 flex-1">
 												<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-													<span class="text-xs font-semibold">{eventLabel(event.event_type)}</span
-													><span class="event-code">{event.event_type}</span><span
-														class="text-[0.62rem] app-muted">{event.actor}</span
-													>{#if event.from_state || event.to_state}<span class="event-transition"
-															>{stateLabel(event.from_state)} → {stateLabel(event.to_state)}</span
-														>{/if}
+													<span class="text-xs font-semibold">
+														{eventLabel(event.event_type)}
+													</span><span class="event-code">{event.event_type}</span><span
+														class="text-[0.62rem] app-muted"
+													>
+														{event.actor}
+													</span>{#if event.from_state || event.to_state}<span
+															class="event-transition"
+														>
+															{stateLabel(event.from_state)} → {stateLabel(event.to_state)}
+														</span>{/if}
 												</div>
 												{#if jsonText(event.payload) !== '{}'}
 													<details class="event-details">
@@ -1035,8 +1054,9 @@
 											<time
 												class="activity-time"
 												datetime={new Date(event.created_at).toISOString()}
-												>{formatTime(event.created_at)}</time
 											>
+												{formatTime(event.created_at)}
+											</time>
 										</div>
 									{/each}
 								{/if}
@@ -1052,17 +1072,20 @@
 												<span
 													class="status-badge compact"
 													data-tone={evidence.authority === 'MACHINE' ? 'success' : 'info'}
-													>{evidence.authority}</span
-												><span class="text-xs font-semibold">{evidence.kind}</span><span
-													class="text-[0.62rem] app-muted">{evidence.source}</span
 												>
+													{evidence.authority}
+												</span><span class="text-xs font-semibold">{evidence.kind}</span><span
+													class="text-[0.62rem] app-muted"
+												>
+													{evidence.source}
+												</span>
 											</div>
 											<div
 												class="mt-2 grid gap-x-4 gap-y-1 text-[0.65rem] app-muted sm:grid-cols-3"
 											>
-												<span>Gate <strong>{evidence.gate_id ?? '—'}</strong></span><span
-													>Revision <code>{shortId(evidence.revision, 12)}</code></span
-												><span>{relativeTime(evidence.created_at)}</span>
+												<span>Gate <strong>{evidence.gate_id ?? '—'}</strong></span><span>
+													Revision <code>{shortId(evidence.revision, 12)}</code>
+												</span><span>{relativeTime(evidence.created_at)}</span>
 											</div>
 											<pre class="event-payload mt-2">{jsonText(evidence.payload)}</pre>
 										</article>
@@ -1081,11 +1104,11 @@
 											</div>
 											<div class="min-w-0 flex-1">
 												<div class="flex flex-wrap gap-x-3 gap-y-1 text-[0.65rem] app-muted">
-													<span>{call.provider} · {call.model}</span><span
-														>{formatTokens(call.total_tokens)} tokens</span
-													><span>{formatDuration(call.runtime_ms)}</span><span
-														>{formatCost(call.cost_microusd)}</span
-													>
+													<span>{call.provider} · {call.model}</span><span>
+														{formatTokens(call.total_tokens)} tokens
+													</span><span>{formatDuration(call.runtime_ms)}</span><span>
+														{formatCost(call.cost_microusd)}
+													</span>
 												</div>
 												<pre class="event-payload mt-2">{jsonText(call.data)}</pre>
 											</div>
@@ -1109,13 +1132,16 @@
 													<span class="text-xs font-semibold">{commit.commit_message}</span><span
 														class="gate-status"
 														data-tone={statusTone(commit.push_status ?? commit.status)}
-														>{commit.push_status ?? commit.status}</span
 													>
+														{commit.push_status ?? commit.status}
+													</span>
 												</div>
 												<div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.65rem] app-muted">
-													<span>SHA <code>{shortId(commit.commit_sha, 12)}</code></span><span
-														>{commit.changed_paths.length} paths</span
-													><span>{commit.push_remote ?? '—'}/{commit.push_branch ?? '—'}</span>
+													<span>SHA <code>{shortId(commit.commit_sha, 12)}</code></span><span>
+														{commit.changed_paths.length} paths
+													</span><span>
+														{commit.push_remote ?? '—'}/{commit.push_branch ?? '—'}
+													</span>
 												</div>
 											</div>
 										{/each}
@@ -1131,18 +1157,19 @@
 										{#each selected.ci_runs as ci (ci.ci_run_id)}
 											<div class="delivery-row">
 												<div class="flex items-center justify-between gap-3">
-													<span class="truncate text-xs font-semibold"
-														>{ci.check_id || ci.repository}</span
-													><span
+													<span class="truncate text-xs font-semibold">
+														{ci.check_id || ci.repository}
+													</span><span
 														class="gate-status"
 														data-tone={statusTone(ci.conclusion ?? ci.status)}
-														>{ci.conclusion ?? ci.status}</span
 													>
+														{ci.conclusion ?? ci.status}
+													</span>
 												</div>
 												<div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[0.65rem] app-muted">
-													<span>{ci.provider}</span><span
-														>Rev <code>{shortId(ci.revision, 12)}</code></span
-													><span>{relativeTime(ci.updated_at)}</span>
+													<span>{ci.provider}</span><span>
+														Rev <code>{shortId(ci.revision, 12)}</code>
+													</span><span>{relativeTime(ci.updated_at)}</span>
 												</div>
 												{#if ci.failure_summary}<p
 														class="mt-2 text-[0.68rem] leading-relaxed"
@@ -1156,9 +1183,9 @@
 								</div>
 								<div class="delivery-column border-t lg:col-span-2">
 									<div class="delivery-heading">
-										<span>Verified capability outcomes</span><span
-											>{selected.capability_outcomes.length}</span
-										>
+										<span>Verified capability outcomes</span><span>
+											{selected.capability_outcomes.length}
+										</span>
 									</div>
 									{#if selected.capability_outcomes.length === 0}<div class="panel-empty">
 											No proof-bound capability outcome recorded yet.

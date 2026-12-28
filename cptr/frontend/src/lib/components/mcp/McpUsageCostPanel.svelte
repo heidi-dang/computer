@@ -7,7 +7,7 @@
 		usageTimeline,
 		type McpDiagnosticsState,
 		type McpUsageTimelineBucket
-	} from '$lib/stores/mcp-diagnostics';
+	} from '#lib/stores/mcp-diagnostics';
 	import McpTimeSeriesChart from './McpTimeSeriesChart.svelte';
 
 	type Props = {
@@ -336,8 +336,9 @@
 			{#if currentModel?.modelSource === 'self_reported'}
 				<span
 					class="mt-1 inline-flex rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[0.58rem] text-emerald-500"
-					>Self-reported</span
 				>
+					Self-reported
+				</span>
 			{/if}
 		</div>
 		<div class="border-b px-3 py-2.5 sm:border-r sm:px-4 lg:border-b-0">
@@ -393,12 +394,12 @@
 		<div class="app-subtle-surface min-w-0 rounded-xl border p-3">
 			<div class="mb-2 flex flex-wrap items-center justify-between gap-2 text-[0.62rem] app-muted">
 				<div class="flex items-center gap-3">
-					<span class="inline-flex items-center gap-1.5"
-						><span class="h-0.5 w-4 rounded-full bg-sky-500"></span>Input tokens</span
-					>
-					<span class="inline-flex items-center gap-1.5"
-						><span class="h-0.5 w-4 rounded-full bg-violet-500"></span>Output tokens</span
-					>
+					<span class="inline-flex items-center gap-1.5">
+						<span class="h-0.5 w-4 rounded-full bg-sky-500"></span>Input tokens
+					</span>
+					<span class="inline-flex items-center gap-1.5">
+						<span class="h-0.5 w-4 rounded-full bg-violet-500"></span>Output tokens
+					</span>
 				</div>
 				<span>{formatTokens(recentInput)} in · {formatTokens(recentOutput)} out</span>
 			</div>
@@ -429,9 +430,9 @@
 	</div>
 
 	<details class="app-surface border-t px-3 py-3 sm:px-4">
-		<summary class="app-interactive cursor-pointer rounded-lg text-xs font-semibold"
-			>Pricing details</summary
-		>
+		<summary class="app-interactive cursor-pointer rounded-lg text-xs font-semibold">
+			Pricing details
+		</summary>
 		<div class="mt-3 grid grid-cols-2 gap-2 text-[0.68rem] sm:grid-cols-3 lg:grid-cols-6">
 			<div class="app-subtle-surface rounded-lg border p-2.5">
 				<p class="app-muted">Input rate</p>
@@ -477,8 +478,10 @@
 					class="app-accent hover:underline"
 					href={currentModel.pricingSourceUrl}
 					target="_blank"
-					rel="noreferrer">{currentModel.pricingSourceLabel}</a
+					rel="noreferrer"
 				>
+					{currentModel.pricingSourceLabel}
+				</a>
 			</p>
 		{/if}
 		<p class="mt-2 text-[0.65rem] leading-5 app-muted">
@@ -488,9 +491,9 @@
 	</details>
 
 	<div class="border-t px-3 py-3 text-[0.65rem] leading-5 app-muted sm:px-4">
-		API-equivalent simulation from MCP-visible estimated tokens. <strong class="font-semibold"
-			>Not your ChatGPT bill.</strong
-		>
+		API-equivalent simulation from MCP-visible estimated tokens. <strong class="font-semibold">
+			Not your ChatGPT bill.
+		</strong>
 		Full prompt context, reasoning, cache usage, and final-answer tokens are not visible to MCP.
 	</div>
 </section>

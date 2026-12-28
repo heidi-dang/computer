@@ -4,11 +4,11 @@
 import { goto } from '$app/navigation';
 import { writable, get } from 'svelte/store';
 import { toast } from 'svelte-sonner';
-import { fetchJSON } from '$lib/apis';
-import { socketStore } from '$lib/stores/socket.svelte';
-import { activeHomeTab, activeTab, currentWorkspace } from '$lib/stores';
-import { getPathDisplayName, isSupportedWorkspacePath } from '$lib/utils/paths';
-import { i18next } from '$lib/i18n';
+import { fetchJSON } from '#lib/apis';
+import { socketStore } from '#lib/stores/socket.svelte';
+import { activeHomeTab, activeTab, currentWorkspace } from '#lib/stores';
+import { getPathDisplayName, isSupportedWorkspacePath } from '#lib/utils/paths';
+import { i18next } from '#lib/i18n';
 
 export const chatEnabled = writable<boolean>(false);
 
@@ -242,7 +242,7 @@ export function bindGlobalChatListener() {
 			};
 
 			// In-app toast
-			import('$lib/components/NotificationToast.svelte').then((mod) => {
+			import('#lib/components/NotificationToast.svelte').then((mod) => {
 				const toastId = toast.custom(mod.default, {
 					componentProps: {
 						title,

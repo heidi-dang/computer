@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { appVersion, showChangelog } from '$lib/stores';
-	import { session, clearSession } from '$lib/session';
-	import { t } from '$lib/i18n';
-	import { keybindings, formatChord } from '$lib/stores/keybindings';
+	import { appVersion, showChangelog } from '#lib/stores';
+	import { session, clearSession } from '#lib/session';
+	import { t } from '#lib/i18n';
+	import { keybindings, formatChord } from '#lib/stores/keybindings';
 	import DropdownMenu from './DropdownMenu.svelte';
 
 	interface Props {
@@ -41,9 +41,9 @@
 				alt="Avatar"
 				class="w-5 h-5 rounded-full object-cover shrink-0"
 			/>
-			<span class="truncate"
-				>{$session?.display_name || $session?.username || $t('sidebar.settings')}</span
-			>
+			<span class="truncate">
+				{$session?.display_name || $session?.username || $t('sidebar.settings')}
+			</span>
 		</button>
 		{#if $appVersion}
 			<button

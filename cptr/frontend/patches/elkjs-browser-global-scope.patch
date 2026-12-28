@@ -1,0 +1,36 @@
+diff --git a/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java b/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
+--- a/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
++++ b/src/java/org/eclipse/elk/js/linker/NodeJsModuleLinker.java
+@@ -210,2 +210,9 @@
+         String moduleCode = out.toString();
++        String browserFilename = context.getModuleName() + "-worker-browser.js";
++        toReturn.add(emitString(logger, moduleCode, browserFilename));
++
++        // Node's FakeWorker needs a private bootstrap to evaluate the no-split
++        // build in the Node global context. Keep the Node wrapper available at
++        // the usual worker URL for Node callers; browser builds use the raw
++        // top-level worker emitted above so fragments share one global scope.
+         StringBuilder workerSource = new StringBuilder(moduleCode.length() + 1200);
+diff --git a/build.gradle b/build.gradle
+--- a/build.gradle
++++ b/build.gradle
+@@ -340,3 +340,3 @@
+   into distDir
+-  include "**/*.js"
++  include "**/elk-worker-fragment-*.js"
+   rename '(.*).js', '$1.min.js'
+@@ -344,2 +344,9 @@
+ 
++task copyMinifiedMain(type: Copy) {
++  from "$buildDir/distMinified/elk/elk-worker-browser.js"
++  into distDir
++  dependsOn gwtcMinified
++  rename 'elk-worker-browser.js', 'elk-worker.min.js'
++}
++
+ task copyNodeWorker(type: Copy) {
+@@ -351,3 +358,3 @@
+ 
+-task lib(dependsOn: [ copyPretty, copyMinified, copyNodeWorker ])
++task lib(dependsOn: [ copyPretty, copyMinified, copyMinifiedMain, copyNodeWorker ])
+ 

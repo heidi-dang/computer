@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { updateMcpTopologyConfig, type McpTopologyConfig } from '$lib/apis/mcp';
-	import type { McpTrafficClientState } from '$lib/stores/mcp-traffic';
+	import { updateMcpTopologyConfig, type McpTopologyConfig } from '#lib/apis/mcp';
+	import type { McpTrafficClientState } from '#lib/stores/mcp-traffic';
 	import type {
 		McpBackendMetricsState,
 		McpFailureState,
 		McpLatencySummaryState
-	} from '$lib/stores/mcp-diagnostics';
-	import type { McpTopologySelection } from '$lib/stores/mcp-topology';
+	} from '#lib/stores/mcp-diagnostics';
+	import type { McpTopologySelection } from '#lib/stores/mcp-topology';
 	import McpBackendMonitor from './McpBackendMonitor.svelte';
 
 	type Props = {
@@ -147,14 +147,18 @@
 					type="button"
 					disabled={submitting}
 					class="app-interactive min-h-11 rounded-lg px-4 text-xs font-medium app-accent-surface disabled:opacity-50"
-					onclick={() => void saveAlias()}>Save</button
+					onclick={() => void saveAlias()}
 				>
+					Save
+				</button>
 				<button
 					type="button"
 					disabled={submitting}
 					class="app-interactive min-h-11 rounded-lg px-4 text-xs app-muted disabled:opacity-50"
-					onclick={() => void resetAlias()}>Reset to default</button
+					onclick={() => void resetAlias()}
 				>
+					Reset to default
+				</button>
 			</div>
 		</div>
 		{#if error}<p class="mt-2 text-[0.68rem] text-red-400">{error}</p>{/if}
@@ -174,8 +178,10 @@
 						? 'bg-red-500/10 text-red-400'
 						: latency.health === 'degraded'
 							? 'bg-amber-500/10 text-amber-400'
-							: 'bg-emerald-500/10 text-emerald-400'}">{latency.health}</span
+							: 'bg-emerald-500/10 text-emerald-400'}"
 				>
+					{latency.health}
+				</span>
 			</div>
 			<dl class="mt-3 grid grid-cols-3 gap-2 text-[0.7rem] sm:grid-cols-6">
 				<div>
@@ -206,7 +212,8 @@
 			<p class="mt-3 text-[0.65rem] app-muted">
 				Health P95 {latency.healthP95Ms} ms across {latency.healthSampleCount} health-eligible samples.
 				{#if latency.healthSampleCount < latency.sampleCount}
-					Intentional bounded waits remain visible in All P95 but are excluded from health classification.
+					Intentional bounded waits remain visible in All P95 but are excluded from health
+					classification.
 				{/if}
 			</p>
 		</div>
@@ -246,7 +253,9 @@
 				{#each failures.slice(-5).reverse() as failure (failure.diagnosticId)}
 					<div class="app-surface rounded-lg border px-3 py-2 text-[0.68rem]">
 						<div class="flex items-center justify-between gap-2">
-							<span class="font-mono {failureIsRejection(failure) ? 'text-amber-400' : 'text-red-400'}">
+							<span
+								class="font-mono {failureIsRejection(failure) ? 'text-amber-400' : 'text-red-400'}"
+							>
 								{failureClassLabel(failure)}
 							</span>
 							<span class="app-muted">{failure.httpStatus ?? failure.errorCode}</span>

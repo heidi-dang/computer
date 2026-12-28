@@ -1,16 +1,18 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import {
 		activeWorkspace,
 		sidebarOpen,
 		splitActive,
 		splitCurrentTab,
 		setSplitDirection
-	} from '$lib/stores';
-	import type { SplitDirection } from '$lib/stores';
+	} from '#lib/stores';
+	import type { SplitDirection } from '#lib/stores';
 	import Icon from './Icon.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
+	import { tooltip } from '#lib/tooltip';
+	import { t } from '#lib/i18n';
 
 	let splitBtnEl: HTMLButtonElement | undefined = $state();
 	let showSplitMenu = $state(false);
@@ -72,7 +74,7 @@
 			class="flex items-center justify-center w-7 h-7 rounded-md text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors duration-100"
 			onclick={toggleSidebar}
 			aria-label={$t('bar.toggleSidebar')}
-			use:tooltip={$t('bar.sidebar')}
+			{@attach cptrFromAction(tooltip, () => $t('bar.sidebar'))}
 		>
 			<Icon name="sidebar-expand" size={14} />
 		</button>
@@ -101,7 +103,7 @@
 					: 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}"
 				onclick={() => (showSplitMenu = !showSplitMenu)}
 				aria-label={$t('a11y.splitEditor')}
-				use:tooltip={$t('a11y.splitEditor')}
+				{@attach cptrFromAction(tooltip, () => $t('a11y.splitEditor'))}
 			>
 				<Icon
 					name={$activeWorkspace?.splitDirection === 'vertical'

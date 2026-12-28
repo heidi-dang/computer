@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
 
 test('NightOwl design tokens define layered surfaces and accent states', async () => {
 	const css = await read('app.css');

@@ -5,7 +5,7 @@ import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { compile, preprocess } from 'svelte/compiler';
 
 const root = new URL('../src/', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, root), 'utf8');
 
 test('Services tab is registered next to Memory and lazy-loaded on /mcp', async () => {
 	const page = await read('routes/mcp/+page.svelte');
@@ -13,8 +13,8 @@ test('Services tab is registered next to Memory and lazy-loaded on /mcp', async 
 		page,
 		/'topology' \| 'capability' \| 'console' \| 'factory' \| 'memory' \| 'guards' \| 'services'/
 	);
-	assert.match(page, /typeof import\('\$lib\/components\/mcp\/McpServices\.svelte'\)\.default/);
-	assert.match(page, /servicesLoad \?\?= import\('\$lib\/components\/mcp\/McpServices\.svelte'\)/);
+	assert.match(page, /typeof import\('#lib\/components\/mcp\/McpServices\.svelte'\)\.default/);
+	assert.match(page, /servicesLoad \?\?= import\('#lib\/components\/mcp\/McpServices\.svelte'\)/);
 	assert.match(page, /view === 'services'/);
 	assert.match(page, />\s*Services\s*</);
 	assert.match(page, /<LazyMcpServices \/>/);

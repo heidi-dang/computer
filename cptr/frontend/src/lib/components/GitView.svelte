@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { activeWorkspace, openChatTab, openFileTab, gitReviewOpen } from '$lib/stores';
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
+	import { activeWorkspace, openChatTab, openFileTab, gitReviewOpen } from '#lib/stores';
 	import {
 		getGitDiff,
 		getGitPrDiff,
@@ -7,15 +9,15 @@
 		gitPrComment,
 		gitPrReview,
 		type GitPr
-	} from '$lib/apis/git';
-	import { diffDisplayMode, hideWhitespaceChanges } from '$lib/stores/gitDiffSettings';
-	import { gitStatusStore, type GitStatus, type GitFile } from '$lib/stores/gitStatus.svelte';
+	} from '#lib/apis/git';
+	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings';
+	import { gitStatusStore, type GitStatus, type GitFile } from '#lib/stores/gitStatus.svelte';
 
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
-	import { countDiffStats, type DiffFile } from '$lib/utils/diff';
+	import { tooltip } from '#lib/tooltip';
+	import { t } from '#lib/i18n';
+	import { countDiffStats, type DiffFile } from '#lib/utils/diff';
 	import Icon from './Icon.svelte';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import DiffSettingsMenu from './DiffSettingsMenu.svelte';
 	import DiffHunkList from './DiffHunkList.svelte';
 
@@ -333,35 +335,36 @@
 					<span class="truncate text-xs text-gray-600 dark:text-gray-300">{pr.title}</span>
 					<span
 						class="hidden sm:inline truncate font-mono text-[0.6875rem] text-gray-400 dark:text-gray-600"
-						>{pr.headRefName} → {pr.baseRefName}</span
 					>
+						{pr.headRefName} → {pr.baseRefName}
+					</span>
 				{:else if gitStatus?.upstream}
 					<Icon name="chevron-right" size={12} class="shrink-0 text-gray-300 dark:text-gray-700" />
-					<span class="truncate font-mono text-[0.6875rem] text-gray-400 dark:text-gray-600"
-						>{gitStatus.upstream}</span
-					>
+					<span class="truncate font-mono text-[0.6875rem] text-gray-400 dark:text-gray-600">
+						{gitStatus.upstream}
+					</span>
 				{/if}
 				{#if !isPrReview && gitStatus && gitStatus.ahead > 0}
-					<span class="font-mono text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>+{gitStatus.ahead}</span
-					>
+					<span class="font-mono text-[0.625rem] text-gray-400 dark:text-gray-600">
+						+{gitStatus.ahead}
+					</span>
 				{/if}
 				{#if !isPrReview && gitStatus && gitStatus.behind > 0}
-					<span class="font-mono text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>-{gitStatus.behind}</span
-					>
+					<span class="font-mono text-[0.625rem] text-gray-400 dark:text-gray-600">
+						-{gitStatus.behind}
+					</span>
 				{/if}
 				{#if totalChanges > 0}
-					<span class="ml-1 font-mono text-[0.625rem] text-gray-400 dark:text-gray-600"
-						>{$t('git.changedCount', { count: totalChanges })}</span
-					>
+					<span class="ml-1 font-mono text-[0.625rem] text-gray-400 dark:text-gray-600">
+						{$t('git.changedCount', { count: totalChanges })}
+					</span>
 					{#if totalAdditions || totalDeletions}
-						<span class="ml-2 font-mono text-[0.625rem] text-green-600 dark:text-green-400"
-							>+{totalAdditions}</span
-						>
-						<span class="font-mono text-[0.625rem] text-red-500 dark:text-red-400"
-							>-{totalDeletions}</span
-						>
+						<span class="ml-2 font-mono text-[0.625rem] text-green-600 dark:text-green-400">
+							+{totalAdditions}
+						</span>
+						<span class="font-mono text-[0.625rem] text-red-500 dark:text-red-400">
+							-{totalDeletions}
+						</span>
 					{/if}
 				{/if}
 			</div>
@@ -396,7 +399,7 @@
 					target="_blank"
 					rel="noopener noreferrer"
 					class="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
-					use:tooltip={'Open on GitHub'}
+					{@attach cptrFromAction(tooltip, () => 'Open on GitHub')}
 				>
 					<Icon name="external-link" size={12} />
 				</a>
@@ -406,7 +409,7 @@
 				class="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 				onclick={() => (showDiffSettings = true)}
 				aria-label={$t('diff.settings')}
-				use:tooltip={$t('diff.settings')}
+				{@attach cptrFromAction(tooltip, () => $t('diff.settings'))}
 			>
 				<Icon name="settings" size={13} />
 			</button>
@@ -415,7 +418,7 @@
 				class="flex h-6 w-6 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 				onclick={closeReview}
 				aria-label={$t('common.close')}
-				use:tooltip={$t('common.close')}
+				{@attach cptrFromAction(tooltip, () => $t('common.close'))}
 			>
 				<Icon name="xmark" size={12} />
 			</button>
@@ -424,7 +427,7 @@
 				onclick={() => refreshReview(false)}
 				disabled={refreshing}
 				aria-label={$t('a11y.refreshChanges')}
-				use:tooltip={$t('a11y.refreshChanges')}
+				{@attach cptrFromAction(tooltip, () => $t('a11y.refreshChanges'))}
 			>
 				<Icon name="refresh" size={12} class={refreshing ? 'animate-spin' : ''} />
 			</button>
@@ -448,16 +451,16 @@
 				<span class="text-[0.6875rem] text-gray-500 dark:text-gray-400">
 					{isPrReview ? 'Pull request changes' : $t('git.uncommittedChanges')}
 				</span>
-				<span class="ml-auto text-[0.6875rem] text-gray-400 dark:text-gray-600"
-					>{$t('git.change', { count: totalChanges })}</span
-				>
+				<span class="ml-auto text-[0.6875rem] text-gray-400 dark:text-gray-600">
+					{$t('git.change', { count: totalChanges })}
+				</span>
 				{#if totalAdditions || totalDeletions}
-					<span class="ml-2 font-mono text-[0.6875rem] text-green-600 dark:text-green-400"
-						>+{totalAdditions}</span
-					>
-					<span class="font-mono text-[0.6875rem] text-red-500 dark:text-red-400"
-						>-{totalDeletions}</span
-					>
+					<span class="ml-2 font-mono text-[0.6875rem] text-green-600 dark:text-green-400">
+						+{totalAdditions}
+					</span>
+					<span class="font-mono text-[0.6875rem] text-red-500 dark:text-red-400">
+						-{totalDeletions}
+					</span>
 				{/if}
 			</div>
 		{/if}
@@ -495,7 +498,7 @@
 			{:else}
 				<div class="p-1">
 					{#each reviewFiles as file (file.key)}
-						{@const parts = pathParts(file.path)}
+						{const parts = $derived(pathParts(file.path))}
 						<section class="overflow-hidden rounded-lg">
 							<div
 								class="flex h-8 w-full min-w-0 items-center gap-1.5 rounded-lg px-2 text-left transition-colors hover:bg-gray-100 dark:hover:bg-white/4"
@@ -524,29 +527,35 @@
 										onclick={(e) => {
 											e.stopPropagation();
 											openFile(file.path);
-										}}>{parts.name}</button
+										}}
 									>
+										{parts.name}
+									</button>
 									{#if parts.dir}
 										<span
 											class="hidden truncate text-[0.6875rem] text-gray-400 dark:text-gray-600 sm:inline"
-											>{parts.dir}</span
 										>
+											{parts.dir}
+										</span>
 									{/if}
 								</div>
 								{#if file.binary}
 									<span
 										class="shrink-0 font-mono text-[0.6875rem] font-medium text-gray-500 dark:text-gray-400"
-										>{statusChar(file.status)}</span
 									>
+										{statusChar(file.status)}
+									</span>
 								{:else}
 									<span
 										class="shrink-0 font-mono text-[0.6875rem] font-medium text-green-600 dark:text-green-400"
-										>+{file.additions}</span
 									>
+										+{file.additions}
+									</span>
 									<span
 										class="shrink-0 font-mono text-[0.6875rem] font-medium text-red-500 dark:text-red-400"
-										>-{file.deletions}</span
 									>
+										-{file.deletions}
+									</span>
 								{/if}
 
 								{#if !isPrReview}
@@ -562,7 +571,9 @@
 								<div
 									class="mb-1 overflow-x-auto border-y border-gray-100 bg-white font-mono text-[0.6875rem] leading-[1.125rem] dark:border-white/4 dark:bg-black"
 								>
-									<div class="diff-content" class:diff-content-split={$diffDisplayMode === 'split'}>
+									<div
+										class={['diff-content', $diffDisplayMode === 'split' && 'diff-content-split']}
+									>
 										{#if file.diffFiles.some((diffFile) => diffFile.hunks.length > 0)}
 											{#each file.diffFiles as diffFile}
 												{#if file.diffFiles.length > 1}

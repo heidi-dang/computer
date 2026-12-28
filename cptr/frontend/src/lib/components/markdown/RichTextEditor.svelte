@@ -21,7 +21,7 @@
 	import { common, createLowlight } from 'lowlight';
 
 	import EditorToolbar from './EditorToolbar.svelte';
-	import { uploadFiles } from '$lib/apis/files';
+	import { uploadFiles } from '#lib/apis/files';
 
 	interface Props {
 		content: string;
@@ -185,7 +185,7 @@
 	}
 </script>
 
-<div class="rte-container" class:dark-mode={isDarkMode()}>
+<div class={['rte-container', isDarkMode() && 'dark-mode']}>
 	{#if editor}
 		<EditorToolbar {editor} />
 	{/if}

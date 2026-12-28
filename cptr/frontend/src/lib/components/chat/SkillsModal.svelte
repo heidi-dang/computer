@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { SkillInfo } from '$lib/apis/skills';
-	import { t } from '$lib/i18n';
+	import type { SkillInfo } from '#lib/apis/skills';
+	import { t } from '#lib/i18n';
 	import Modal from '../Modal.svelte';
 	import Icon from '../Icon.svelte';
 

@@ -1,4 +1,4 @@
-import { fetchJSON, jsonBody } from '$lib/apis';
+import { fetchJSON, jsonBody } from '#lib/apis';
 
 const BASE = '/api/control/v1/workbench-sessions';
 

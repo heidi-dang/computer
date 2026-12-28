@@ -14,27 +14,27 @@
 		type McpTopologyConfig,
 		type McpTrafficEvent,
 		type McpTrafficSnapshot
-	} from '$lib/apis/mcp';
+	} from '#lib/apis/mcp';
 	import {
 		applyMcpTrafficEvent,
 		hydrateMcpTraffic,
 		recentRequestRows,
 		topologyNodes,
 		type McpTrafficState
-	} from '$lib/stores/mcp-traffic';
+	} from '#lib/stores/mcp-traffic';
 	import {
 		applyMcpDiagnosticsEvent,
 		hydrateMcpDiagnostics,
 		type McpDiagnosticsState,
 		type McpFailureState,
 		type McpLatencySummaryState
-	} from '$lib/stores/mcp-diagnostics';
+	} from '#lib/stores/mcp-diagnostics';
 	import {
 		displayTopologyLabel,
 		hydrateMcpTopologyConfig,
 		type McpTopologyConfigState,
 		type McpTopologySelection
-	} from '$lib/stores/mcp-topology';
+	} from '#lib/stores/mcp-topology';
 	import McpTopologyGraph from './McpTopologyGraph.svelte';
 	import McpTopologyDetail from './McpTopologyDetail.svelte';
 	import McpRecentRequests from './McpRecentRequests.svelte';
@@ -390,9 +390,9 @@
 			<div class="flex items-center gap-4 text-[0.7rem] tabular-nums app-muted">
 				<div><span class="font-semibold">{nodes.length}</span> live clients</div>
 				<div>
-					<span class="font-semibold"
-						>{traffic ? Object.keys(traffic.activeRequests).length : 0}</span
-					> active
+					<span class="font-semibold">
+						{traffic ? Object.keys(traffic.activeRequests).length : 0}
+					</span> active
 				</div>
 			</div>
 		</div>

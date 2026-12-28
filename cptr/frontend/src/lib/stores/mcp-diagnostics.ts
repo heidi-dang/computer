@@ -15,7 +15,7 @@ import type {
 	McpUsagePeriodTotals,
 	McpUsagePeriods,
 	McpUsageTotals
-} from '$lib/apis/mcp';
+} from '#lib/apis/mcp';
 
 export type McpLatencySummaryState = {
 	edgeId: McpLatencyEdge;
@@ -553,9 +553,7 @@ export function applyMcpDiagnosticsEvent(
 		: event.duration_ms;
 	const healthEligible = event.health_eligible !== false;
 	const healthSampleCount = (current?.healthSampleCount ?? 0) + (healthEligible ? 1 : 0);
-	const latestHealthStatus = healthEligible
-		? event.status
-		: (current?.latestHealthStatus ?? 'ok');
+	const latestHealthStatus = healthEligible ? event.status : (current?.latestHealthStatus ?? 'ok');
 	// Incremental latency events carry request outcome for compatibility, but latency
 	// health is timing-only. Preserve degraded timing state until the next aggregate
 	// snapshot and never turn a fast failed/rejected request into a latency error.

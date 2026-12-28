@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { goto } from '$app/navigation';
-	import { activeWorkspace, addWorkspace, openChatTab, openFileTab } from '$lib/stores';
+	import { activeWorkspace, addWorkspace, openChatTab, openFileTab } from '#lib/stores';
 	import {
 		getGitCompareDiff,
 		getGitCurrentPr,
@@ -45,17 +47,17 @@
 		type GitPr,
 		type GitPrCapabilities,
 		type GitPrCheck
-	} from '$lib/apis/git';
-	import { gitStatusStore } from '$lib/stores/gitStatus.svelte';
-	import { diffDisplayMode, hideWhitespaceChanges } from '$lib/stores/gitDiffSettings';
+	} from '#lib/apis/git';
+	import { gitStatusStore } from '#lib/stores/gitStatus.svelte';
+	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings';
 	import Icon from './Icon.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
 	import Modal from './Modal.svelte';
-	import { tooltip } from '$lib/tooltip';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	import { tooltip } from '#lib/tooltip';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 	import DiffSettingsMenu from './DiffSettingsMenu.svelte';
-	import { countDiffStats, type DiffFile } from '$lib/utils/diff';
+	import { countDiffStats, type DiffFile } from '#lib/utils/diff';
 	import DiffHunkList from './DiffHunkList.svelte';
 
 	type GitFile = {
@@ -1449,7 +1451,7 @@
 		<!-- Resize handle (top edge, styled like sidebar) -->
 		{#if expanded}
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div class="git-resize-handle" class:active={resizing} onpointerdown={onResizeStart}></div>
+			<div class={['git-resize-handle', resizing && 'active']} onpointerdown={onResizeStart}></div>
 		{/if}
 
 		<!-- Collapsed bar (entire bar is clickable to expand) -->
@@ -1485,8 +1487,9 @@
 				<Icon name="git-branch" size={12} class="text-gray-400 dark:text-gray-600 shrink-0" />
 				<span
 					class="min-w-0 truncate whitespace-nowrap text-[0.6875rem] text-gray-600 dark:text-gray-400 font-mono"
-					>{gitStatus.branch}</span
 				>
+					{gitStatus.branch}
+				</span>
 				<Icon name="chevron-down" size={9} class="text-gray-400 dark:text-gray-600" />
 			</button>
 
@@ -1498,8 +1501,9 @@
 				<Icon name="folder" size={12} class="text-gray-400 dark:text-gray-600 shrink-0" />
 				<span
 					class="min-w-0 truncate whitespace-nowrap text-[0.6875rem] text-gray-500 dark:text-gray-500 font-mono"
-					>{pathTail(workspacePath)}</span
 				>
+					{pathTail(workspacePath)}
+				</span>
 				<Icon name="chevron-down" size={9} class="text-gray-400 dark:text-gray-600" />
 			</button>
 
@@ -1882,17 +1886,20 @@
 							? 'bg-gray-200/50 dark:bg-white/8 text-gray-900 dark:text-white'
 							: 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}"
 						onclick={() => switchView('changes')}
-						>Changes{#if totalChanges > 0}<span class="ml-1 text-gray-400 dark:text-gray-500"
-								>{totalChanges}</span
-							>{/if}</button
 					>
+						Changes{#if totalChanges > 0}<span class="ml-1 text-gray-400 dark:text-gray-500">
+								{totalChanges}
+							</span>{/if}
+					</button>
 					<button
 						class="px-2.5 h-6 rounded-md text-[0.6875rem] font-medium transition-colors duration-75
 								{view === 'history'
 							? 'bg-gray-200/50 dark:bg-white/8 text-gray-900 dark:text-white'
 							: 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}"
-						onclick={() => switchView('history')}>{$t('git.history')}</button
+						onclick={() => switchView('history')}
 					>
+						{$t('git.history')}
+					</button>
 					{#if prTabVisible}
 						<button
 							class="px-2.5 h-6 rounded-md text-[0.6875rem] font-medium transition-colors duration-75
@@ -1900,10 +1907,13 @@
 								? 'bg-gray-200/50 dark:bg-white/8 text-gray-900 dark:text-white'
 								: 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'}"
 							onclick={() => switchView('pullRequests')}
-							>Pull requests{#if prReady && prCount > 0}<span
-									class="ml-1 text-gray-400 dark:text-gray-500">{prCount}</span
-								>{/if}</button
 						>
+							Pull requests{#if prReady && prCount > 0}<span
+									class="ml-1 text-gray-400 dark:text-gray-500"
+								>
+									{prCount}
+								</span>{/if}
+						</button>
 					{/if}
 
 					<div class="flex-1"></div>
@@ -1915,7 +1925,7 @@
 							target="_blank"
 							rel="noopener noreferrer"
 							class="flex items-center justify-center w-6 h-6 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/6 transition-colors duration-75"
-							use:tooltip={'View on ' + remotePlatform}
+							{@attach cptrFromAction(tooltip, () => 'View on ' + remotePlatform)}
 						>
 							<Icon name="external-link" size={12} />
 						</a>
@@ -1925,7 +1935,7 @@
 						bind:this={diffSettingsBtnEl}
 						class="flex items-center justify-center w-6 h-6 rounded-md text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/6 transition-colors duration-75"
 						onclick={() => (showDiffSettings = true)}
-						use:tooltip={$t('diff.settings')}
+						{@attach cptrFromAction(tooltip, () => $t('diff.settings'))}
 						aria-label={$t('diff.settings')}
 					>
 						<Icon name="settings" size={12} />
@@ -1970,17 +1980,17 @@
 											/>
 										{/if}
 									</span>
-									<span class="min-w-0 truncate text-[0.6875rem] text-gray-600 dark:text-gray-400"
-										>{$t('git.changedFile', { count: totalChanges })}</span
-									>
+									<span class="min-w-0 truncate text-[0.6875rem] text-gray-600 dark:text-gray-400">
+										{$t('git.changedFile', { count: totalChanges })}
+									</span>
 								</button>
 							{/if}
 
 							<!-- File list -->
 							<div class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
 								{#each gitStatus?.files ?? [] as file (file.path)}
-									{@const fp = fPath(file.path)}
-									{@const sc = statusChar(file.status)}
+									{const fp = $derived(fPath(file.path))}
+									{const sc = $derived(statusChar(file.status))}
 									<div
 										class="group flex min-w-0 items-center gap-1.5 w-full h-7 px-2.5 text-left transition-colors duration-75
 											{selectedFile === file.path
@@ -2016,8 +2026,9 @@
 											{#if fp.dir}
 												<span
 													class="min-w-0 truncate text-[0.625rem] text-gray-400 dark:text-gray-600"
-													>{fp.dir}</span
 												>
+													{fp.dir}
+												</span>
 											{/if}
 											<button
 												type="button"
@@ -2025,20 +2036,22 @@
 												onclick={(e) => {
 													e.stopPropagation();
 													openFileTab(workspacePath.replace(/\/$/, '') + '/' + file.path);
-												}}>{fp.name}</button
+												}}
 											>
+												{fp.name}
+											</button>
 										</span>
 										{#if file.binary}
-											<span class="shrink-0 text-[0.625rem] font-mono font-bold {sc.color}"
-												>{sc.char}</span
-											>
+											<span class="shrink-0 text-[0.625rem] font-mono font-bold {sc.color}">
+												{sc.char}
+											</span>
 										{:else}
 											<span
 												class="flex shrink-0 items-center gap-1 text-[0.625rem] font-mono font-medium"
 											>
-												<span class="text-green-600 dark:text-green-400"
-													>+{file.additions ?? 0}</span
-												>
+												<span class="text-green-600 dark:text-green-400">
+													+{file.additions ?? 0}
+												</span>
 												<span class="text-red-500 dark:text-red-400">-{file.deletions ?? 0}</span>
 											</span>
 										{/if}
@@ -2073,7 +2086,7 @@
 											class="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 disabled:cursor-default disabled:opacity-50 dark:text-gray-600 dark:hover:bg-white/10 dark:hover:text-gray-300"
 											type="button"
 											disabled={!stagedFiles.length || generatingCommitMessage}
-											use:tooltip={$t('git.generateMessage')}
+											{@attach cptrFromAction(tooltip, () => $t('git.generateMessage'))}
 											aria-label={$t('git.generateMessage')}
 											onclick={generateCommitMessage}
 										>
@@ -2088,8 +2101,7 @@
 										class="w-full px-2 py-1.5 bg-transparent text-[0.6875rem] text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-gray-600 outline-none resize-none border-t border-gray-100 dark:border-white/4"
 										rows="2"
 										placeholder={$t('git.description')}
-										bind:value={commitDescription}
-									></textarea>
+										bind:value={commitDescription}></textarea>
 								</div>
 								<button
 									class="w-full h-7 mt-1.5 rounded-lg text-[0.6875rem] font-medium transition-colors duration-75
@@ -2149,12 +2161,12 @@
 											></span>
 										{/if}
 										<div class="flex flex-col min-w-0 flex-1">
-											<span class="text-xs text-gray-800 dark:text-gray-200 truncate w-full"
-												>{c.message}</span
-											>
-											<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 font-mono"
-												>{c.short_hash} · {c.author} · {relTime(c.date)}</span
-											>
+											<span class="text-xs text-gray-800 dark:text-gray-200 truncate w-full">
+												{c.message}
+											</span>
+											<span class="text-[0.625rem] text-gray-400 dark:text-gray-600 font-mono">
+												{c.short_hash} · {c.author} · {relTime(c.date)}
+											</span>
 										</div>
 										<button
 											type="button"
@@ -2244,7 +2256,7 @@
 											<button
 												class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 												onclick={startCreatePullRequest}
-												use:tooltip={'Create pull request'}
+												{@attach cptrFromAction(tooltip, () => 'Create pull request')}
 											>
 												<Icon name="plus" size={12} />
 											</button>
@@ -2252,7 +2264,7 @@
 									</div>
 									<div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
 										{#each prs as pr (pr.number)}
-											{@const checks = prCheckSignal(pr)}
+											{const checks = $derived(prCheckSignal(pr))}
 											<button
 												class="group flex w-full min-w-0 items-center gap-1.5 border-b border-gray-50 px-2.5 py-1.5 text-left transition-colors duration-75 dark:border-white/3
 														{selectedPr?.number === pr.number
@@ -2269,19 +2281,22 @@
 													<div class="flex min-w-0 items-center gap-1.5">
 														<span
 															class="min-w-0 flex-1 truncate text-xs text-gray-800 dark:text-gray-200"
-															>#{pr.number} {pr.title}</span
 														>
+															#{pr.number}
+															{pr.title}
+														</span>
 														{#if prReviewSignal(pr)}
 															<span
 																class="shrink-0 text-[0.625rem] text-gray-400 dark:text-gray-600"
-																>{prReviewSignal(pr)}</span
 															>
+																{prReviewSignal(pr)}
+															</span>
 														{/if}
 													</div>
 													<div class="flex min-w-0 items-center gap-1.5 font-mono text-[0.625rem]">
-														<span class="min-w-0 truncate text-gray-400 dark:text-gray-600"
-															>{pr.headRefName} → {pr.baseRefName}</span
-														>
+														<span class="min-w-0 truncate text-gray-400 dark:text-gray-600">
+															{pr.headRefName} → {pr.baseRefName}
+														</span>
 														{#if checks.label}
 															<span class="shrink-0 {checks.tone}">{checks.label}</span>
 														{/if}
@@ -2289,12 +2304,14 @@
 												</div>
 												<span
 													class="shrink-0 font-mono text-[0.625rem] text-green-600 dark:text-green-400"
-													>+{pr.additions ?? 0}</span
 												>
+													+{pr.additions ?? 0}
+												</span>
 												<span
 													class="shrink-0 font-mono text-[0.625rem] text-red-500 dark:text-red-400"
-													>-{pr.deletions ?? 0}</span
 												>
+													-{pr.deletions ?? 0}
+												</span>
 											</button>
 										{/each}
 										{#if !prs.length}
@@ -2331,8 +2348,9 @@
 									>
 										<span
 											class="min-w-0 flex-1 truncate text-[0.625rem] font-mono text-gray-400 dark:text-gray-600"
-											>gh auth</span
 										>
+											gh auth
+										</span>
 									</div>
 									<div class="flex h-full items-center justify-center px-6">
 										<button
@@ -2343,7 +2361,7 @@
 										</button>
 									</div>
 								{:else if selectedPr}
-									{@const detail = selectedPrInfo}
+									{const detail = $derived(selectedPrInfo)}
 									<div
 										class="flex h-7 shrink-0 items-center gap-2 border-b border-gray-100 px-2 dark:border-white/4"
 									>
@@ -2353,23 +2371,23 @@
 											#{selectedPr.number}
 											{detail?.title ?? selectedPr.title}
 										</span>
-										<span class="font-mono text-[0.625rem] text-green-600 dark:text-green-400"
-											>+{detail?.additions ?? selectedPr.additions ?? 0}</span
-										>
-										<span class="font-mono text-[0.625rem] text-red-500 dark:text-red-400"
-											>-{detail?.deletions ?? selectedPr.deletions ?? 0}</span
-										>
+										<span class="font-mono text-[0.625rem] text-green-600 dark:text-green-400">
+											+{detail?.additions ?? selectedPr.additions ?? 0}
+										</span>
+										<span class="font-mono text-[0.625rem] text-red-500 dark:text-red-400">
+											-{detail?.deletions ?? selectedPr.deletions ?? 0}
+										</span>
 										<button
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 											onclick={editSelectedPrTitleBody}
-											use:tooltip={'Edit'}
+											{@attach cptrFromAction(tooltip, () => 'Edit')}
 										>
 											<Icon name="pencil" size={11} />
 										</button>
 										<button
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 											onclick={askCodexAboutSelectedPr}
-											use:tooltip={'Draft chat'}
+											{@attach cptrFromAction(tooltip, () => 'Draft chat')}
 										>
 											<Icon name="chat-fork" size={11} />
 										</button>
@@ -2378,7 +2396,7 @@
 											target="_blank"
 											rel="noopener noreferrer"
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
-											use:tooltip={'Open on GitHub'}
+											{@attach cptrFromAction(tooltip, () => 'Open on GitHub')}
 										>
 											<Icon name="external-link" size={11} />
 										</a>
@@ -2406,7 +2424,7 @@
 										<button
 											class="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-gray-600 dark:hover:bg-white/6 dark:hover:text-gray-300"
 											onclick={() => selectedPr && checkoutPullRequest(selectedPr)}
-											use:tooltip={'Checkout'}
+											{@attach cptrFromAction(tooltip, () => 'Checkout')}
 										>
 											<Icon name="git-branch" size={11} />
 										</button>
@@ -2424,25 +2442,25 @@
 													<span class="text-gray-400 dark:text-gray-600">Author</span>
 													<span class="truncate">{prPersonName(detail?.author) || 'unknown'}</span>
 													<span class="text-gray-400 dark:text-gray-600">Status</span>
-													<span class="truncate"
-														>{detail?.isDraft ? 'Draft' : (detail?.state ?? 'Open')} · {prReviewSignal(
+													<span class="truncate">
+														{detail?.isDraft ? 'Draft' : (detail?.state ?? 'Open')} · {prReviewSignal(
 															detail
-														)}</span
-													>
+														)}
+													</span>
 													<span class="text-gray-400 dark:text-gray-600">Reviewers</span>
-													<span class="truncate"
-														>{prNames(detail?.reviewRequests as unknown[]) || 'none'}</span
-													>
+													<span class="truncate">
+														{prNames(detail?.reviewRequests as unknown[]) || 'none'}
+													</span>
 													<span class="text-gray-400 dark:text-gray-600">Assignees</span>
-													<span class="truncate"
-														>{prNames(detail?.assignees as unknown[]) || 'none'}</span
-													>
+													<span class="truncate">
+														{prNames(detail?.assignees as unknown[]) || 'none'}
+													</span>
 													<span class="text-gray-400 dark:text-gray-600">Labels</span>
 													<span class="truncate">{prLabelNames(detail?.labels) || 'none'}</span>
 													<span class="text-gray-400 dark:text-gray-600">Merge</span>
-													<span class="truncate"
-														>{detail?.mergeStateStatus || detail?.mergeable || 'unknown'}</span
-													>
+													<span class="truncate">
+														{detail?.mergeStateStatus || detail?.mergeable || 'unknown'}
+													</span>
 												</div>
 												<div class="mt-2 border-t border-gray-100 pt-2 dark:border-white/4">
 													<div
@@ -2461,32 +2479,42 @@
 												>
 													<button
 														class="h-6 rounded-md px-2 text-[0.625rem] text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/6 dark:hover:text-white"
-														onclick={() => updateSelectedPrBranch(false)}>Update</button
+														onclick={() => updateSelectedPrBranch(false)}
 													>
+														Update
+													</button>
 													<button
 														class="h-6 rounded-md px-2 text-[0.625rem] text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/6 dark:hover:text-white"
 														onclick={() => updateSelectedPrReady(!detail?.isDraft)}
-														>{detail?.isDraft ? 'Ready' : 'Draft'}</button
 													>
+														{detail?.isDraft ? 'Ready' : 'Draft'}
+													</button>
 													<button
 														class="h-6 rounded-md px-2 text-[0.625rem] text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/6 dark:hover:text-white"
-														onclick={() => mergeSelectedPr('squash')}>Squash</button
+														onclick={() => mergeSelectedPr('squash')}
 													>
+														Squash
+													</button>
 													<button
 														class="h-6 rounded-md px-2 text-[0.625rem] text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/6 dark:hover:text-white"
-														onclick={() => mergeSelectedPr('merge')}>Merge</button
+														onclick={() => mergeSelectedPr('merge')}
 													>
+														Merge
+													</button>
 													<button
 														class="h-6 rounded-md px-2 text-[0.625rem] text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/6 dark:hover:text-white"
-														onclick={() => mergeSelectedPr('rebase')}>Rebase</button
+														onclick={() => mergeSelectedPr('rebase')}
 													>
+														Rebase
+													</button>
 													<button
 														class="h-6 rounded-md px-2 text-[0.625rem] text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
 														onclick={detail?.state === 'CLOSED'
 															? reopenSelectedPr
 															: closeSelectedPr}
-														>{detail?.state === 'CLOSED' ? 'Reopen' : 'Close'}</button
 													>
+														{detail?.state === 'CLOSED' ? 'Reopen' : 'Close'}
+													</button>
 												</div>
 												<div
 													class="mt-2 grid grid-cols-2 gap-1 border-t border-gray-100 pt-2 dark:border-white/4"
@@ -2529,23 +2557,28 @@
 													<textarea
 														class="h-16 w-full resize-none bg-transparent px-2 py-1.5 text-[0.6875rem] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white dark:placeholder:text-gray-600"
 														placeholder="Leave a review note"
-														bind:value={prReviewBody}
-													></textarea>
+														bind:value={prReviewBody}></textarea>
 													<div
 														class="flex items-center justify-end gap-1 border-t border-gray-100 p-1 dark:border-white/4"
 													>
 														<button
 															class="h-6 rounded px-2 text-[0.625rem] text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/6"
-															onclick={() => submitPrReview('comment')}>Comment</button
+															onclick={() => submitPrReview('comment')}
 														>
+															Comment
+														</button>
 														<button
 															class="h-6 rounded px-2 text-[0.625rem] text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-500/10"
-															onclick={() => submitPrReview('approve')}>Approve</button
+															onclick={() => submitPrReview('approve')}
 														>
+															Approve
+														</button>
 														<button
 															class="h-6 rounded px-2 text-[0.625rem] text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10"
-															onclick={() => submitPrReview('request_changes')}>Request</button
+															onclick={() => submitPrReview('request_changes')}
 														>
+															Request
+														</button>
 													</div>
 												</div>
 											{/if}
@@ -2560,8 +2593,10 @@
 												</div>
 											{:else if fileDiff.length}
 												<div
-													class="diff-content"
-													class:diff-content-split={$diffDisplayMode === 'split'}
+													class={[
+														'diff-content',
+														$diffDisplayMode === 'split' && 'diff-content-split'
+													]}
 												>
 													{#each fileDiff as df}
 														{#if fileDiff.length > 1}
@@ -2595,12 +2630,12 @@
 													<span
 														class="h-1.5 w-1.5 shrink-0 rounded-full bg-current {checkTone(check)}"
 													></span>
-													<span class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-300"
-														>{check.name || check.workflow}</span
-													>
-													<span class="shrink-0 font-mono text-[0.625rem] {checkTone(check)}"
-														>{check.bucket || check.state}</span
-													>
+													<span class="min-w-0 flex-1 truncate text-gray-700 dark:text-gray-300">
+														{check.name || check.workflow}
+													</span>
+													<span class="shrink-0 font-mono text-[0.625rem] {checkTone(check)}">
+														{check.bucket || check.state}
+													</span>
 												</a>
 											{/each}
 											{#if !prChecks.length}
@@ -2635,12 +2670,14 @@
 									>
 										<span
 											class="min-w-0 flex-1 truncate text-xs font-medium text-gray-800 dark:text-gray-200"
-											>Create pull request</span
 										>
+											Create pull request
+										</span>
 										<span
 											class="shrink-0 font-mono text-[0.625rem] text-gray-400 dark:text-gray-600"
-											>{gitStatus.branch}</span
 										>
+											{gitStatus.branch}
+										</span>
 									</div>
 									<div class="min-h-0 flex-1 overflow-auto p-2">
 										<div
@@ -2651,8 +2688,9 @@
 											>
 												<span
 													class="px-2 text-[0.625rem] uppercase text-gray-300 dark:text-gray-600"
-													>Base</span
 												>
+													Base
+												</span>
 												<select
 													class="min-w-0 bg-transparent px-2 font-mono text-[0.6875rem] text-gray-900 outline-none dark:text-white"
 													bind:value={prCreateBase}
@@ -2667,8 +2705,9 @@
 											>
 												<span
 													class="px-2 text-[0.625rem] uppercase text-gray-300 dark:text-gray-600"
-													>Compare</span
 												>
+													Compare
+												</span>
 												<select
 													class="min-w-0 bg-transparent px-2 font-mono text-[0.6875rem] text-gray-900 outline-none dark:text-white"
 													bind:value={prCreateHead}
@@ -2686,8 +2725,7 @@
 											<textarea
 												class="h-20 w-full resize-none bg-transparent px-2 py-1.5 text-[0.6875rem] text-gray-900 outline-none placeholder:text-gray-400 dark:text-white dark:placeholder:text-gray-600"
 												placeholder="Description"
-												bind:value={prCreateBody}
-											></textarea>
+												bind:value={prCreateBody}></textarea>
 										</div>
 										<div class="mt-1.5 flex min-w-0 items-center gap-1">
 											<div
@@ -2717,13 +2755,15 @@
 											<div
 												class="mt-1.5 flex items-center gap-2 rounded-md border border-gray-200 px-2 py-1 text-[0.625rem] text-gray-500 dark:border-white/8 dark:text-gray-400"
 											>
-												<span class="min-w-0 flex-1 truncate"
-													>Publish branch before creating a pull request</span
-												>
+												<span class="min-w-0 flex-1 truncate">
+													Publish branch before creating a pull request
+												</span>
 												<button
 													class="h-6 rounded px-2 text-[0.625rem] text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/6 dark:hover:text-white"
-													onclick={doPush}>Publish</button
+													onclick={doPush}
 												>
+													Publish
+												</button>
 											</div>
 										{/if}
 										<button
@@ -2745,12 +2785,14 @@
 													Changes {prCreateBase || 'base'} → {prCreateHead || 'compare'}
 												</span>
 												{#if prCreateDiff.length}
-													<span class="font-mono text-[0.625rem] text-green-600 dark:text-green-400"
-														>+{prCreateDiffStats.additions}</span
+													<span
+														class="font-mono text-[0.625rem] text-green-600 dark:text-green-400"
 													>
-													<span class="font-mono text-[0.625rem] text-red-500 dark:text-red-400"
-														>-{prCreateDiffStats.deletions}</span
-													>
+														+{prCreateDiffStats.additions}
+													</span>
+													<span class="font-mono text-[0.625rem] text-red-500 dark:text-red-400">
+														-{prCreateDiffStats.deletions}
+													</span>
 												{/if}
 											</div>
 											{#if prCreateDiffLoading}
@@ -2768,8 +2810,10 @@
 													class="overflow-hidden rounded-lg border border-gray-200 font-mono text-[0.6875rem] leading-[1.125rem] dark:border-white/8"
 												>
 													<div
-														class="diff-content"
-														class:diff-content-split={$diffDisplayMode === 'split'}
+														class={[
+															'diff-content',
+															$diffDisplayMode === 'split' && 'diff-content-split'
+														]}
 													>
 														{#each prCreateDiff as df}
 															{#if prCreateDiff.length > 1}
@@ -2808,15 +2852,15 @@
 										{selectedFile}
 									{/if}
 								</span>
-								<span class="ml-2 text-[0.625rem] font-mono text-green-600 dark:text-green-400"
-									>+{selectedDiffStats.additions}</span
-								>
-								<span class="text-[0.625rem] font-mono text-red-500 dark:text-red-400"
-									>-{selectedDiffStats.deletions}</span
-								>
+								<span class="ml-2 text-[0.625rem] font-mono text-green-600 dark:text-green-400">
+									+{selectedDiffStats.additions}
+								</span>
+								<span class="text-[0.625rem] font-mono text-red-500 dark:text-red-400">
+									-{selectedDiffStats.deletions}
+								</span>
 							</div>
 							<div class="flex-1 overflow-auto">
-								<div class="diff-content" class:diff-content-split={$diffDisplayMode === 'split'}>
+								<div class={['diff-content', $diffDisplayMode === 'split' && 'diff-content-split']}>
 									{#each fileDiff as df}
 										{#if fileDiff.length > 1}
 											<div
@@ -2833,17 +2877,17 @@
 						{:else}
 							<div class="flex items-center justify-center h-full">
 								{#if view === 'history' && !selectedCommit}
-									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-										>{$t('git.selectCommit')}</span
-									>
+									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+										{$t('git.selectCommit')}
+									</span>
 								{:else if totalChanges}
-									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600"
-										>{$t('git.selectFile')}</span
-									>
+									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600">
+										{$t('git.selectFile')}
+									</span>
 								{:else}
-									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-sans"
-										>{$t('git.noLocalChanges')}</span
-									>
+									<span class="text-[0.6875rem] text-gray-400 dark:text-gray-600 font-sans">
+										{$t('git.noLocalChanges')}
+									</span>
 								{/if}
 							</div>
 						{/if}

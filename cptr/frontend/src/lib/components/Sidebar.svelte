@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { sidebarOpen, sidebarWidth } from '$lib/stores';
+	import { sidebarOpen, sidebarWidth } from '#lib/stores';
 	import DirectoryPicker from './DirectoryPicker.svelte';
 	import SidebarFooter from './SidebarFooter.svelte';
 	import SidebarHeader from './SidebarHeader.svelte';
@@ -7,7 +7,7 @@
 	import SidebarWorkspaceList from './SidebarWorkspaceList.svelte';
 	import SettingsModal from './SettingsModal.svelte';
 	import SystemInfoModal from './SystemInfoModal.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		gitSettingsAvailable?: boolean;
@@ -75,8 +75,7 @@
 	<aside class="sidebar" style="--sw: {$sidebarWidth}px;">
 		<!-- Resize handle (md+ only) -->
 		<div
-			class="resize-handle"
-			class:active={isResizing}
+			class={['resize-handle', isResizing && 'active']}
 			role="separator"
 			aria-orientation="vertical"
 			onpointerdown={startResize}

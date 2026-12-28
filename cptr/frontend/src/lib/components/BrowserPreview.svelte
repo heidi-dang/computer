@@ -1,19 +1,21 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onDestroy, onMount, tick } from 'svelte';
-	import { tooltip } from '$lib/tooltip';
+	import { tooltip } from '#lib/tooltip';
 	import {
 		browserBlankUrl,
 		browserFrameUrl,
 		getBrowserSession,
 		setBrowserMode,
 		updateBrowserSession
-	} from '$lib/apis/browser';
-	import { openBrowserTab, updateTabLabel } from '$lib/stores';
+	} from '#lib/apis/browser';
+	import { openBrowserTab, updateTabLabel } from '#lib/stores';
 	import Icon from './Icon.svelte';
 	import ChromeBrowser from './ChromeBrowser.svelte';
 	import DropdownMenu from './DropdownMenu.svelte';
 	import Spinner from './common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		sessionId: string;
@@ -214,7 +216,7 @@
 			disabled={mode === 'chrome' && !canGoBack}
 			onclick={() =>
 				mode === 'chrome' ? chromeEl?.back() : iframeEl?.contentWindow?.history.back()}
-			use:tooltip={$t('settings.back')}
+			{@attach cptrFromAction(tooltip, () => $t('settings.back'))}
 		>
 			<Icon name="chevron-left" size={12} />
 		</button>
@@ -223,14 +225,14 @@
 			disabled={mode === 'chrome' && !canGoForward}
 			onclick={() =>
 				mode === 'chrome' ? chromeEl?.forward() : iframeEl?.contentWindow?.history.forward()}
-			use:tooltip={$t('common.forward')}
+			{@attach cptrFromAction(tooltip, () => $t('common.forward'))}
 		>
 			<Icon name="chevron-right" size={12} />
 		</button>
 		<button
 			class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/6 dark:hover:text-gray-300"
 			onclick={refresh}
-			use:tooltip={$t('files.refresh')}
+			{@attach cptrFromAction(tooltip, () => $t('files.refresh'))}
 		>
 			<Icon name="refresh" size={12} />
 		</button>
@@ -248,15 +250,17 @@
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label={$t('port.openInNewTab')}
-				use:tooltip={$t('port.openInNewTab')}>↗</a
+				{@attach cptrFromAction(tooltip, () => $t('port.openInNewTab'))}
 			>
+				↗
+			</a>
 		</div>
 		{#if mode === 'chrome' && chromeQuality}
 			<button
 				bind:this={qualityMenuAnchor}
 				class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/6 dark:hover:text-gray-300"
 				aria-label={$t('admin.browserQuality')}
-				use:tooltip={$t('admin.browserQuality')}
+				{@attach cptrFromAction(tooltip, () => $t('admin.browserQuality'))}
 				onclick={() => (qualityMenuOpen = !qualityMenuOpen)}
 			>
 				<Icon name="three-dots" size={12} />
@@ -321,7 +325,7 @@
 								min="1"
 								value={chromeMobileViewport.width}
 								aria-label={$t('browser.deviceWidth')}
-								use:tooltip={$t('browser.deviceWidthHint')}
+								{@attach cptrFromAction(tooltip, () => $t('browser.deviceWidthHint'))}
 								onchange={(event) =>
 									setChromeMobileDimension('width', event.currentTarget.valueAsNumber)}
 								class="h-6 min-w-0 rounded-md border border-gray-200 bg-gray-100 px-1 text-center dark:border-white/8 dark:bg-white/6"
@@ -332,7 +336,7 @@
 								min="1"
 								value={chromeMobileViewport.height}
 								aria-label={$t('browser.deviceHeight')}
-								use:tooltip={$t('browser.deviceHeightHint')}
+								{@attach cptrFromAction(tooltip, () => $t('browser.deviceHeightHint'))}
 								onchange={(event) =>
 									setChromeMobileDimension('height', event.currentTarget.valueAsNumber)}
 								class="h-6 min-w-0 rounded-md border border-gray-200 bg-gray-100 px-1 text-center dark:border-white/8 dark:bg-white/6"

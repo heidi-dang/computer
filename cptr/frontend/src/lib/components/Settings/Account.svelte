@@ -5,11 +5,11 @@
 		uploadAvatar,
 		deleteAvatar,
 		updateProfile
-	} from '$lib/apis/auth';
-	import { ApiError } from '$lib/apis';
-	import { session, setSession } from '$lib/session';
-	import { t } from '$lib/i18n';
-	import Spinner from '$lib/components/common/Spinner.svelte';
+	} from '#lib/apis/auth';
+	import { ApiError } from '#lib/apis';
+	import { session, setSession } from '#lib/session';
+	import { t } from '#lib/i18n';
+	import Spinner from '#lib/components/common/Spinner.svelte';
 
 	let currentPassword = $state('');
 	let newPassword = $state('');
@@ -170,22 +170,26 @@
 			{/if}
 		</button>
 		<div class="flex flex-col gap-1">
-			<span class="text-sm font-medium text-gray-900 dark:text-white"
-				>{$session?.display_name || $session?.username}</span
-			>
+			<span class="text-sm font-medium text-gray-900 dark:text-white">
+				{$session?.display_name || $session?.username}
+			</span>
 			<div class="flex items-center gap-2">
 				<button
 					class="text-[0.6875rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 					onclick={handleAvatarSelect}
-					disabled={uploadingAvatar}>{$t('account.uploadPhoto')}</button
+					disabled={uploadingAvatar}
 				>
+					{$t('account.uploadPhoto')}
+				</button>
 				{#if avatarUrl}
 					<span class="text-gray-300 dark:text-gray-700 text-[0.6875rem]">·</span>
 					<button
 						class="text-[0.6875rem] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors duration-100"
 						onclick={handleAvatarDelete}
-						disabled={uploadingAvatar}>{$t('account.removePhoto')}</button
+						disabled={uploadingAvatar}
 					>
+						{$t('account.removePhoto')}
+					</button>
 				{/if}
 			</div>
 		</div>

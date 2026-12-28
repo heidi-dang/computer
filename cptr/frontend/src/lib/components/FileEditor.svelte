@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { onMount, onDestroy, tick } from 'svelte';
 	import {
 		clearFileSearchTarget,
@@ -7,14 +9,14 @@
 		updateTabFilePath,
 		activeWorkspace,
 		type FileSearchTarget
-	} from '$lib/stores';
+	} from '#lib/stores';
 	import { get } from 'svelte/store';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
-	import { readFile, writeFile } from '$lib/apis/files';
-	import { getGitDiff } from '$lib/apis/git';
-	import { diffDisplayMode, hideWhitespaceChanges } from '$lib/stores/gitDiffSettings';
-	import { gitStatusStore, type GitFile } from '$lib/stores/gitStatus.svelte';
+	import { t } from '#lib/i18n';
+	import { tooltip } from '#lib/tooltip';
+	import { readFile, writeFile } from '#lib/apis/files';
+	import { getGitDiff } from '#lib/apis/git';
+	import { diffDisplayMode, hideWhitespaceChanges } from '#lib/stores/gitDiffSettings';
+	import { gitStatusStore, type GitFile } from '#lib/stores/gitStatus.svelte';
 	import Icon from './Icon.svelte';
 	import SaveDialog from './SaveDialog.svelte';
 	import type RichTextEditorType from './markdown/RichTextEditor.svelte';
@@ -1103,86 +1105,97 @@
 			<div class="toolbar-right">
 				{#if isMarkdown && !fileData.binary}
 					<button
-						class="toolbar-btn"
-						class:active={markdownMode === 'preview'}
+						class={['toolbar-btn', markdownMode === 'preview' && 'active']}
 						onclick={() => switchMarkdownMode('preview')}
-						use:tooltip={$t('port.preview')}><Icon name="eye" size={12} /></button
+						{@attach cptrFromAction(tooltip, () => $t('port.preview'))}
 					>
+						<Icon name="eye" size={12} />
+					</button>
 					<button
-						class="toolbar-btn"
-						class:active={markdownMode === 'editor'}
+						class={['toolbar-btn', markdownMode === 'editor' && 'active']}
 						onclick={() => switchMarkdownMode('editor')}
-						use:tooltip={$t('preview.editor')}><Icon name="pencil" size={11} /></button
+						{@attach cptrFromAction(tooltip, () => $t('preview.editor'))}
 					>
+						<Icon name="pencil" size={11} />
+					</button>
 					<button
-						class="toolbar-btn"
-						class:active={markdownMode === 'raw'}
+						class={['toolbar-btn', markdownMode === 'raw' && 'active']}
 						onclick={() => switchMarkdownMode('raw')}
-						use:tooltip={$t('preview.source')}><Icon name="code" size={12} /></button
+						{@attach cptrFromAction(tooltip, () => $t('preview.source'))}
 					>
+						<Icon name="code" size={12} />
+					</button>
 				{:else if (isHtml || isSvg) && !fileData.binary}
 					<button
-						class="toolbar-btn"
-						class:active={previewMode}
+						class={['toolbar-btn', previewMode && 'active']}
 						onclick={() => {
 							if (!previewMode) togglePreview();
 						}}
-						use:tooltip={$t('port.preview')}><Icon name="eye" size={12} /></button
+						{@attach cptrFromAction(tooltip, () => $t('port.preview'))}
 					>
+						<Icon name="eye" size={12} />
+					</button>
 					<button
-						class="toolbar-btn"
-						class:active={!previewMode}
+						class={['toolbar-btn', !previewMode && 'active']}
 						onclick={() => {
 							if (previewMode) togglePreview();
 						}}
-						use:tooltip={$t('common.edit')}><Icon name="pencil" size={11} /></button
+						{@attach cptrFromAction(tooltip, () => $t('common.edit'))}
 					>
+						<Icon name="pencil" size={11} />
+					</button>
 				{/if}
 				{#if isJson && !fileData.binary && !jsonParseError}
 					<button
-						class="toolbar-btn"
-						class:active={jsonViewMode === 'tree'}
+						class={['toolbar-btn', jsonViewMode === 'tree' && 'active']}
 						onclick={() => {
 							if (jsonViewMode !== 'tree') toggleJsonView();
 						}}
-						use:tooltip={$t('preview.treeView')}><Icon name="list" size={12} /></button
+						{@attach cptrFromAction(tooltip, () => $t('preview.treeView'))}
 					>
+						<Icon name="list" size={12} />
+					</button>
 					<button
-						class="toolbar-btn"
-						class:active={jsonViewMode === 'source'}
+						class={['toolbar-btn', jsonViewMode === 'source' && 'active']}
 						onclick={() => {
 							if (jsonViewMode !== 'source') toggleJsonView();
 						}}
-						use:tooltip={$t('preview.source')}><Icon name="code" size={12} /></button
+						{@attach cptrFromAction(tooltip, () => $t('preview.source'))}
 					>
+						<Icon name="code" size={12} />
+					</button>
 				{/if}
 				{#if isEditing || markdownMode === 'editor' || hasChanges || saving || saved}
 					<button
 						class="toolbar-btn {saved ? 'saved' : ''}"
 						onclick={saveFile}
 						disabled={saving}
-						use:tooltip={saving
-							? $t('settings.saving')
-							: saved
-								? $t('settings.saved')
-								: $t('settings.save')}><Icon name={saved ? 'check' : 'save'} size={11} /></button
+						{@attach cptrFromAction(tooltip, () =>
+							saving ? $t('settings.saving') : saved ? $t('settings.saved') : $t('settings.save')
+						)}
 					>
+						<Icon name={saved ? 'check' : 'save'} size={11} />
+					</button>
 				{/if}
 				{#if !isUntitled && hasGitChanges}
 					<button
-						class="toolbar-btn"
-						class:active={diffMode}
+						class={['toolbar-btn', diffMode && 'active']}
 						onclick={toggleDiff}
-						use:tooltip={diffMode ? $t('preview.hideDiff') : $t('preview.showDiff')}
-						><Icon name="git-diff" size={12} /></button
+						{@attach cptrFromAction(tooltip, () =>
+							diffMode ? $t('preview.hideDiff') : $t('preview.showDiff')
+						)}
 					>
+						<Icon name="git-diff" size={12} />
+					</button>
 				{/if}
 				{#if !isUntitled}
 					<button
 						class="toolbar-btn"
 						onclick={() => loadFile(filePath)}
-						use:tooltip={$t('files.refresh')}><Icon name="refresh" size={11} /></button
+						{@attach cptrFromAction(tooltip, () => $t('files.refresh'))}
 					>
+						<Icon name="refresh" size={11} />
+					</button>
 				{/if}
 			</div>
 		</div>
@@ -1205,7 +1218,7 @@
 				</div>
 			{:else}
 				<div class="diff-scroll" bind:this={diffScrollEl}>
-					<div class="diff-content" class:diff-content-split={$diffDisplayMode === 'split'}>
+					<div class={['diff-content', $diffDisplayMode === 'split' && 'diff-content-split']}>
 						{#each diffFiles as df}
 							<DiffHunkList hunks={df.hunks} path={df.path} />
 						{/each}
@@ -1249,7 +1262,7 @@
 					<MarkdownRenderer content={fileData.content} />
 				</div>
 			{:else if markdownMode === 'editor' && RichTextEditor}
-				{@const wsPath = $activeWorkspace?.path ?? ''}
+				{const wsPath = $derived($activeWorkspace?.path ?? '')}
 				<RichTextEditor
 					bind:this={richTextRef}
 					content={fileData.content}

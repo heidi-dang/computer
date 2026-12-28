@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { fetchHandler } from '$lib/apis';
-	import Spinner from '$lib/components/common/Spinner.svelte';
-	import { t } from '$lib/i18n';
+	import { fetchHandler } from '#lib/apis';
+	import Spinner from '#lib/components/common/Spinner.svelte';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		src: string;
@@ -158,19 +158,21 @@
 			<div class="tabs">
 				{#each tables as table}
 					<button
-						class="tab"
-						class:active={activeTable === table && !queryMode}
-						onclick={() => selectTable(table)}>{table}</button
+						class={['tab', activeTable === table && !queryMode && 'active']}
+						onclick={() => selectTable(table)}
 					>
+						{table}
+					</button>
 				{/each}
 			</div>
 			<button
-				class="tab query-tab"
-				class:active={queryMode}
+				class={['tab query-tab', queryMode && 'active']}
 				onclick={() => {
 					queryMode = true;
-				}}>{$t('sqlite.sql')}</button
+				}}
 			>
+				{$t('sqlite.sql')}
+			</button>
 		</div>
 
 		<!-- Query input -->
@@ -183,8 +185,7 @@
 					rows="2"
 					onkeydown={(e) => {
 						if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runQuery();
-					}}
-				></textarea>
+					}}></textarea>
 				<button class="run-btn" onclick={runQuery}>{$t('sqlite.run')}</button>
 			</div>
 		{/if}
@@ -220,9 +221,9 @@
 		<!-- Pagination -->
 		{#if !queryMode && totalRows > PAGE_SIZE}
 			<div class="pagination">
-				<button class="page-btn" onclick={prevPage} disabled={page === 0}
-					>{$t('sqlite.prev')}</button
-				>
+				<button class="page-btn" onclick={prevPage} disabled={page === 0}>
+					{$t('sqlite.prev')}
+				</button>
 				<span class="page-info">
 					{$t('sqlite.pageInfo', {
 						start: page * PAGE_SIZE + 1,
@@ -230,9 +231,9 @@
 						total: totalRows
 					})}
 				</span>
-				<button class="page-btn" onclick={nextPage} disabled={(page + 1) * PAGE_SIZE >= totalRows}
-					>{$t('sqlite.next')}</button
-				>
+				<button class="page-btn" onclick={nextPage} disabled={(page + 1) * PAGE_SIZE >= totalRows}>
+					{$t('sqlite.next')}
+				</button>
 			</div>
 		{/if}
 	{/if}

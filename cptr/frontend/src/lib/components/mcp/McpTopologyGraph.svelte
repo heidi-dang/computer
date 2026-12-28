@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { McpTopologyNode } from '$lib/stores/mcp-traffic';
-	import type { McpLatencySummaryState } from '$lib/stores/mcp-diagnostics';
-	import { displayTopologyLabel, type McpTopologySelection } from '$lib/stores/mcp-topology';
+	import type { McpTopologyNode } from '#lib/stores/mcp-traffic';
+	import type { McpLatencySummaryState } from '#lib/stores/mcp-diagnostics';
+	import { displayTopologyLabel, type McpTopologySelection } from '#lib/stores/mcp-topology';
 
 	type LatencyMap = Partial<
 		Record<
@@ -153,7 +153,7 @@
 		<g
 			role="button"
 			tabindex="0"
-			class:topology-selected={selected('edge', 'client-mcp-connector')}
+			class={[selected('edge', 'client-mcp-connector') && 'topology-selected']}
 			aria-label={`${metricName('client-mcp-connector')}: ${edgeValue('client-mcp-connector')}`}
 			onclick={() => choose({ kind: 'edge', id: 'client-mcp-connector' })}
 			onkeydown={(event) => handleKey(event, { kind: 'edge', id: 'client-mcp-connector' })}
@@ -163,25 +163,27 @@
 				<path d={clientPath(node)} class="edge-route-underlay" />
 				<path
 					d={clientPath(node)}
-					class:edge-active={node.active || pulseClientIds.has(node.id)}
-					class:edge-flow={node.active || pulseClientIds.has(node.id)}
-					class:edge-error={errorClientIds.has(node.id)}
-					class="topology-edge"
+					class={[
+						'topology-edge',
+						(node.active || pulseClientIds.has(node.id)) && 'edge-active',
+						(node.active || pulseClientIds.has(node.id)) && 'edge-flow',
+						errorClientIds.has(node.id) && 'edge-error'
+					]}
 				/>
 			{/each}
 			<g class="edge-badge" transform={`translate(${centerX + 92} ${connectorY - 50})`}>
 				<rect x="-70" y="-13" width="140" height="26" rx="13" />
 				<circle cx="-58" cy="0" r="3.5" class={latencyTone('client-mcp-connector')} />
-				<text text-anchor="middle" y="3"
-					>Observed request time · {edgeValue('client-mcp-connector')}</text
-				>
+				<text text-anchor="middle" y="3">
+					Observed request time · {edgeValue('client-mcp-connector')}
+				</text>
 			</g>
 		</g>
 
 		<g
 			role="button"
 			tabindex="0"
-			class:topology-selected={selected('edge', 'mcp-connector-cptr-mcp')}
+			class={[selected('edge', 'mcp-connector-cptr-mcp') && 'topology-selected']}
 			aria-label={`${metricName('mcp-connector-cptr-mcp')}: ${edgeValue('mcp-connector-cptr-mcp')}`}
 			onclick={() => choose({ kind: 'edge', id: 'mcp-connector-cptr-mcp' })}
 			onkeydown={(event) => handleKey(event, { kind: 'edge', id: 'mcp-connector-cptr-mcp' })}
@@ -199,24 +201,26 @@
 				y1={connectorY + 44}
 				x2={centerX}
 				y2={centerY - 47}
-				class:edge-active={anyActive}
-				class:edge-flow={anyActive}
-				class:edge-error={anyError}
-				class="topology-edge infrastructure-edge"
+				class={[
+					'topology-edge infrastructure-edge',
+					anyActive && 'edge-active',
+					anyActive && 'edge-flow',
+					anyError && 'edge-error'
+				]}
 			/>
 			<g class="edge-badge" transform={`translate(${centerX + 82} ${centerY - 60})`}>
 				<rect x="-60" y="-13" width="120" height="26" rx="13" />
 				<circle cx="-48" cy="0" r="3.5" class={latencyTone('mcp-connector-cptr-mcp')} />
-				<text text-anchor="middle" y="3"
-					>Adapter handoff · {edgeValue('mcp-connector-cptr-mcp')}</text
-				>
+				<text text-anchor="middle" y="3">
+					Adapter handoff · {edgeValue('mcp-connector-cptr-mcp')}
+				</text>
 			</g>
 		</g>
 
 		<g
 			role="button"
 			tabindex="0"
-			class:topology-selected={selected('edge', 'cptr-mcp-cptr-backend')}
+			class={[selected('edge', 'cptr-mcp-cptr-backend') && 'topology-selected']}
 			aria-label={`${metricName('cptr-mcp-cptr-backend')}: ${edgeValue('cptr-mcp-cptr-backend')}`}
 			onclick={() => choose({ kind: 'edge', id: 'cptr-mcp-cptr-backend' })}
 			onkeydown={(event) => handleKey(event, { kind: 'edge', id: 'cptr-mcp-cptr-backend' })}
@@ -234,23 +238,27 @@
 				y1={centerY + 47}
 				x2={centerX}
 				y2={backendY - 40}
-				class:edge-active={anyActive}
-				class:edge-flow={anyActive}
-				class:edge-error={anyError}
-				class="topology-edge infrastructure-edge"
+				class={[
+					'topology-edge infrastructure-edge',
+					anyActive && 'edge-active',
+					anyActive && 'edge-flow',
+					anyError && 'edge-error'
+				]}
 			/>
 			<g class="edge-badge" transform={`translate(${centerX + 82} ${centerY + 60})`}>
 				<rect x="-62" y="-13" width="124" height="26" rx="13" />
 				<circle cx="-50" cy="0" r="3.5" class={latencyTone('cptr-mcp-cptr-backend')} />
-				<text text-anchor="middle" y="3"
-					>Backend API RTT · {edgeValue('cptr-mcp-cptr-backend')}</text
-				>
+				<text text-anchor="middle" y="3">
+					Backend API RTT · {edgeValue('cptr-mcp-cptr-backend')}
+				</text>
 			</g>
 		</g>
 
 		<g
-			class="infrastructure-node connector-node"
-			class:node-selected={selected('node', 'mcp-connector')}
+			class={[
+				'infrastructure-node connector-node',
+				selected('node', 'mcp-connector') && 'node-selected'
+			]}
 			role="button"
 			tabindex="0"
 			aria-label={`${nodeLabel('mcp-connector', 'MCP Connector')} transport node`}
@@ -260,19 +268,18 @@
 			<circle cx={centerX} cy={connectorY} r="57" class="node-selected-ring" />
 			<circle cx={centerX} cy={connectorY} r="51" class="infra-halo" />
 			<circle cx={centerX} cy={connectorY} r="41" class="infra-core" />
-			<text x={centerX} y={connectorY - 2} text-anchor="middle" class="infra-title"
-				>{nodeLabel('mcp-connector', 'MCP Connector')}</text
-			>
-			<text x={centerX} y={connectorY + 17} text-anchor="middle" class="infra-subtitle"
-				>TRANSPORT</text
-			>
+			<text x={centerX} y={connectorY - 2} text-anchor="middle" class="infra-title">
+				{nodeLabel('mcp-connector', 'MCP Connector')}
+			</text>
+			<text x={centerX} y={connectorY + 17} text-anchor="middle" class="infra-subtitle">
+				TRANSPORT
+			</text>
 		</g>
 
 		<circle cx={centerX} cy={centerY} r="98" class="center-glow" />
 		{#if anyActive}<circle cx={centerX} cy={centerY} r="59" class="center-ripple" />{/if}
 		<g
-			class="center-node"
-			class:node-selected={selected('node', 'cptr-mcp')}
+			class={['center-node', selected('node', 'cptr-mcp') && 'node-selected']}
 			role="button"
 			tabindex="0"
 			aria-label={`${nodeLabel('cptr-mcp', 'CPTR MCP')} server node`}
@@ -282,15 +289,17 @@
 			<circle cx={centerX} cy={centerY} r="65" class="node-selected-ring" />
 			<circle cx={centerX} cy={centerY} r="57" />
 			<circle cx={centerX} cy={centerY} r="46" class="center-node-inner" />
-			<text x={centerX} y={centerY - 3} text-anchor="middle" class="center-title"
-				>{nodeLabel('cptr-mcp', 'CPTR MCP')}</text
-			>
+			<text x={centerX} y={centerY - 3} text-anchor="middle" class="center-title">
+				{nodeLabel('cptr-mcp', 'CPTR MCP')}
+			</text>
 			<text x={centerX} y={centerY + 18} text-anchor="middle" class="center-subtitle">SERVER</text>
 		</g>
 
 		<g
-			class="infrastructure-node backend-node"
-			class:node-selected={selected('node', 'cptr-backend')}
+			class={[
+				'infrastructure-node backend-node',
+				selected('node', 'cptr-backend') && 'node-selected'
+			]}
 			role="button"
 			tabindex="0"
 			aria-label={`${nodeLabel('cptr-backend', 'CPTR Backend')} control API node`}
@@ -313,21 +322,23 @@
 				rx="23"
 				class="backend-core"
 			/>
-			<text x={centerX} y={backendY - 2} text-anchor="middle" class="infra-title"
-				>{nodeLabel('cptr-backend', 'CPTR Backend')}</text
-			>
-			<text x={centerX} y={backendY + 17} text-anchor="middle" class="infra-subtitle"
-				>CONTROL API</text
-			>
+			<text x={centerX} y={backendY - 2} text-anchor="middle" class="infra-title">
+				{nodeLabel('cptr-backend', 'CPTR Backend')}
+			</text>
+			<text x={centerX} y={backendY + 17} text-anchor="middle" class="infra-subtitle">
+				CONTROL API
+			</text>
 		</g>
 
 		{#each nodes as node (node.id)}
 			<g
-				class="client-node"
-				class:client-connected={node.connected}
-				class:client-active={node.active || pulseClientIds.has(node.id)}
-				class:client-error={errorClientIds.has(node.id)}
-				class:client-selected={selected('client', node.id)}
+				class={[
+					'client-node',
+					node.connected && 'client-connected',
+					(node.active || pulseClientIds.has(node.id)) && 'client-active',
+					errorClientIds.has(node.id) && 'client-error',
+					selected('client', node.id) && 'client-selected'
+				]}
 				role="button"
 				tabindex="0"
 				aria-label={clientAriaLabel(node)}
@@ -338,9 +349,9 @@
 				<circle cx={x(node)} cy={y(node)} r="43" class="client-halo" />
 				<circle cx={x(node)} cy={y(node)} r="34" class="client-core" />
 				<circle cx={x(node) + 25} cy={y(node) - 25} r="6" class="client-status" />
-				<text x={x(node)} y={y(node) + 57} text-anchor="middle" class="client-label"
-					>{nodeLabel(node.id, node.label)}</text
-				>
+				<text x={x(node)} y={y(node) + 57} text-anchor="middle" class="client-label">
+					{nodeLabel(node.id, node.label)}
+				</text>
 				<text x={x(node)} y={y(node) + 73} text-anchor="middle" class="client-meta">
 					{clientIdentityMeta(node)}
 				</text>
@@ -348,25 +359,25 @@
 		{/each}
 
 		{#each nodes.filter((node) => node.active || pulseClientIds.has(node.id)) as node (node.id)}
-			<circle r="6" class="traffic-particle client-particle"
-				><animateMotion dur="0.8s" repeatCount="indefinite" path={clientPath(node)} /></circle
-			>
-			<circle r="6" class="traffic-particle connector-particle"
-				><animateMotion
+			<circle r="6" class="traffic-particle client-particle">
+				<animateMotion dur="0.8s" repeatCount="indefinite" path={clientPath(node)} />
+			</circle>
+			<circle r="6" class="traffic-particle connector-particle">
+				<animateMotion
 					dur="0.8s"
 					begin="0.22s"
 					repeatCount="indefinite"
 					path={`M ${centerX} ${connectorY + 44} L ${centerX} ${centerY - 47}`}
-				/></circle
-			>
-			<circle r="6" class="traffic-particle backend-particle"
-				><animateMotion
+				/>
+			</circle>
+			<circle r="6" class="traffic-particle backend-particle">
+				<animateMotion
 					dur="0.8s"
 					begin="0.44s"
 					repeatCount="indefinite"
 					path={`M ${centerX} ${centerY + 47} L ${centerX} ${backendY - 40}`}
-				/></circle
-			>
+				/>
+			</circle>
 		{/each}
 	</svg>
 </div>

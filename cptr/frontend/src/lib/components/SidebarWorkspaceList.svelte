@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { fromAction as cptrFromAction } from 'svelte/attachments';
+
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import {
 		workspaceList,
 		stateLoaded,
@@ -9,18 +11,18 @@
 		sidebarOpen,
 		activeTab,
 		currentWorkspace
-	} from '$lib/stores';
-	import { chatEnabled, updateChatStatuses } from '$lib/stores/chat';
-	import { socketStore } from '$lib/stores/socket.svelte';
-	import { workspaceOsStore } from '$lib/stores/workspace-os.svelte';
+	} from '#lib/stores';
+	import { chatEnabled, updateChatStatuses } from '#lib/stores/chat';
+	import { socketStore } from '#lib/stores/socket.svelte';
+	import { workspaceOsStore } from '#lib/stores/workspace-os.svelte';
 	import {
 		deleteChat as apiDeleteChat,
 		getChats,
 		updateChatTitle,
 		type ChatInfo
-	} from '$lib/apis/chat';
-	import { t } from '$lib/i18n';
-	import { tooltip } from '$lib/tooltip';
+	} from '#lib/apis/chat';
+	import { t } from '#lib/i18n';
+	import { tooltip } from '#lib/tooltip';
 	import Sortable from 'sortablejs';
 	import { onDestroy, onMount } from 'svelte';
 	import ChatItem from './common/ChatItem.svelte';
@@ -33,7 +35,7 @@
 		setWorkspaceCenterRoute,
 		WORKSPACE_CENTER_ID_PARAM,
 		WORKSPACE_CENTER_TAB_PARAM
-	} from '$lib/utils/workspaceRoute';
+	} from '#lib/utils/workspaceRoute';
 
 	type WorkspaceSettingsModalComponent = typeof import('./WorkspaceSettingsModal.svelte').default;
 
@@ -79,7 +81,7 @@
 	const WS_CHATS_PAGE_SIZE = 5;
 
 	$effect(() => {
-		const workspaceId = $page.url.searchParams.get(WORKSPACE_CENTER_ID_PARAM)?.trim() || '';
+		const workspaceId = page.url.searchParams.get(WORKSPACE_CENTER_ID_PARAM)?.trim() || '';
 		if (!workspaceId) {
 			workspaceSettingsTarget = null;
 			return;
@@ -88,21 +90,26 @@
 		if (!target) {
 			if ($stateLoaded) {
 				workspaceSettingsTarget = null;
-				const params = clearWorkspaceCenterRoute($page.url.searchParams);
+				const params = clearWorkspaceCenterRoute(
+					new URLSearchParams(page.url.searchParams.toString())
+				);
 				void goto(`/?${params.toString()}`, {
 					replaceState: true,
-					noScroll: true,
-					keepFocus: true
+					reset: false
 				});
 			}
 			return;
 		}
-		const requestedTab = $page.url.searchParams.get(WORKSPACE_CENTER_TAB_PARAM);
+		const requestedTab = page.url.searchParams.get(WORKSPACE_CENTER_TAB_PARAM);
 		const normalizedTab = normalizeWorkspaceCenterTab(requestedTab);
 		workspaceSettingsInitialTab = normalizedTab;
 		if (requestedTab !== normalizedTab) {
-			const params = setWorkspaceCenterRoute($page.url.searchParams, workspaceId, normalizedTab);
-			void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
+			const params = setWorkspaceCenterRoute(
+				new URLSearchParams(page.url.searchParams.toString()),
+				workspaceId,
+				normalizedTab
+			);
+			void goto(`/?${params.toString()}`, { replaceState: true, reset: false });
 		}
 		workspaceSettingsTarget = {
 			workspace_id: target.workspace_id,
@@ -246,24 +253,28 @@
 		closeWsMenu();
 		if (!target?.workspace_id) return;
 		void ensureWorkspaceSettingsModal();
-		const params = setWorkspaceCenterRoute($page.url.searchParams, target.workspace_id, tab);
+		const params = setWorkspaceCenterRoute(
+			new URLSearchParams(page.url.searchParams.toString()),
+			target.workspace_id,
+			tab
+		);
 		void goto(`/?${params.toString()}`);
 	}
 
 	function updateWorkspaceSettingsTab(tab: string) {
 		if (!workspaceSettingsTarget) return;
 		const params = setWorkspaceCenterRoute(
-			$page.url.searchParams,
+			new URLSearchParams(page.url.searchParams.toString()),
 			workspaceSettingsTarget.workspace_id,
 			tab
 		);
-		void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(`/?${params.toString()}`, { replaceState: true, reset: false });
 	}
 
 	function closeWorkspaceSettings() {
 		workspaceSettingsTarget = null;
-		const params = clearWorkspaceCenterRoute($page.url.searchParams);
-		void goto(`/?${params.toString()}`, { replaceState: true, noScroll: true, keepFocus: true });
+		const params = clearWorkspaceCenterRoute(new URLSearchParams(page.url.searchParams.toString()));
+		void goto(`/?${params.toString()}`, { replaceState: true, reset: false });
 	}
 
 	async function handleRemoveWorkspace(path: string) {
@@ -440,7 +451,7 @@
 		class="touch-target app-interactive flex items-center justify-center w-8 h-8 rounded-xl text-gray-300 hover:text-gray-500 dark:text-gray-600 dark:hover:text-gray-400 transition-colors duration-100"
 		onclick={onaddworkspace}
 		aria-label={$t('sidebar.addWorkspace')}
-		use:tooltip={$t('sidebar.addWorkspace')}
+		{@attach cptrFromAction(tooltip, () => $t('sidebar.addWorkspace'))}
 	>
 		<Icon name="plus" size={14} />
 	</button>
@@ -449,14 +460,13 @@
 <div
 	id="workspace-list"
 	bind:this={wsListEl}
-	class="flex-1 overflow-y-auto px-1.5"
-	class:invisible={!workspacesExpanded}
+	class={['flex-1 overflow-y-auto px-1.5', !workspacesExpanded && 'invisible']}
 >
 	{#each $workspaceList as ws (ws.path)}
-		{@const isExpanded = expandedWorkspaces.has(ws.path)}
-		{@const chats = wsChatsCache.get(ws.path)}
-		{@const hasMoreChats = wsChatsHasMore.get(ws.path)}
-		{@const isLoading = wsChatsLoading.has(ws.path)}
+		{const isExpanded = $derived(expandedWorkspaces.has(ws.path))}
+		{const chats = $derived(wsChatsCache.get(ws.path))}
+		{const hasMoreChats = $derived(wsChatsHasMore.get(ws.path))}
+		{const isLoading = $derived(wsChatsLoading.has(ws.path))}
 		<div class="ws-item">
 			<div
 				class="workspace-row app-interactive group flex items-center gap-1 w-full min-h-8 px-2.5 rounded-xl text-xs font-medium transition-colors duration-100
@@ -550,7 +560,7 @@
 							if (e.key === 'Enter' || e.key === ' ') newChat(ws.path);
 						}}
 						aria-label={$t('bar.newChat')}
-						use:tooltip={$t('bar.newChat')}
+						{@attach cptrFromAction(tooltip, () => $t('bar.newChat'))}
 					>
 						<Icon name="pencil" size={11} />
 					</span>
@@ -640,14 +650,16 @@
 					{workspaceSettingsLoadError}
 				</p>
 				<div class="mt-4 flex justify-end gap-2">
-					<button class="min-h-11 rounded-lg px-3 text-xs" onclick={closeWorkspaceSettings}
-						>Close</button
-					>
+					<button class="min-h-11 rounded-lg px-3 text-xs" onclick={closeWorkspaceSettings}>
+						Close
+					</button>
 					<button
 						class="min-h-11 rounded-lg bg-[var(--app-fg)] px-3 text-xs font-semibold text-[var(--app-bg)]"
 						disabled={workspaceSettingsLoading}
-						onclick={() => void ensureWorkspaceSettingsModal()}>Retry</button
+						onclick={() => void ensureWorkspaceSettingsModal()}
 					>
+						Retry
+					</button>
 				</div>
 			{:else}
 				<div class="flex items-center gap-3" role="status">

@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 
 const srcRoot = new URL('../src/', import.meta.url);
 const cptrRoot = new URL('../../', import.meta.url);
-const read = (path) => readFile(new URL(path, srcRoot), 'utf8');
-const readCptr = (path) => readFile(new URL(path, cptrRoot), 'utf8');
+const read = (/** @type {string} */ path) => readFile(new URL(path, srcRoot), 'utf8');
+const readCptr = (/** @type {string} */ path) => readFile(new URL(path, cptrRoot), 'utf8');
 
 test('models admin API exposes connection display metadata and atomic bulk update', async () => {
 	const api = await read('lib/apis/admin.ts');

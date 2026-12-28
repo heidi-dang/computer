@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WorkspaceRepositorySummary } from '$lib/apis/workspace-os';
+	import type { WorkspaceRepositorySummary } from '#lib/apis/workspace-os';
 
 	interface Props {
 		workspaceName: string;
@@ -45,7 +45,7 @@
 				<div class="topology-empty">No enabled repositories are attached to this Workspace.</div>
 			{:else}
 				{#each enabledRepositories as repository (repository.repository_id)}
-					<article class="repository-node" class:primary={repository.primary}>
+					<article class={['repository-node', repository.primary && 'primary']}>
 						<div class="repository-title">
 							<div class="min-w-0">
 								<div class="flex flex-wrap items-center gap-2">
@@ -63,11 +63,12 @@
 								<div class="checkout-empty">No checkout observations.</div>
 							{:else}
 								{#each repository.checkouts as checkout (checkout.checkout_id)}
-									<div class="checkout-row" class:unavailable={!checkout.available}>
+									<div class={['checkout-row', !checkout.available && 'unavailable']}>
 										<div>
 											<div class="flex flex-wrap items-center gap-2">
-												<strong>{checkout.branch || repository.default_branch || 'detached'}</strong
-												>
+												<strong>
+													{checkout.branch || repository.default_branch || 'detached'}
+												</strong>
 												{#if checkout.canonical}<span class="chip">Canonical</span>{/if}
 												<span class="chip">{checkout.checkout_kind}</span>
 											</div>

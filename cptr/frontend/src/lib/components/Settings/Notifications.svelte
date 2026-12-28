@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { t } from '$lib/i18n';
-	import { notificationsEnabled, notificationSound } from '$lib/stores/chat';
+	import { t } from '#lib/i18n';
+	import { notificationsEnabled, notificationSound } from '#lib/stores/chat';
 	import {
 		createNotificationTarget,
 		CHAT_NOTIFICATION_EVENTS,
@@ -19,7 +19,7 @@
 		type NotificationDelivery,
 		type NotificationTarget,
 		type NotificationTargetType
-	} from '$lib/apis/notifications';
+	} from '#lib/apis/notifications';
 	import Icon from '../Icon.svelte';
 	import Modal from '../Modal.svelte';
 	import ToggleSwitch from '../common/ToggleSwitch.svelte';
@@ -267,14 +267,17 @@
 			{:else}
 				<div class="flex flex-col">
 					{#each targets as target}
-						{@const targetDestination =
+						{const targetDestination = $derived(
 							target.type === 'webhook'
 								? target.config.url_masked
-								: target.config.destination_chat_id}
-						{@const alertLabels = eventOptions
-							.filter((event) => target.events.includes(event.event))
-							.map((event) => event.label)
-							.join(', ')}
+								: target.config.destination_chat_id
+						)}
+						{const alertLabels = $derived(
+							eventOptions
+								.filter((event) => target.events.includes(event.event))
+								.map((event) => event.label)
+								.join(', ')
+						)}
 						<div class="notification-target-row">
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center gap-2 min-w-0">

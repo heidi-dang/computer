@@ -27,8 +27,8 @@
 	import ToolServers from './Admin/ToolServers.svelte';
 	import Subagents from './Admin/Subagents.svelte';
 	import Workspace from './Admin/Workspace.svelte';
-	import { session } from '$lib/session';
-	import { t } from '$lib/i18n';
+	import { session } from '#lib/session';
+	import { t } from '#lib/i18n';
 
 	type Tab =
 		| 'general'
@@ -223,8 +223,9 @@
 			{#if isAdmin}
 				<span
 					class="hidden md:block text-[0.625rem] text-gray-400 dark:text-gray-600 px-2 mt-2 mb-0.5"
-					>{tr('sidebar.admin')}</span
 				>
+					{tr('sidebar.admin')}
+				</span>
 
 				{#each adminTabs as tab}
 					<button
