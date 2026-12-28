@@ -456,7 +456,11 @@ class FdxIntelligenceService:
         # The cold compiler-backed index can legitimately need longer than an
         # interactive query. Keep the normal query budget, with a separate
         # bounded refresh budget; never let an index build run indefinitely.
-        timeout_seconds = max(FDX_REQUEST_TIMEOUT_SECONDS, 60) if argv[:2] == ["semantic", "refresh"] else FDX_REQUEST_TIMEOUT_SECONDS
+        timeout_seconds = (
+            max(FDX_REQUEST_TIMEOUT_SECONDS, 60)
+            if argv[:2] == ["semantic", "refresh"]
+            else FDX_REQUEST_TIMEOUT_SECONDS
+        )
         try:
             stdout_result, stderr_result, _ = await asyncio.wait_for(
                 asyncio.gather(stdout_task, stderr_task, wait_task),
@@ -523,10 +527,12 @@ class FdxIntelligenceService:
     @classmethod
     def _semantic_requires_refresh(cls, value: Any) -> bool:
         if isinstance(value, dict) and isinstance(value.get("providers"), list):
-            providers=value["providers"]
+            providers = value["providers"]
             return not providers or any(
-                not isinstance(p,dict) or p.get("health")!="available"
-                or p.get("freshness")!="fresh" or not p.get("generation")
+                not isinstance(p, dict)
+                or p.get("health") != "available"
+                or p.get("freshness") != "fresh"
+                or not p.get("generation")
                 for p in providers
             )
         text = cls._result_text(value).lower()
@@ -538,23 +544,40 @@ class FdxIntelligenceService:
         )
 
     @staticmethod
-    def _nested_semantic_projects(root: Path) -> tuple[bool,bool]:
+    def _nested_semantic_projects(root: Path) -> tuple[bool, bool]:
         """Bounded discovery, without following links or inspecting ignored vendor trees."""
-        typescript=False
-        rust=False
-        ignored={".git",".fdx",".cptr","node_modules","target","dist","build",".venv"}
-        for n,(directory,dirs,files) in enumerate(os.walk(root,followlinks=False)):
-            if n>=1000:break
-            path=Path(directory)
-            try:depth=len(path.relative_to(root).parts)
-            except ValueError:break
-            dirs[:]=[d for d in dirs if depth<5 and d not in ignored and not d.startswith(".") and not (path/d).is_symlink()]
-            if any(name in files and not (path/name).is_symlink() for name in ("tsconfig.json","jsconfig.json","package.json")):
-                typescript=True
-            if depth>0 and all(name in files and not (path/name).is_symlink() for name in ("Cargo.toml","Cargo.lock")):
-                rust=True
-            if typescript and rust:break
-        return typescript,rust
+        typescript = False
+        rust = False
+        ignored = {".git", ".fdx", ".cptr", "node_modules", "target", "dist", "build", ".venv"}
+        for n, (directory, dirs, files) in enumerate(os.walk(root, followlinks=False)):
+            if n >= 1000:
+                break
+            path = Path(directory)
+            try:
+                depth = len(path.relative_to(root).parts)
+            except ValueError:
+                break
+            dirs[:] = [
+                d
+                for d in dirs
+                if depth < 5
+                and d not in ignored
+                and not d.startswith(".")
+                and not (path / d).is_symlink()
+            ]
+            if any(
+                name in files and not (path / name).is_symlink()
+                for name in ("tsconfig.json", "jsconfig.json", "package.json")
+            ):
+                typescript = True
+            if depth > 0 and all(
+                name in files and not (path / name).is_symlink()
+                for name in ("Cargo.toml", "Cargo.lock")
+            ):
+                rust = True
+            if typescript and rust:
+                break
+        return typescript, rust
 
     async def _prepare_repository_intelligence(
         self,
@@ -607,20 +630,41 @@ class FdxIntelligenceService:
                         identity=identity,
                         argv=["semantic", "refresh"],
                     )
-                elif (root/"Cargo.toml").is_file() and (root/"Cargo.lock").is_file():
+                elif (root / "Cargo.toml").is_file() and (root / "Cargo.lock").is_file():
                     # Rust-only repositories must not trigger inferred TS config.
-                    await self._run_cli(root=root, identity=identity,
-                                        argv=["semantic", "refresh", "--provider", "scip-rust"])
+                    await self._run_cli(
+                        root=root,
+                        identity=identity,
+                        argv=["semantic", "refresh", "--provider", "scip-rust"],
+                    )
                 else:
-                    nested_ts,nested_rust=self._nested_semantic_projects(root)
+                    nested_ts, nested_rust = self._nested_semantic_projects(root)
                     # The explicit flag is required for legacy binary safety:
                     # older FDX rejects it rather than writing inferred config.
                     if nested_ts:
-                        await self._run_cli(root=root,identity=identity,
-                            argv=["semantic","refresh","--provider","scip-typescript","--read-only-projects"])
+                        await self._run_cli(
+                            root=root,
+                            identity=identity,
+                            argv=[
+                                "semantic",
+                                "refresh",
+                                "--provider",
+                                "scip-typescript",
+                                "--read-only-projects",
+                            ],
+                        )
                     if nested_rust:
-                        await self._run_cli(root=root,identity=identity,
-                            argv=["semantic","refresh","--provider","scip-rust","--read-only-projects"])
+                        await self._run_cli(
+                            root=root,
+                            identity=identity,
+                            argv=[
+                                "semantic",
+                                "refresh",
+                                "--provider",
+                                "scip-rust",
+                                "--read-only-projects",
+                            ],
+                        )
 
     @staticmethod
     def _validate_ref(value: str | None, field_name: str) -> str | None:
@@ -688,13 +732,15 @@ class FdxIntelligenceService:
                 "depth": options.get("depth") or 3,
             }
         if action in {"impact", "impact_v2"}:
-            args.update({
-                "compact": options.get("mode") == "compact",
-                "limit": options.get("limit"),
-                "offset": options.get("offset"),
-                "snapshot": options.get("snapshot"),
-                "byte_budget": max(4096,min(128*1024,FDX_MAX_RESPONSE_BYTES-2048)),
-            })
+            args.update(
+                {
+                    "compact": options.get("mode") == "compact",
+                    "limit": options.get("limit"),
+                    "offset": options.get("offset"),
+                    "snapshot": options.get("snapshot"),
+                    "byte_budget": max(4096, min(128 * 1024, FDX_MAX_RESPONSE_BYTES - 2048)),
+                }
+            )
         return {key: value for key, value in args.items() if value is not None}
 
     @staticmethod
@@ -871,83 +917,164 @@ class FdxIntelligenceService:
         return value
 
     @classmethod
-    def _sanitize(cls, value: Any, root: Path, *, depth: int = 0,
-                  collection_limit: int = _MAX_COLLECTION_ITEMS, cut: list[bool] | None = None) -> Any:
+    def _sanitize(
+        cls,
+        value: Any,
+        root: Path,
+        *,
+        depth: int = 0,
+        collection_limit: int = _MAX_COLLECTION_ITEMS,
+        cut: list[bool] | None = None,
+    ) -> Any:
         cut = [] if cut is None else cut
         if depth > 12:
             cut.append(True)
             return "[FDX_MAX_DEPTH]"
         if isinstance(value, str):
-            result=cls._sanitize_string(value,root)
-            if result.endswith("[FDX string truncated by CPTR]"):cut.append(True)
+            result = cls._sanitize_string(value, root)
+            if result.endswith("[FDX string truncated by CPTR]"):
+                cut.append(True)
             return result
         if isinstance(value, list):
-            items=[cls._sanitize(item,root,depth=depth+1,collection_limit=collection_limit,cut=cut)
-                   for item in value[:collection_limit]]
-            if len(value)>collection_limit:
-                cut.append(True);items.append({"truncated_items":len(value)-collection_limit})
+            items = [
+                cls._sanitize(
+                    item, root, depth=depth + 1, collection_limit=collection_limit, cut=cut
+                )
+                for item in value[:collection_limit]
+            ]
+            if len(value) > collection_limit:
+                cut.append(True)
+                items.append({"truncated_items": len(value) - collection_limit})
             return items
         if isinstance(value, dict):
-            if len(value)>collection_limit:cut.append(True)
-            result={}
-            for key,item in list(value.items())[:collection_limit]:
-                key=str(key)
-                if len(key)>200:cut.append(True)
-                result[key[:200]]=cls._sanitize(item,root,depth=depth+1,collection_limit=collection_limit,cut=cut)
-            if value.get("truncated_items") or value.get("truncated") is True:cut.append(True)
+            if len(value) > collection_limit:
+                cut.append(True)
+            result = {}
+            for key, item in list(value.items())[:collection_limit]:
+                key = str(key)
+                if len(key) > 200:
+                    cut.append(True)
+                result[key[:200]] = cls._sanitize(
+                    item, root, depth=depth + 1, collection_limit=collection_limit, cut=cut
+                )
+            if value.get("truncated_items") or value.get("truncated") is True:
+                cut.append(True)
             return result
-        if isinstance(value,(int,float,bool)) or value is None:return value
-        return cls._sanitize(str(value),root,depth=depth+1,collection_limit=collection_limit,cut=cut)
+        if isinstance(value, (int, float, bool)) or value is None:
+            return value
+        return cls._sanitize(
+            str(value), root, depth=depth + 1, collection_limit=collection_limit, cut=cut
+        )
 
     @staticmethod
     def _impact_page(value: Any) -> dict[str, Any] | None:
-        if not isinstance(value,dict) or value.get("format") not in {"impact_paths_v1","impact_v2_page"}:return None
-        page=value.get("pagination")
-        if not isinstance(page,dict):return None
+        if not isinstance(value, dict) or value.get("format") not in {
+            "impact_paths_v1",
+            "impact_v2_page",
+        }:
+            return None
+        page = value.get("pagination")
+        if not isinstance(page, dict):
+            return None
         try:
-            off,lim,returned,total=(page[k] for k in ("offset","limit","returned","total"))
-            if not all(type(x) is int for x in (off,lim,returned,total)) or not (1<=off<=10_000_000 and 1<=lim<=2000 and 0<=returned<=lim and total>=returned):return None
-            has_more=off+returned<=total
-            if page.get("has_more") is not has_more or page.get("next_offset")!=(off+returned if has_more else None):return None
-            if has_more and returned==0:return None
-            if not isinstance(page.get("snapshot_sha256"),str) or not re.fullmatch(r"[0-9a-f]{64}",page["snapshot_sha256"]):return None
-            if value["format"]=="impact_paths_v1":
-                targets=value["targets"]
-                if not isinstance(targets,list) or len(targets)>20:return None
-                count=0; declared=0
+            off, lim, returned, total = (page[k] for k in ("offset", "limit", "returned", "total"))
+            if not all(type(x) is int for x in (off, lim, returned, total)) or not (
+                1 <= off <= 10_000_000
+                and 1 <= lim <= 2000
+                and 0 <= returned <= lim
+                and total >= returned
+            ):
+                return None
+            has_more = off + returned <= total
+            if page.get("has_more") is not has_more or page.get("next_offset") != (
+                off + returned if has_more else None
+            ):
+                return None
+            if has_more and returned == 0:
+                return None
+            if not isinstance(page.get("snapshot_sha256"), str) or not re.fullmatch(
+                r"[0-9a-f]{64}", page["snapshot_sha256"]
+            ):
+                return None
+            if value["format"] == "impact_paths_v1":
+                targets = value["targets"]
+                if not isinstance(targets, list) or len(targets) > 20:
+                    return None
+                count = 0
+                declared = 0
                 for target in targets:
-                    if not isinstance(target,dict) or not isinstance(target.get("target"),str):return None
-                    for k,tk in (("inbound_paths","inbound_total"),("outbound_paths","outbound_total"),("unresolved_imports","unresolved_total")):
-                        items=target[k];n=target[tk]
-                        if not isinstance(items,list) or not all(isinstance(x,str) for x in items) or type(n) is not int or n<len(items):return None
-                        count+=len(items);declared+=n
-                if declared!=total:return None
+                    if not isinstance(target, dict) or not isinstance(target.get("target"), str):
+                        return None
+                    for k, tk in (
+                        ("inbound_paths", "inbound_total"),
+                        ("outbound_paths", "outbound_total"),
+                        ("unresolved_imports", "unresolved_total"),
+                    ):
+                        items = target[k]
+                        n = target[tk]
+                        if (
+                            not isinstance(items, list)
+                            or not all(isinstance(x, str) for x in items)
+                            or type(n) is not int
+                            or n < len(items)
+                        ):
+                            return None
+                        count += len(items)
+                        declared += n
+                if declared != total:
+                    return None
             else:
-                count=0;declared=0
-                for k in ("changes","impacted","uncertainty"):
-                    items=value[k];n=value["totals"][k]
-                    if not isinstance(items,list) or type(n) is not int or n<len(items):return None
-                    count+=len(items);declared+=n
-                if declared!=total:return None
-            if count!=returned:return None
-            return {k:page[k] for k in ("offset","limit","returned","total","has_more","next_offset","snapshot_sha256")}
-        except (KeyError,TypeError,ValueError):return None
+                count = 0
+                declared = 0
+                for k in ("changes", "impacted", "uncertainty"):
+                    items = value[k]
+                    n = value["totals"][k]
+                    if not isinstance(items, list) or type(n) is not int or n < len(items):
+                        return None
+                    count += len(items)
+                    declared += n
+                if declared != total:
+                    return None
+            if count != returned:
+                return None
+            return {
+                k: page[k]
+                for k in (
+                    "offset",
+                    "limit",
+                    "returned",
+                    "total",
+                    "has_more",
+                    "next_offset",
+                    "snapshot_sha256",
+                )
+            }
+        except (KeyError, TypeError, ValueError):
+            return None
 
     @classmethod
     def _bound_result(cls, value: Any, root: Path) -> tuple[Any, bool]:
-        page=cls._impact_page(value)
-        cut: list[bool]=[]
+        page = cls._impact_page(value)
+        cut: list[bool] = []
         # A validated native page can safely contain more than the generic
         # collection preview cap. Byte and per-string/depth bounds still apply.
-        limit=2000 if page is not None else _MAX_COLLECTION_ITEMS
-        sanitized=cls._sanitize(value,root,collection_limit=limit,cut=cut)
-        truncated=bool(cut) or bool(page and page.get("has_more"))
-        if isinstance(value,dict) and value.get("format") in {"impact_paths_v1","impact_v2_page"} and page is None:
-            truncated=True
-        encoded=json.dumps(sanitized,ensure_ascii=False,separators=(",",":")).encode("utf-8")
-        if len(encoded)<=FDX_MAX_RESPONSE_BYTES:return sanitized,truncated
-        preview=encoded[:FDX_MAX_RESPONSE_BYTES].decode("utf-8",errors="ignore")
-        return {"preview":preview,"note":"Structured FDX output exceeded CPTR_FDX_MAX_RESPONSE_BYTES and was truncated."},True
+        limit = 2000 if page is not None else _MAX_COLLECTION_ITEMS
+        sanitized = cls._sanitize(value, root, collection_limit=limit, cut=cut)
+        truncated = bool(cut) or bool(page and page.get("has_more"))
+        if (
+            isinstance(value, dict)
+            and value.get("format") in {"impact_paths_v1", "impact_v2_page"}
+            and page is None
+        ):
+            truncated = True
+        encoded = json.dumps(sanitized, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if len(encoded) <= FDX_MAX_RESPONSE_BYTES:
+            return sanitized, truncated
+        preview = encoded[:FDX_MAX_RESPONSE_BYTES].decode("utf-8", errors="ignore")
+        return {
+            "preview": preview,
+            "note": "Structured FDX output exceeded CPTR_FDX_MAX_RESPONSE_BYTES and was truncated.",
+        }, True
 
     async def execute(
         self,
@@ -1070,16 +1197,18 @@ class FdxIntelligenceService:
                 **({"assurance": assurance} if assurance else {}),
                 "data": bounded,
             }
-            page=self._impact_page(data)
+            page = self._impact_page(data)
             if page is not None:
-                response["pagination"]=page
+                response["pagination"] = page
             if degraded_evidence:
                 response["reason"] = (
                     "FDX returned degraded, unverified, or truncated intelligence; "
                     "corroborate with normal CPTR Direct Coding tools."
                 )
                 if page is not None and page.get("has_more"):
-                    response["reason"] = "Dependency page is incomplete. Repeat with pagination.next_offset and the same snapshot_sha256 before refactoring."
+                    response["reason"] = (
+                        "Dependency page is incomplete. Repeat with pagination.next_offset and the same snapshot_sha256 before refactoring."
+                    )
                 response["fallback_tools"] = [
                     "cptr_workspace_tree",
                     "cptr_workspace_search_symbols",
