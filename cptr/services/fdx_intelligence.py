@@ -388,6 +388,9 @@ class FdxIntelligenceService:
                 ) or now - daemon.last_used >= FDX_DAEMON_IDLE_TTL_SECONDS:
                     stale.append(self._daemons.pop(existing_key))
             daemon = self._daemons.get(key)
+            if daemon is not None and daemon.binary != binary:
+                stale.append(self._daemons.pop(key))
+                daemon = None
             if daemon is None:
                 if len(self._daemons) >= FDX_MAX_DAEMONS:
                     oldest_key, oldest = min(
@@ -450,10 +453,14 @@ class FdxIntelligenceService:
             )
         )
         wait_task = asyncio.create_task(process.wait())
+        # The cold compiler-backed index can legitimately need longer than an
+        # interactive query. Keep the normal query budget, with a separate
+        # bounded refresh budget; never let an index build run indefinitely.
+        timeout_seconds = max(FDX_REQUEST_TIMEOUT_SECONDS, 60) if argv[:2] == ["semantic", "refresh"] else FDX_REQUEST_TIMEOUT_SECONDS
         try:
             stdout_result, stderr_result, _ = await asyncio.wait_for(
                 asyncio.gather(stdout_task, stderr_task, wait_task),
-                timeout=FDX_REQUEST_TIMEOUT_SECONDS,
+                timeout=timeout_seconds,
             )
         except asyncio.TimeoutError as exc:
             try:
@@ -515,6 +522,13 @@ class FdxIntelligenceService:
 
     @classmethod
     def _semantic_requires_refresh(cls, value: Any) -> bool:
+        if isinstance(value, dict) and isinstance(value.get("providers"), list):
+            providers=value["providers"]
+            return not providers or any(
+                not isinstance(p,dict) or p.get("health")!="available"
+                or p.get("freshness")!="fresh" or not p.get("generation")
+                for p in providers
+            )
         text = cls._result_text(value).lower()
         return (
             "semantic no providers" in text
@@ -574,6 +588,10 @@ class FdxIntelligenceService:
                         identity=identity,
                         argv=["semantic", "refresh"],
                     )
+                elif (root/"Cargo.toml").is_file() and (root/"Cargo.lock").is_file():
+                    # Rust-only repositories must not trigger inferred TS config.
+                    await self._run_cli(root=root, identity=identity,
+                                        argv=["semantic", "refresh", "--provider", "scip-rust"])
 
     @staticmethod
     def _validate_ref(value: str | None, field_name: str) -> str | None:
@@ -947,7 +965,13 @@ class FdxIntelligenceService:
                 raw_assurance = data.get("assurance") or data.get("assurance_level")
                 if raw_assurance is not None:
                     assurance = str(raw_assurance)
+            # The legacy file graph resolves only a subset of statically visible
+            # imports. Even an empty edge set cannot prove no affected modules.
+            if action == "impact":
+                assurance = "DEGRADED"
             degraded_evidence = bool(assurance and assurance.upper() in {"DEGRADED", "UNVERIFIED"})
+            if action == "semantic_status" and self._semantic_requires_refresh(data):
+                degraded_evidence = True
             if action == "semantic_references" and isinstance(data, dict):
                 semantic_text = data.get("text")
                 if isinstance(semantic_text, str) and "degraded=true" in semantic_text.lower():

@@ -577,6 +577,55 @@ class FdxIntelligenceServiceTests(unittest.IsolatedAsyncioTestCase):
             ],
         )
 
+    def test_structured_semantic_status_not_mistaken_for_available(self):
+        self.assertTrue(FdxIntelligenceService._semantic_requires_refresh({"providers": []}))
+        self.assertTrue(FdxIntelligenceService._semantic_requires_refresh({"providers": [{"health": "available", "freshness": "stale", "generation": 1}]}))
+        self.assertFalse(FdxIntelligenceService._semantic_requires_refresh({"providers": [{"health": "available", "freshness": "fresh", "generation": 1}]}))
+
+    async def test_rust_only_refresh_avoids_ts_inference(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/"Cargo.toml").write_text("[package]")
+            (root/"Cargo.lock").write_text("")
+            service=FdxIntelligenceService()
+            cli=AsyncMock(return_value={"text":"SEMANTIC no providers"})
+            with patch.object(service,"_run_cli",new=cli):
+                await service._prepare_repository_intelligence(action="semantic_status",root=root,identity=_identity(temp))
+            self.assertIn(["semantic","refresh","--provider","scip-rust"],[c.kwargs["argv"] for c in cli.await_args_list])
+            self.assertFalse((root/"tsconfig.json").exists())
+
+    async def test_legacy_impact_empty_is_not_a_no_dependency_guarantee(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / ".git").mkdir()
+            daemon = SimpleNamespace(request=AsyncMock(return_value=[{"target": "calculator.py", "inbound": [], "outbound": []}]))
+            service = FdxIntelligenceService()
+            with patch.object(service, "_daemon", new=AsyncMock(return_value=daemon)), patch.object(service, "_prepare_repository_intelligence", new=AsyncMock()):
+                result = await service.execute(
+                    user_id="user_1", workspace_id="ws_1", root=root,
+                    identity=_identity(temp), action="impact",
+                    options={"paths": ["calculator.py"]},
+                )
+            self.assertEqual(result["status"], "degraded")
+            self.assertTrue(result["fallback_recommended"])
+            self.assertEqual(result["assurance"], "DEGRADED")
+            self.assertEqual(result["data"][0]["inbound"], [])
+
+    async def test_replaced_fdx_binary_invalidates_resident_daemon(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            service = FdxIntelligenceService()
+            identity = _identity(temp)
+            try:
+                with patch.object(service, "_resolve_binary", return_value="/old/fdx"):
+                    first = await service._daemon(user_id="user_1", workspace_id="ws_1", root=root, identity=identity)
+                with patch.object(service, "_resolve_binary", return_value="/new/fdx"):
+                    second = await service._daemon(user_id="user_1", workspace_id="ws_1", root=root, identity=identity)
+                self.assertIsNot(first, second)
+                self.assertEqual(second.binary, "/new/fdx")
+            finally:
+                await service.close_all()
+
     async def test_degraded_assurance_preserves_data_and_recommends_fallback(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
